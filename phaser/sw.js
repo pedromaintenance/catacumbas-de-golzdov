@@ -2,15 +2,28 @@
  * Gerado com assets da build. Não administra o cache do Golzdov clássico.
  */
 const PREFIX='golzdov-phaser-offline-';
-const CACHE=PREFIX+'2ede664c98f4';
+const CACHE=PREFIX+'9467fd8c7e2d';
 const PRECACHE=[
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./assets/index-CMN0hUx0.js",
-  "./assets/index-DMGbzOjS.css"
+  "./assets/index-BYypGJaV.css",
+  "./assets/index-BswWEjhL.js",
+  "./assets/alegreya-latin-400-italic-BXpar-rJ.woff2",
+  "./assets/alegreya-latin-400-normal-BLlBRtDv.woff2",
+  "./assets/alegreya-latin-700-normal-Vpz_43wJ.woff2",
+  "./assets/cinzel-decorative-latin-400-normal-C3uAaiWr.woff2",
+  "./assets/noto-serif-jp-102-400-normal-0JGj4y2O.woff2",
+  "./assets/noto-serif-jp-107-400-normal-Bg_Zl72z.woff2",
+  "./assets/noto-serif-jp-111-400-normal-Bdi2e4X9.woff2",
+  "./assets/noto-serif-jp-117-400-normal-DqZSWfaQ.woff2",
+  "./assets/pixelify-sans-latin-400-normal-DLrIX9QE.woff2",
+  "./font-licenses/alegreya.txt",
+  "./font-licenses/cinzel-decorative.txt",
+  "./font-licenses/noto-serif-jp.txt",
+  "./font-licenses/pixelify-sans.txt"
 ];
 
 self.addEventListener('install',event=>{
