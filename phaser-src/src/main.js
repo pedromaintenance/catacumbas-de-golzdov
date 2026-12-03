@@ -1,4 +1,6 @@
 import Phaser from 'phaser';
+import {gsap} from 'gsap';
+import {initPreviewMenuMotion} from './preview-menu-motion.js';
 import {BootScene} from './scenes/BootScene.js';
 import {DungeonScene} from './scenes/DungeonScene.js';
 import './style.css';
@@ -7,6 +9,7 @@ import {initPreviewPwa} from './preview-pwa.js';
 // Sem alterações na rota principal, SW ou localStorage.
 // No P2A Phaser apresenta o mapa; os turnos não são executados pelo render.
 initPreviewPwa();
+const menuMotion=initPreviewMenuMotion({document,window,gsap});
 const game=new Phaser.Game({
   type:Phaser.AUTO,
   parent:'phaser-canvas',
@@ -17,4 +20,4 @@ const game=new Phaser.Game({
   scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},
   scene:[BootScene,DungeonScene]
 });
-window.addEventListener('pagehide',()=>game.destroy(true),{once:true});
+window.addEventListener('pagehide',()=>{menuMotion.destroy();game.destroy(true);},{once:true});
