@@ -15,6 +15,7 @@ import {classPickerInput,nextClassPickerIndex} from '../preview-gamepad-picker.j
 import {previewThreats} from '../preview-status.js';
 import {PreviewPadLatch,previewInputContext} from '../preview-pad-latch.js';
 import {setBoneLabel,skillBoneIcon,talentBoneIcon,conditionBoneIcon} from '../preview-bone-icons.js';
+import {lightingEnabled,installAtmosphereFilter} from '../preview-atmosphere.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -59,6 +60,10 @@ export class DungeonScene extends Phaser.Scene{
   this.cameras.main.startFollow(this.hero,true,.17,.17);
   this.cameras.main.roundPixels=true;
   this.cameras.main.setBackgroundColor('#0e1018');
+  this.atmosphereEnabled=lightingEnabled(location.search);
+  this.atmosphere=installAtmosphereFilter(this.cameras.main,this.game.renderer.type===Phaser.WEBGL,this.atmosphereEnabled);
+  const stage=el('phaser-stage');
+  if(stage)stage.dataset.lighting=this.atmosphere.mode;
   const resize=()=>this.cameras.main.setZoom(Math.max(.85,Math.min(1.6,this.scale.width/650)));
   resize();this.scale.on('resize',resize);
   const onKey=e=>{
@@ -207,6 +212,7 @@ export class DungeonScene extends Phaser.Scene{
    this.scale.off('resize',resize);
    this.input.off('pointerdown',pointerClick);
    this.itemUI?.destroy();
+   if(stage)delete stage.dataset.lighting;
    this.clearCombatFeedback();
    talentList?.removeEventListener('click',onTalentClick);
    chronicleToggle?.removeEventListener('click',onChronicleToggle);
@@ -408,7 +414,7 @@ export class DungeonScene extends Phaser.Scene{
  }
  report(message){if(el('scene-status'))el('scene-status').textContent=message;}
  draw(){
-  drawClassicMap(this.worldCtx,this.run,this.visible,TILE);
+  drawClassicMap(this.worldCtx,this.run,this.visible,TILE,this.atmosphereEnabled);
   this.textures.get('classic-world-p3').refresh();
   drawClassicHero(this.heroCtx,this.run.hero);
   this.textures.get('classic-hero-p3').refresh();
