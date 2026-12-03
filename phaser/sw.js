@@ -2,15 +2,15 @@
  * Gerado com assets da build. Não administra o cache do Golzdov clássico.
  */
 const PREFIX='golzdov-phaser-offline-';
-const CACHE=PREFIX+'f753ac713473';
+const CACHE=PREFIX+'2ede664c98f4';
 const PRECACHE=[
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./assets/index-CkdNvhG2.js",
-  "./assets/index-DGxYFL3T.css"
+  "./assets/index-CMN0hUx0.js",
+  "./assets/index-DMGbzOjS.css"
 ];
 
 self.addEventListener('install',event=>{
