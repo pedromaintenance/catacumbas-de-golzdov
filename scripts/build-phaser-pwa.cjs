@@ -20,6 +20,29 @@ function bundleAssets(html){
  }
  return unique;
 }
+// Fontes referenciadas pelo CSS final, mais avisos de licença distribuídos.
+function fontAssets(dist,files){
+ const found=new Set();
+ for(const css of files.filter(x=>x.endsWith('.css'))){
+  const content=fs.readFileSync(path.join(dist,css),'utf8');
+  for(const match of content.matchAll(/url\(\s*(['"]?)([^)'"]+\.woff2)\1\s*\)/gi)){
+   const url=match[2].trim();
+   assert.match(url,/^(?:\.\/)?[A-Za-z0-9_.-]+\.woff2$/,'URL de fonte não local: '+url);
+   const local='./'+path.posix.join(path.posix.dirname(css),url).replace(/^\.\//,'');
+   assert.ok(fs.existsSync(path.join(dist,local)),'Fonte ausente: '+local);
+   found.add(local);
+  }
+ }
+ const licenses=path.join(dist,'font-licenses');
+ if(fs.existsSync(licenses)){
+  for(const name of fs.readdirSync(licenses).sort()){
+   assert.match(name,/^[a-z0-9-]+\.txt$/);
+   assert.ok(fs.statSync(path.join(licenses,name)).isFile());
+   found.add('./font-licenses/'+name);
+  }
+ }
+ return [...found].sort();
+}
 function renderPreviewWorker(template,version,precache){
  assert.match(version,/^[a-f0-9]{12}$/);
  assert.ok(precache.includes('./index.html'));
@@ -38,7 +61,7 @@ function generatePreviewPwa(dist=DIST){
  }
  assert.ok(fs.existsSync(path.join(dist,'manifest.webmanifest')),'manifest ausente');
  const precache=['./','./index.html','./manifest.webmanifest',
-  './icons/icon-192.png','./icons/icon-512.png',...files];
+  './icons/icon-192.png','./icons/icon-512.png',...files,...fontAssets(dist,files)];
  const hash=createHash('sha256');
  for(const file of precache.filter(x=>x!=='./')){
   hash.update(file);
@@ -53,4 +76,4 @@ if(require.main===module){
  const built=generatePreviewPwa();
  process.stdout.write('P5A.1: '+built.cache+'; '+built.precache.length+' caminhos offline.\n');
 }
-module.exports={bundleAssets,renderPreviewWorker,generatePreviewPwa,PREFIX};
+module.exports={bundleAssets,fontAssets,renderPreviewWorker,generatePreviewPwa,PREFIX};

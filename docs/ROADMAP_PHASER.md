@@ -676,3 +676,10 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-r
 - [x] SVG inline decorativo, sem captura de foco ou ponteiro, integrado ao bundle que o PWA já precacheia. Sem dependências npm novas.
 - [ ] CI, Chromium, offline, conferência física e visual. Não marcar homologado antes da validação.
 - Próximo: P6A.4 — fontes locais.
+
+## P6A.4 — A Escrita dos Mortos
+
+- [x] Quatro famílias WOFF2 locais e 4 licenças OFL 1.1; 9 binários com hashes conferidos contra Fontsource, ver [TYPOGRAPHY_P6A4.md](TYPOGRAPHY_P6A4.md).
+- [x] Hierarquia tipográfica para títulos, narrativa, cartas e números do HUD, com quatro kanji canônicos. Texto técnico mantém família de sistema; fallback e font-display swap.
+- [x] Cache PWA inclui fontes referenciadas pelo CSS e licenças. Testes de integridade, cache e Chromium (inclui 320px e recarga offline).
+- [ ] Validação CI, homologação visual/dispositivos físicos. Próximo: P6B.1 iluminação e shaders.

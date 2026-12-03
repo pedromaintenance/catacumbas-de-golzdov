@@ -4,6 +4,7 @@ import {initPreviewMenuMotion} from './preview-menu-motion.js';
 import {BootScene} from './scenes/BootScene.js';
 import {DungeonScene} from './scenes/DungeonScene.js';
 import {RexHudScene} from './scenes/RexHudScene.js';
+import './typography.css';
 import './style.css';
 import {initBoneIcons} from './preview-bone-icons.js';
 import {initPreviewPwa} from './preview-pwa.js';
