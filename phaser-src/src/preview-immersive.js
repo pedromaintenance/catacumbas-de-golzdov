@@ -35,7 +35,7 @@ export function initImmersiveLayout(win=window,doc=document){
    }else status.textContent='';
   }catch(_){
    status.textContent=touch()?'Gire o aparelho para jogar em paisagem. Tela cheia não autorizada.':'Tela cheia não autorizada pelo navegador.';
-  }finally{busy=false;update();}
+  }finally{busy=false;update();doc.getElementById('play-surface')?.focus?.({preventScroll:true});}
  };
  button.addEventListener('click',toggle);
  doc.addEventListener('fullscreenchange',update);

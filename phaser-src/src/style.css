@@ -343,12 +343,12 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 .app{width:100%;max-width:none;padding:0;margin:0}
 .panel{max-width:none;margin:0;border:0;box-shadow:none}
 .play-surface{position:relative;display:grid;grid-template-columns:minmax(0,1fr);
- grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto auto;
- grid-template-areas:"header" "orientation" "status" "hud" "stage" "route" "aim" "controls";
+ grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto auto auto;
+ grid-template-areas:"header" "orientation" "status" "hud" "stage" "route" "aim" "feedback" "controls";
  height:100vh;height:100dvh;min-height:440px;background:#101017;overflow:visible;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .play-surface .panel-heading{grid-area:header;padding:8px 14px}
-.play-surface .marker{display:none}
+.play-surface .panel-heading .marker{display:none}
 .play-surface .panel-heading h2{margin:0}
 .play-surface .class-status{margin:3px 0 0}
 .view-tools{display:flex;align-items:center;gap:6px;flex:none}
@@ -379,7 +379,7 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 .game-manual .masthead{margin-top:18px}
 #game-app:fullscreen{width:100%;height:100%;overflow:auto;background:#101017}
 @media (max-width:760px) and (orientation:portrait), (pointer:coarse) and (orientation:portrait){
- .play-surface{height:auto;min-height:100dvh;grid-template-rows:auto auto auto auto minmax(310px,48dvh) auto auto auto}
+ .play-surface{height:auto;min-height:100dvh;grid-template-rows:auto auto auto auto minmax(310px,48dvh) auto auto auto auto}
  .orientation-hint{display:block}
  .view-tools{flex-wrap:wrap;justify-content:flex-end;max-width:112px}
  .view-tools button,.view-tools a{font-size:9px;min-height:30px}
@@ -391,8 +391,8 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 }
 @media (pointer:coarse) and (orientation:landscape){
  .play-surface{height:100dvh;min-height:280px;grid-template-columns:minmax(104px, .65fr) minmax(0,3fr) minmax(172px,1fr);
- grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
- grid-template-areas:"header header header" "status status status" "hud hud hud" "dpad stage actions" "route route route" "aim aim aim"}
+ grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;
+ grid-template-areas:"header header header" "status status status" "hud hud hud" "dpad stage actions" "route route route" "aim aim aim" "feedback feedback feedback"}
  .play-surface .panel-heading{padding:4px 8px}
  .play-surface .hud{padding:5px 8px;gap:4px 8px}
  .play-surface .resource{width:100px;min-width:85px}
@@ -411,3 +411,9 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 @media (pointer:fine) and (max-width:760px) and (orientation:landscape){
  .play-surface .actions button{font-size:9px}
 }
+
+/* Keep live action feedback in view, not in the secondary panels. */
+.play-surface .panel-footer{grid-area:feedback;flex-direction:row;align-items:center;min-width:0;padding:5px 10px;gap:8px;letter-spacing:.03em;font-size:10px;background:#16131b}
+.play-surface #scene-status{min-width:0;overflow-wrap:anywhere;line-height:1.3}
+.play-surface .panel-footer>span:last-child{flex:none}
+@media (pointer:coarse) and (orientation:landscape){.play-surface .panel-footer{font-size:9px;padding:3px 6px}.play-surface .panel-footer>span:last-child{display:none}.play-surface{min-height:320px}}

@@ -102,6 +102,12 @@ async function verifyFonts(page){
   const desktop=await canvasPage.locator('.actions button').evaluateAll(bs=>({rows:new Set(bs.map(b=>Math.round(b.getBoundingClientRect().top))).size,inside:bs.every(b=>b.getBoundingClientRect().bottom<=innerHeight+1)}));
   assert.equal(desktop.rows,1);assert.ok(desktop.inside);
   assert.equal(await canvasPage.locator('.dpad').isVisible(),false);
+  assert.ok(await canvasPage.locator('#play-surface #scene-status').isVisible());
+  await canvasPage.locator('#fullscreen-toggle').click();
+  await canvasPage.waitForFunction(()=>document.fullscreenElement===document.getElementById('game-app'));
+  await canvasPage.locator('#fullscreen-toggle').click();
+  await canvasPage.waitForFunction(()=>!document.fullscreenElement);
+  await canvasPage.locator('#play-surface').focus();
   await canvasPage.keyboard.press('4');
   await canvasPage.waitForSelector('#class-selection:not(.hidden)');
   assert.equal(Number(await canvasPage.locator('#run-turn').textContent()),3);
