@@ -5,11 +5,13 @@ import {BootScene} from './scenes/BootScene.js';
 import {DungeonScene} from './scenes/DungeonScene.js';
 import {RexHudScene} from './scenes/RexHudScene.js';
 import './style.css';
+import {initBoneIcons} from './preview-bone-icons.js';
 import {initPreviewPwa} from './preview-pwa.js';
 
 // Sem alterações na rota principal, SW ou localStorage.
 // No P2A Phaser apresenta o mapa; os turnos não são executados pelo render.
 initPreviewPwa();
+initBoneIcons(document);
 const menuMotion=initPreviewMenuMotion({document,window,gsap});
 const game=new Phaser.Game({
   type:Phaser.AUTO,

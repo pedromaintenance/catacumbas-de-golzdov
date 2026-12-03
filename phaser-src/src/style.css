@@ -301,3 +301,11 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
  color:#c5b5ac;font:10px/1.6 ui-monospace,monospace;text-align:center;
  border-top:1px solid #453944}
 @media(max-width:560px){.gamepad-hint{font-size:10px;text-align:left;padding:10px 12px}}
+
+/* P6A.3 — SVG inline local, decorativo; não intercepta eventos. */
+.bone-icon{display:inline-block;width:1.18em;height:1.18em;vertical-align:-.19em;margin-inline-end:.32em;color:#d9b783;pointer-events:none;flex:none}
+.hp .bone-icon{color:#e99491}.focus .bone-icon{color:#9bc9cf}
+.class-card .bone-icon,.talent-card .bone-icon,.item-card .bone-icon{width:1.5em;height:1.5em;vertical-align:-.36em}
+.threat-state .bone-icon{width:1em;height:1em;color:currentColor}
+.bone-credits{max-width:640px;margin:12px auto;text-align:left;font-size:12px;line-height:1.6;color:#b7a9a3}
+.bone-credits summary{cursor:pointer;color:#d8bd98}

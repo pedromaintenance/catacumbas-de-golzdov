@@ -41,6 +41,7 @@ jobs:
           node --check phaser-src/src/preview-rex-hud.js
           node --check phaser-src/src/scenes/RexHudScene.js
           node --check scripts/qa-rexui.cjs
+          node --check phaser-src/src/preview-bone-icons.js
       - name: Testar RNG, saves, cache e geração de mapas
         run: node --test tests/*.test.cjs
 
