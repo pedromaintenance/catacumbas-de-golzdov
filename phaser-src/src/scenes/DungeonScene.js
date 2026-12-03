@@ -16,6 +16,7 @@ import {previewThreats} from '../preview-status.js';
 import {PreviewPadLatch,previewInputContext} from '../preview-pad-latch.js';
 import {setBoneLabel,skillBoneIcon,talentBoneIcon,conditionBoneIcon} from '../preview-bone-icons.js';
 import {lightingEnabled,installAtmosphereFilter} from '../preview-atmosphere.js';
+import {keyboardAction,ignoreGameKey} from '../preview-keyboard.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -69,7 +70,14 @@ export class DungeonScene extends Phaser.Scene{
   const onKey=e=>{
    // Teclas usadas para abrir as crônicas não devem atacar ou passar turnos.
    if(e.target instanceof Element&&e.target.closest('#chronicle,#threat-panel,.pwa-panel'))return;
+   if(ignoreGameKey(e))return;
    const key=e.key.toLowerCase();
+   const target=e.target instanceof Element?e.target:null;
+   if(target?.closest('input,textarea,select,[contenteditable="true"],#fullscreen-toggle,#details-link,.game-manual,.expedition-details'))return;
+   const modal=this.classSelectionOpen||this.run.pendingFinalChoice||this.run.pendingTalentChoices?.length||this.itemUI.active();
+   if(e.repeat&&(modal||!keyboardAction(key,true))){if(key!=='tab')e.preventDefault();return;}
+   // Native keyboard activation for a genuinely keyboard-focused button; mouse/touch focus does not swallow Space.
+   if(!modal&&[' ','enter'].includes(key)&&target?.closest('button,a,input,textarea,select,[contenteditable="true"]')&&target.matches(':focus-visible'))return;
    if(this.classSelectionOpen){
     const classes={1:'vigia',2:'arcanista',3:'errante'};
     if(classes[key]){e.preventDefault();this.chooseClass(classes[key]);return;}
@@ -103,29 +111,13 @@ export class DungeonScene extends Phaser.Scene{
    if(this.itemUI.active()){
     e.preventDefault();this.itemUI.key(key);return;
    }
-   // Quando um botão HTML mantém o foco, Enter/Espaço pertencem a ele.
-   // Evita que um clique de acessibilidade acione ataque/espera em paralelo.
-   if(e.target instanceof Element&&e.target.closest('button,a,input,textarea,select,[contenteditable="true"]'))return;
-   const movement={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],
-    arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
    if(key==='escape'){
     e.preventDefault();
     if(this.autoPath.length){this.cancelAutoRoute('Caminhada interrompida.');return;}
     this.aim=null;this.sync();return;
    }
-   if(key==='1'||key==='2'){e.preventDefault();this.selectSkill(Number(key)-1);return;}
-   if(key==='r'){e.preventDefault();this.restart();return;}
-   if(key==='e'){e.preventDefault();this.cancelAutoRoute();this.perform({type:'INTERACT'});return;}
-   if(key==='f'||key==='enter'){
-    e.preventDefault();
-    if(this.aim!==null)this.castNearest();
-    else this.attackNearest();
-    return;
-   }
-   if(this.aim!==null&&movement[key]){e.preventDefault();this.report('MIRA ATIVA: toque no alvo ou F para confirmar. Esc cancela.');return;}
-   if(movement[key]){e.preventDefault();this.cancelAutoRoute();this.perform({type:'MOVE',dx:movement[key][0],dy:movement[key][1]});}
-   else if(key===' '||key==='.'){e.preventDefault();this.perform({type:'WAIT'});}
-   else if(key==='h'||key==='p')this.perform({type:'POTION'});
+   const action=keyboardAction(key,e.repeat);
+   if(action){e.preventDefault();this.command(action);}
   };
   document.addEventListener('keydown',onKey);
   const buttons=[];
@@ -293,7 +285,7 @@ export class DungeonScene extends Phaser.Scene{
   if(skill.target){
    this.aim=this.aim===which?null:which;
    this.syncAim();
-   this.report(this.aim===null?'Mira cancelada.':'MIRA: '+skill.name+' · toque no mapa ou F para alvo próximo.');
+   this.report(this.aim===null?'Mira cancelada.':'MIRA: '+skill.name+' · toque no mapa ou ESPAÇO para alvo próximo.');
   }else{
    this.aim=null;
    this.perform({type:'SKILL',which});
@@ -317,7 +309,7 @@ export class DungeonScene extends Phaser.Scene{
  }
  syncAim(){
   const hint=el('aim-hint'),aiming=this.aim!==null;
-  if(hint){hint.classList.toggle('hidden',!aiming);if(aiming)hint.textContent='✧ MIRANDO '+PREVIEW_CLASSES[this.run.hero.classId].skills[this.aim].name+' · clique no mapa ou F · ESC cancela';}
+  if(hint){hint.classList.toggle('hidden',!aiming);if(aiming)hint.textContent='✧ MIRANDO '+PREVIEW_CLASSES[this.run.hero.classId].skills[this.aim].name+' · clique no mapa ou ESPAÇO · ESC cancela';}
   for(let which=0;which<2;which++){
    const btn=el('skill'+which+'-button');
    if(btn)btn.classList.toggle('aiming',this.aim===which);

@@ -338,3 +338,76 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
  .class-card em{font-size:12px}
  .hud>span b,.resource b{font-size:14px}
 }
+
+/* P6B.1a — interface de jogo em viewport, barra desktop e touch lateral. */
+.app{width:100%;max-width:none;padding:0;margin:0}
+.panel{max-width:none;margin:0;border:0;box-shadow:none}
+.play-surface{position:relative;display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto auto;
+ grid-template-areas:"header" "orientation" "status" "hud" "stage" "route" "aim" "controls";
+ height:100vh;height:100dvh;min-height:440px;background:#101017;overflow:visible;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.play-surface .panel-heading{grid-area:header;padding:8px 14px}
+.play-surface .marker{display:none}
+.play-surface .panel-heading h2{margin:0}
+.play-surface .class-status{margin:3px 0 0}
+.view-tools{display:flex;align-items:center;gap:6px;flex:none}
+.view-tools button,.view-tools a,.details-top a{display:inline-flex;align-items:center;justify-content:center;
+ min-height:34px;padding:6px 9px;border:1px solid #715964;border-radius:5px;
+ background:#29232e;color:#f0d6af;font:600 10px var(--font-tech);text-decoration:none;cursor:pointer}
+.view-tools button:focus-visible,.view-tools a:focus-visible{outline:2px solid #ebc492}
+.orientation-hint{grid-area:orientation;display:none;margin:0;padding:5px 8px;color:#e0c8aa;
+ font:11px/1.3 var(--font-tech);text-align:center;background:#30252d}
+#fullscreen-status{grid-area:status;margin:0;text-align:center;color:#e0c8aa;font:10px var(--font-tech)}
+#fullscreen-status:not(:empty){padding:5px 8px}
+.play-surface .hud{grid-area:hud;gap:5px 12px;padding:7px 12px;align-items:center}
+.play-surface .resource{width:132px;min-width:105px}
+.play-surface .stage{grid-area:stage;width:100%;height:100%;min-height:0;margin:0;border:0;box-shadow:none}
+.play-surface .route-feedback{grid-area:route}
+.play-surface .aim-hint{grid-area:aim}
+.play-surface .controls{grid-area:controls;width:100%;max-width:none;gap:10px;padding:7px 10px}
+.play-surface .actions{grid-template-columns:repeat(7,minmax(0,1fr));width:100%;gap:5px}
+.play-surface .actions button{min-width:0;min-height:42px;padding:6px 5px;font-size:11px;overflow-wrap:anywhere}
+.play-surface .dpad{display:none}
+.play-surface .actions button::before{content:attr(data-key);display:block;color:#c5a57b;font:700 10px var(--font-tech);
+ margin-bottom:4px;letter-spacing:.05em}
+.expedition-details{max-width:1050px;margin:auto;padding:12px;scroll-margin-top:0}
+.details-top{display:flex;align-items:center;justify-content:space-between}
+.details-top h2{margin:0}
+.game-manual{max-width:1050px;margin:10px auto 22px;padding:12px}
+.game-manual>summary{cursor:pointer;color:#d8bd98;padding:10px}
+.game-manual .masthead{margin-top:18px}
+#game-app:fullscreen{width:100%;height:100%;overflow:auto;background:#101017}
+@media (max-width:760px) and (orientation:portrait), (pointer:coarse) and (orientation:portrait){
+ .play-surface{height:auto;min-height:100dvh;grid-template-rows:auto auto auto auto minmax(310px,48dvh) auto auto auto}
+ .orientation-hint{display:block}
+ .view-tools{flex-wrap:wrap;justify-content:flex-end;max-width:112px}
+ .view-tools button,.view-tools a{font-size:9px;min-height:30px}
+ .play-surface .resource{width:calc(50% - 8px)}
+ .play-surface .dpad{display:flex}
+ .play-surface .actions{width:auto;flex:1;grid-template-columns:repeat(2,minmax(80px,1fr))}
+ .play-surface .actions button::before{display:none}
+ .play-surface .controls{flex-wrap:wrap}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ .play-surface{height:100dvh;min-height:280px;grid-template-columns:minmax(104px, .65fr) minmax(0,3fr) minmax(172px,1fr);
+ grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+ grid-template-areas:"header header header" "status status status" "hud hud hud" "dpad stage actions" "route route route" "aim aim aim"}
+ .play-surface .panel-heading{padding:4px 8px}
+ .play-surface .hud{padding:5px 8px;gap:4px 8px}
+ .play-surface .resource{width:100px;min-width:85px}
+ .play-surface .resource b,.play-surface .hud>span b{font-size:12px}
+ .play-surface .controls{display:contents}
+ .play-surface .dpad{grid-area:dpad;display:flex;align-self:center;gap:3px;padding:3px}
+ .play-surface .dpad button{min-width:34px;min-height:44px;padding:3px}
+ .play-surface .actions{grid-area:actions;align-self:center;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px}
+ .play-surface .actions button{min-height:44px;padding:4px 3px;font-size:10px}
+ .play-surface .actions button::before{display:none}
+ .play-surface :is(.class-selection,.talent-selection,.item-selection,.ending){position:fixed;inset:0;z-index:30;overflow:auto;align-items:start;padding:8px}
+ .play-surface :is(.class-selection-content,.talent-selection-content,.item-selection-content){padding:10px}
+ .play-surface :is(.class-cards,.talent-options){grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+ .play-surface .class-card,.play-surface .talent-card{min-height:0;padding:7px;gap:4px}
+}
+@media (pointer:fine) and (max-width:760px) and (orientation:landscape){
+ .play-surface .actions button{font-size:9px}
+}

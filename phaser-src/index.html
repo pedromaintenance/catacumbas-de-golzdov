@@ -8,21 +8,14 @@
 <meta name="description" content="Catacumbas de Golzdov — prévia jogável isolada em Phaser 4"/>
 <title>Golzdov · Phaser P5B.2 — O Gesto Preciso</title>
 </head><body>
-<main class="app">
-<header class="masthead"><p class="eyebrow">CARCAÇA / CATACUMBAS DE GOLZDOV</p>
-<h1>O osso ainda <em>respira.</em></h1>
-<p class="subtitle">PRÉVIA JOGÁVEL · PHASER 4 · INSTALÁVEL E OFFLINE</p></header>
-<section class="pwa-panel" aria-labelledby="pwa-title">
-  <div><h2 id="pwa-title">✥ O OSSO PERMANECE</h2>
-    <p id="pwa-status" role="status" aria-live="polite">Preparando a instalação independente…</p>
-    <p id="pwa-guide" hidden></p>
-  </div>
-  <button id="install-preview" type="button" aria-label="Instalar a prévia Phaser ou ver instruções de instalação">⬇ INSTALAR / AJUDA</button>
-</section>
+<main class="app" id="game-app">
 <section class="panel" aria-labelledby="scene-heading">
+<div id="play-surface" class="play-surface" tabindex="-1">
 <div class="panel-heading"><div><span class="marker">EXPEDIÇÃO EXPERIMENTAL</span>
 <h2 id="scene-heading">Costelas do Silêncio</h2><p class="class-status">⚔ <strong id="hero-class">Vigia de Thargrid</strong> · <span id="hero-weapon">Martelo das Montanhas</span></p></div>
-<span class="prototype">P5B.2 · CONTROLES SEM REPETIÇÃO</span></div>
+<div class="view-tools"><button id="fullscreen-toggle" type="button" aria-pressed="false">TELA CHEIA</button><a href="#expedition-details" id="details-link">PAINÉIS</a></div></div>
+<p class="orientation-hint">↻ Gire o aparelho para jogar em paisagem. <span>Use TELA CHEIA para tentar travar a orientação.</span></p>
+<p id="fullscreen-status" role="status"></p>
 <div class="hud" aria-label="Estado da expedição">
 <div class="resource hp" aria-label="Pontos de vida"><span data-bone-icon="health">VIDA <b id="hero-hp">43 / 43</b></span><div class="resource-track"><div id="hp-fill" class="resource-fill"></div></div></div>
 <div class="resource focus" aria-label="Foco"><span data-bone-icon="focus">FOCO <b id="hero-focus">8 / 8</b></span><div class="resource-track"><div id="focus-fill" class="resource-fill"></div></div></div>
@@ -84,14 +77,16 @@
 <button data-preview-action="down" aria-label="Mover para baixo">▼</button>
 <button data-preview-action="right" aria-label="Mover para a direita">▶</button></div></div>
 <div class="actions">
-<button data-preview-action="attack" aria-label="Atacar inimigo próximo" data-bone-icon="attack">ATACAR</button>
-<button id="skill0-button" data-preview-action="skill0" aria-label="Habilidade um">✧ HABILIDADE 1</button>
-<button id="skill1-button" data-preview-action="skill1" aria-label="Habilidade dois">✧ HABILIDADE 2</button>
-<button data-preview-action="wait" aria-label="Esperar um turno" data-bone-icon="wait">ESPERAR</button>
-<button data-preview-action="potion" aria-label="Beber poção" data-bone-icon="potion">POÇÃO</button>
-<button data-preview-action="interact" aria-label="Interagir com objeto do local" data-bone-icon="interact">INTERAGIR</button>
-<button data-preview-action="restart" class="danger" aria-label="Iniciar nova expedição" data-bone-icon="restart">REINICIAR</button>
+<button data-preview-action="attack" data-key="ESPAÇO" aria-keyshortcuts="Space" aria-label="Atacar inimigo próximo" data-bone-icon="attack">ATACAR</button>
+<button id="skill0-button" data-preview-action="skill0" data-key="Q" aria-keyshortcuts="Q" aria-label="Habilidade um">✧ HABILIDADE 1</button>
+<button id="skill1-button" data-preview-action="skill1" data-key="E" aria-keyshortcuts="E" aria-label="Habilidade dois">✧ HABILIDADE 2</button>
+<button data-preview-action="wait" data-key="1" aria-keyshortcuts="1" aria-label="Esperar um turno" data-bone-icon="wait">ESPERAR</button>
+<button data-preview-action="potion" data-key="2" aria-keyshortcuts="2" aria-label="Beber poção" data-bone-icon="potion">POÇÃO</button>
+<button data-preview-action="interact" data-key="3" aria-keyshortcuts="3" aria-label="Interagir com objeto do local" data-bone-icon="interact">INTERAGIR</button>
+<button data-preview-action="restart" data-key="4" aria-keyshortcuts="4" class="danger" aria-label="Iniciar nova expedição" data-bone-icon="restart">REINICIAR</button>
 </div></div>
+</div><!-- play-surface -->
+<section class="expedition-details" id="expedition-details" tabindex="-1" aria-label="Informações da expedição"><div class="details-top"><h2>Crônicas e sinais</h2><a href="#play-surface">VOLTAR AO JOGO</a></div>
 <div class="panel-footer"><span id="scene-status" aria-live="polite">Entrando na Carcaça…</span>
 <span>SEED <b id="scene-seed">—</b></span></div>
 <p id="gamepad-status" class="gamepad-status" role="status" aria-live="polite">CONTROLE DESCONECTADO · USE TECLADO OU TOQUE</p>
@@ -118,16 +113,27 @@
   <p class="chronicle-note">As 20 crônicas mais recentes ficam armazenadas apenas nesta preview; reiniciar não as apaga.</p>
  </div>
 </section>
+</section><!-- expedition-details -->
 </section>
-<footer class="note"><p><b>Teclado:</b> setas/WASD para mover; 1/2 para habilidades, clique no alvo ou F para confirmar, Esc cancela mira; F/Enter para atacar;
-H/P para poção; E para interagir na casa atual; Espaço para esperar; 1/2/3 para escolher talentos na ascensão. <b>Xbox:</b> D-pad/analógico, A atacar,
-X poção, Y/B habilidades, RB esperar. Clique em um item ou destino explorado para caminhar até ele; o trajeto será destacado no mapa e pausará diante de ameaças próximas. **Xbox: B interrompe a caminhada;** Esc ou o botão PARAR também cancelam.</p>
+<details class="game-manual"><summary>Instruções, instalação e créditos</summary>
+<header class="masthead"><p class="eyebrow">CARCAÇA / CATACUMBAS DE GOLZDOV</p>
+<h1>O osso ainda <em>respira.</em></h1>
+<p class="subtitle">PRÉVIA JOGÁVEL · PHASER 4 · INSTALÁVEL E OFFLINE</p></header>
+<section class="pwa-panel" aria-labelledby="pwa-title">
+  <div><h2 id="pwa-title">✥ O OSSO PERMANECE</h2>
+    <p id="pwa-status" role="status" aria-live="polite">Preparando a instalação independente…</p>
+    <p id="pwa-guide" hidden></p>
+  </div>
+  <button id="install-preview" type="button" aria-label="Instalar a prévia Phaser ou ver instruções de instalação">⬇ INSTALAR / AJUDA</button>
+</section>
+<footer class="note"><p><b>Teclado:</b> WASD/setas para mover, Espaço para atacar ou confirmar o alvo em mira, Q/E para habilidades, 1 esperar, 2 poção, 3 interagir, 4 reiniciar. Esc cancela mira/rota. F/Enter também confirmam ataques; H/P, R e ponto continuam como atalhos alternativos. Escolhas de classe, talento, mercador e final mantêm suas próprias teclas numéricas. <b>Xbox:</b> direcional/analógico, A atacar, X poção, Y/B habilidades, RB esperar. Clique no destino explorado para caminhar; B/Esc ou PARAR interrompem a rota.</p>
 <p>Os turnos só avançam após uma ação válida. Save automático independente da versão clássica.
 Ações de botão no Xbox (A, B, X, Y, RB) acontecem uma vez por pressionamento; manter o botão apertado não repete compra, ataque ou final. O direcional continua repetindo movimento. Em escada, mercador e relicário, B volta ou cancela; na bênção irreversível do altar, escolha uma opção. A seleção de classe aceita Xbox com direcional + A; manter A pressionado não provoca um ataque acidental. A preview inclui uma lista de inimigos vistos, estados como atordoamento/raízes/chamas e ação de ataque acessível por toque, além dos sinais de dano, finais Luz 光 / Raiz 根, mercador, navegação e crônicas. Os efeitos visuais não consomem turnos nem alteram os resultados do combate. As estatísticas se acumulam somente ao concluir uma expedição; uma decisão final pendente não é contada. O jogo clássico, seu service worker e seus saves continuam intactos. Esta preview usa seu próprio cache restrito a /phaser/; depois do primeiro carregamento online é possível testar em modo avião.</p>
 <details class="bone-credits"><summary>Créditos da iconografia</summary><p>Icons made by Lorc and Delapouite — <a href="https://game-icons.net/">Game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Adaptação Golzdov: remoção do fundo preto e cor da interface; formas originais preservadas. <a href="https://github.com/game-icons/icons/tree/82d948812bfe3f269ef8f731dcdb07b08160edc4">Originais (versão fixada)</a>.</p></details>
 <details class="font-credits"><summary>Créditos da tipografia</summary><p>Fontes locais, SIL Open Font License 1.1: <a href="./font-licenses/cinzel-decorative.txt">Cinzel Decorative</a> (Natanael Gama), <a href="./font-licenses/alegreya.txt">Alegreya</a> (Alegreya Project Authors), <a href="./font-licenses/pixelify-sans.txt">Pixelify Sans</a> (Pixelify Sans Project Authors), <a href="./font-licenses/noto-serif-jp.txt">Noto Serif JP</a> (Google Inc.).</p></details>
 <p>Iluminação atmosférica: <a href="?lighting=0">desativar efeitos de luz</a> · <a href="?lighting=1">reativar</a>. Não altera as regras de exploração.</p>
 <a href="../">Voltar ao jogo clássico</a></footer>
+</details>
 </main>
 <script type="module" src="./src/main.js"></script>
 </body></html>

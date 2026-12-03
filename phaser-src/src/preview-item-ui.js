@@ -71,7 +71,7 @@ export class PreviewItemUI{
      desc:'Comprar provisões, aprimoramentos ou relíquias com âmbar ósseo.'}]:[]),
    {type:'STAIRS_CANCEL',title:'← CONTINUAR EXPLORANDO',
     desc:run.floor===5?'O selo exige vencer o Escrivão Sem Nome.':
-    'Ficar aqui. Pressione E quando quiser abrir a escadaria novamente.'}
+    'Ficar aqui. Pressione 3 quando quiser abrir a escadaria novamente.'}
   ];
   return [];
  }

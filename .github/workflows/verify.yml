@@ -43,6 +43,8 @@ jobs:
           node --check scripts/qa-rexui.cjs
           node --check phaser-src/src/preview-bone-icons.js
           node --check phaser-src/src/preview-atmosphere.js
+          node --check phaser-src/src/preview-keyboard.js
+          node --check phaser-src/src/preview-immersive.js
       - name: Testar RNG, saves, cache e geração de mapas
         run: node --test tests/*.test.cjs
 
