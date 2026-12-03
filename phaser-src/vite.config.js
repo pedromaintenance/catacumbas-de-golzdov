@@ -4,6 +4,6 @@ import { defineConfig } from 'vite';
 // Somente P2B publicará a saída compilada; não mexer no index.html da raiz.
 export default defineConfig({
   base: './',
-  build: { outDir: 'dist', emptyOutDir: true, sourcemap: false },
+  build: { outDir: 'dist', emptyOutDir: true, sourcemap: false, assetsInlineLimit: 0 },
   server: { fs: { allow: ['..'] } }
 });

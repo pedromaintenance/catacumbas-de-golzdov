@@ -35,3 +35,12 @@ for(const asset of assets)assert.ok(worker.includes(asset),'SW não precacheia '
 for(const file of ['./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'])
  assert.ok(worker.includes(file),'SW não precacheia '+file);
 console.log('P5A.1: manifesto, ícones e Service Worker isolados; cache completo do bundle.');
+
+// P6A.4: os nove binários e quatro licenças são locais e precacheados.
+const {fontAssets}=require('./build-phaser-pwa.cjs');
+const fontFiles=fontAssets(dist,assets);
+assert.equal(fontFiles.filter(x=>x.endsWith('.woff2')).length,9);
+assert.equal(fontFiles.filter(x=>x.endsWith('.txt')).length,4);
+for(const file of fontFiles)assert.ok(worker.includes(file),'SW não precacheia '+file);
+const fontBytes=fontFiles.filter(x=>x.endsWith('.woff2')).reduce((sum,x)=>sum+fs.statSync(path.join(dist,x)).size,0);
+console.log('TYPOGRAPHY_DIST_OK: 9 WOFF2 / '+fontBytes+' bytes; 4 licenças locais; cache completo.');
