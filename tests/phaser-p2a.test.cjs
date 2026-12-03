@@ -15,7 +15,9 @@ test('P2A mantém Phaser isolado, base relativa e dependências diretas fixadas'
   const html=read('phaser-src/index.html');
   assert.match(html,/type="module"\s+src="\.\/src\/main\.js"/);
   assert.match(html,/PRÉVIA JOGÁVEL/);
-  assert.doesNotMatch(html,/serviceWorker\.register|localStorage|https?:\/\/.*(?:src|href)/i);
+  assert.doesNotMatch(html,/serviceWorker\.register|localStorage/i);
+  // Links de créditos são navegação voluntária, não recursos de runtime.
+  assert.doesNotMatch(html.replace(/<a\b[^>]*>/gi,''),/\b(?:src|href)\s*=\s*['"](?:https?:)?\/\//i);
   assert.match(read('phaser-src/src/main.js'),/Phaser\.Game/);
   assert.match(read('phaser-src/src/scenes/DungeonScene.js'),/initialPreviewRun/);
   assert.match(read('phaser-src/src/scenes/DungeonScene.js'),/startFollow/);

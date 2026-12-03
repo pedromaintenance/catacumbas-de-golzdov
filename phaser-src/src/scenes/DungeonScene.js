@@ -14,6 +14,7 @@ import {combatCues,combatAnnouncement} from '../preview-combat-feedback.js';
 import {classPickerInput,nextClassPickerIndex} from '../preview-gamepad-picker.js';
 import {previewThreats} from '../preview-status.js';
 import {PreviewPadLatch,previewInputContext} from '../preview-pad-latch.js';
+import {setBoneLabel,skillBoneIcon,talentBoneIcon,conditionBoneIcon} from '../preview-bone-icons.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -457,7 +458,7 @@ export class DungeonScene extends Phaser.Scene{
      const values=['luz','raiz'];
      for(const [i,button] of [...options.querySelectorAll('[data-preview-ending]')].entries()){
       const choice=PREVIEW_ENDING_COPY[values[i]];
-      button.querySelector('strong').textContent=choice.icon+' '+choice.label;
+      setBoneLabel(button.querySelector('strong'),choice.icon==='光'?'focus':'thorns',choice.icon+' '+choice.label);
       button.querySelector('span').textContent=choice.description;
      }
     }
@@ -474,7 +475,7 @@ export class DungeonScene extends Phaser.Scene{
   if(el('hero-weapon'))el('hero-weapon').textContent=klass.weapon;
   for(let which=0;which<2;which++){
    const skill=klass.skills[which],btn=el('skill'+which+'-button');
-   if(btn){btn.textContent=skill.icon+' '+skill.short+' · '+skill.cost+'✧';btn.disabled=g.over||!!g.pendingTalentChoices?.length||p.mana<skill.cost;}
+   if(btn){setBoneLabel(btn,skillBoneIcon(p.classId,which),skill.short+' · '+skill.cost+'✧');btn.disabled=g.over||!!g.pendingTalentChoices?.length||p.mana<skill.cost;}
   }
   this.syncAim();
   this.syncTalentPicker();
@@ -520,14 +521,14 @@ export class DungeonScene extends Phaser.Scene{
     for(const condition of target.conditions){
      const label=document.createElement('span');
      label.className='threat-state state-'+condition.kind;
-     label.textContent=condition.label+' · '+condition.turns+'t';
+     setBoneLabel(label,conditionBoneIcon(condition.kind),condition.label+' · '+condition.turns+'t');
      states.append(label);
     }
     info.append(states);
    }
    const button=document.createElement('button');button.type='button';
    button.dataset.previewEnemyId=String(target.id);
-   button.textContent=target.canAttack?'⚔ ATACAR':'FORA DE ALCANCE';
+   if(target.canAttack)setBoneLabel(button,'attack','ATACAR');else button.textContent='FORA DE ALCANCE';
    button.disabled=!target.canAttack||this.classSelectionOpen||this.run.over||
     !!this.run.pendingTalentChoices?.length||this.itemUI.active()||this.aim!==null;
    button.setAttribute('aria-label','Atacar '+target.name);
@@ -612,7 +613,7 @@ export class DungeonScene extends Phaser.Scene{
    const button=document.createElement('button');
    button.type='button';button.className='talent-card';
    button.dataset.previewTalent=t.id;
-   const heading=document.createElement('strong');heading.textContent=t.icon+' '+t.title;
+   const heading=document.createElement('strong');setBoneLabel(heading,talentBoneIcon(t.id),(['光','夢','根'].includes(t.icon)?t.icon+' ':'')+t.title);
    const category=document.createElement('small');
    category.textContent=t.kind==='class'?'TALENTO DE CLASSE':'MELHORIA UNIVERSAL';
    const description=document.createElement('span');description.textContent=t.desc;

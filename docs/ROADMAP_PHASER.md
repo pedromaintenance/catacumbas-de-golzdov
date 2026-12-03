@@ -668,3 +668,11 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-r
 - [x] Fixar runner de smoke em Ubuntu 24.04 para Playwright 1.56.1 isolado do runtime; primeira tentativa no Ubuntu 26.04 falhou na instalação do navegador. Manter npm ci e auditoria reproduzíveis.
 - [ ] Homologação física e avaliação visual; promover componente somente após aprovação. Não iniciar framework compartilhada.
 - Próxima etapa: P6A.3 — iconografia local, licenças e acessibilidade. Não pressupor que piloto de Label valida todos os componentes RexUI.
+
+## P6A.3 — A Iconografia dos Ossos
+
+- [x] Curadoria de 21 SVGs Game-icons.net (Lorc e Delapouite, CC BY 3.0), origem e hashes fixados em [ICONOGRAPHY_P6A3.md](ICONOGRAPHY_P6A3.md), créditos na interface.
+- [x] HUD, classes, seis habilidades, talentos, mercador/relicário/altar/escadas, condições inimigas, ações, finais e crônicas com glifos locais. Texto e kanji sem alteração de regras. Relíquias usam símbolo de categoria; arte individual fica para outro ciclo.
+- [x] SVG inline decorativo, sem captura de foco ou ponteiro, integrado ao bundle que o PWA já precacheia. Sem dependências npm novas.
+- [ ] CI, Chromium, offline, conferência física e visual. Não marcar homologado antes da validação.
+- Próximo: P6A.4 — fontes locais.

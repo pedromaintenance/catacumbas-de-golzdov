@@ -4,6 +4,7 @@
 import {availablePreviewRelics,relicById} from './preview-relics.js';
 import {PREVIEW_SHOP_GOODS} from './preview-shop.js';
 import {previewBackChoiceIndex} from './preview-pad-latch.js';
+import {setBoneLabel,itemBoneIcon} from './preview-bone-icons.js';
 const el=id=>document.getElementById(id);
 export class PreviewItemUI{
  constructor(scene){
@@ -102,7 +103,8 @@ export class PreviewItemUI{
    const button=document.createElement('button');
    button.type='button';button.className='item-card';
    button.dataset.previewInteraction=String(i);
-   const strong=document.createElement('strong');strong.textContent=item.title;
+   const strong=document.createElement('strong');
+   setBoneLabel(strong,itemBoneIcon(item),item.title.replace(/^[✚♥✧⚔◆✥×←↓◈] /u,''));
    const summary=document.createElement('span');summary.textContent=item.desc;
    const number=document.createElement('b');number.textContent=(i+1)+' · ESCOLHER';
    button.append(strong,summary,number);this.list.append(button);

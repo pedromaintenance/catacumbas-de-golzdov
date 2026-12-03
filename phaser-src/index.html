@@ -24,23 +24,23 @@
 <h2 id="scene-heading">Costelas do Silêncio</h2><p class="class-status">⚔ <strong id="hero-class">Vigia de Thargrid</strong> · <span id="hero-weapon">Martelo das Montanhas</span></p></div>
 <span class="prototype">P5B.2 · CONTROLES SEM REPETIÇÃO</span></div>
 <div class="hud" aria-label="Estado da expedição">
-<div class="resource hp" aria-label="Pontos de vida"><span>♥ VIDA <b id="hero-hp">43 / 43</b></span><div class="resource-track"><div id="hp-fill" class="resource-fill"></div></div></div>
-<div class="resource focus" aria-label="Foco"><span>✧ FOCO <b id="hero-focus">8 / 8</b></span><div class="resource-track"><div id="focus-fill" class="resource-fill"></div></div></div>
+<div class="resource hp" aria-label="Pontos de vida"><span data-bone-icon="health">VIDA <b id="hero-hp">43 / 43</b></span><div class="resource-track"><div id="hp-fill" class="resource-fill"></div></div></div>
+<div class="resource focus" aria-label="Foco"><span data-bone-icon="focus">FOCO <b id="hero-focus">8 / 8</b></span><div class="resource-track"><div id="focus-fill" class="resource-fill"></div></div></div>
 <span>NÍVEL <b id="hero-level">1</b></span><span>ESTRATO <b id="run-floor">1 / 5</b></span>
-<span>TURNOS <b id="run-turn">0</b></span><span>POÇÕES <b id="hero-potions">2</b></span>
-<span>ABATES <b id="run-kills">0</b></span><span>ÂMBAR ◈ <b id="hero-coins">0</b></span><span>RELÍQUIAS <b id="hero-relic-slots">0 / 4</b></span></div>
+<span>TURNOS <b id="run-turn">0</b></span><span data-bone-icon="potion">POÇÕES <b id="hero-potions">2</b></span>
+<span data-bone-icon="danger">ABATES <b id="run-kills">0</b></span><span data-bone-icon="amber">ÂMBAR <b id="hero-coins">0</b></span><span data-bone-icon="relic">RELÍQUIAS <b id="hero-relic-slots">0 / 4</b></span></div>
 <div id="phaser-stage" class="stage"><div id="phaser-canvas" class="canvas-parent"></div>
 <div id="run-ending" class="ending hidden" role="dialog" aria-modal="true" aria-labelledby="ending-title">
   <div class="ending-content"><span class="marker" id="ending-kicker">SUA HISTÓRIA FOI INTERROMPIDA</span>
   <h2 id="ending-title">O osso vence.</h2>
   <p id="ending-story"></p><p id="ending-substory" class="ending-hint"></p>
   <div id="ending-choices" class="ending-choices hidden" aria-label="Escolha o destino do Nome">
-    <button type="button" data-preview-ending="luz"><strong>光 REVELAR O NOME</strong><span>Devolver a verdade à Carcaça.</span></button>
-    <button type="button" data-preview-ending="raiz"><strong>根 GUARDAR O NOME</strong><span>Proteger a verdade com os povos livres.</span></button>
+    <button type="button" data-preview-ending="luz"><strong data-bone-icon="focus">光 REVELAR O NOME</strong><span>Devolver a verdade à Carcaça.</span></button>
+    <button type="button" data-preview-ending="raiz"><strong data-bone-icon="thorns">根 GUARDAR O NOME</strong><span>Proteger a verdade com os povos livres.</span></button>
   </div>
   <p id="ending-summary" class="ending-stats"></p>
   <p id="ending-controls" class="ending-hint">1/2 para escolher · controle: direcional e A</p>
-  <button id="ending-restart" data-preview-action="restart">↺ NOVA EXPEDIÇÃO</button></div>
+  <button id="ending-restart" data-preview-action="restart" data-bone-icon="restart">NOVA EXPEDIÇÃO</button></div>
 </div>
 <div id="item-selection" class="item-selection hidden" role="dialog" aria-modal="true" aria-labelledby="item-title">
  <div class="item-selection-content">
@@ -66,9 +66,9 @@
   <h2 id="class-title">Escolha seu destino.</h2>
   <p class="class-copy">Três origens, três formas de enfrentar a Carcaça. O novo herói terá um save próprio, separado do jogo clássico.</p>
   <div class="class-cards">
-   <button data-preview-class="vigia" class="class-card"><strong>⚒ VIGIA DE THARGRID</strong><small>GUARDIÃO DAS MONTANHAS</small><span>43 PV · 8 FOCO · DEF 3</span><em>Martelo Rúnico · Bastião</em><span>Resistência e combate corpo a corpo</span><b>1 · ESCOLHER VIGIA</b></button>
-   <button data-preview-class="arcanista" class="class-card"><strong>夢 ARCANISTA YOKAI</strong><small>LEITOR DOS NOMES ANTIGOS</small><span>27 PV · 19 FOCO · DEF 1</span><em>Glifo de Luz · Sonho Afundado</em><span>Magia e controle de área</span><b>2 · ESCOLHER ARCANISTA</b></button>
-   <button data-preview-class="errante" class="class-card"><strong>➶ ERRANTE DE IRONWOOD</strong><small>CAÇADOR DA RESISTÊNCIA</small><span>32 PV · 11 FOCO · DEF 1</span><em>Tiro Fantasma · Círculo de Espinhos</em><span>Arco de longo alcance e raízes</span><b>3 · ESCOLHER ERRANTE</b></button>
+   <button data-preview-class="vigia" class="class-card"><strong data-bone-icon="hammer">VIGIA DE THARGRID</strong><small>GUARDIÃO DAS MONTANHAS</small><span>43 PV · 8 FOCO · DEF 3</span><em>Martelo Rúnico · Bastião</em><span>Resistência e combate corpo a corpo</span><b>1 · ESCOLHER VIGIA</b></button>
+   <button data-preview-class="arcanista" class="class-card"><strong data-bone-icon="focus">夢 ARCANISTA YOKAI</strong><small>LEITOR DOS NOMES ANTIGOS</small><span>27 PV · 19 FOCO · DEF 1</span><em>Glifo de Luz · Sonho Afundado</em><span>Magia e controle de área</span><b>2 · ESCOLHER ARCANISTA</b></button>
+   <button data-preview-class="errante" class="class-card"><strong data-bone-icon="bow">ERRANTE DE IRONWOOD</strong><small>CAÇADOR DA RESISTÊNCIA</small><span>32 PV · 11 FOCO · DEF 1</span><em>Tiro Fantasma · Círculo de Espinhos</em><span>Arco de longo alcance e raízes</span><b>3 · ESCOLHER ERRANTE</b></button>
   </div>
   <p class="class-warning">Xbox: direcional/analógico escolhe, A confirma uma vez · teclado: setas e Enter ou 1/2/3 · toque: escolha uma carta. Ao confirmar, uma expedição anterior desta preview será substituída. A campanha HTML permanece intocada.</p>
  </div>
@@ -84,13 +84,13 @@
 <button data-preview-action="down" aria-label="Mover para baixo">▼</button>
 <button data-preview-action="right" aria-label="Mover para a direita">▶</button></div></div>
 <div class="actions">
-<button data-preview-action="attack" aria-label="Atacar inimigo próximo">⚔ ATACAR</button>
+<button data-preview-action="attack" aria-label="Atacar inimigo próximo" data-bone-icon="attack">ATACAR</button>
 <button id="skill0-button" data-preview-action="skill0" aria-label="Habilidade um">✧ HABILIDADE 1</button>
 <button id="skill1-button" data-preview-action="skill1" aria-label="Habilidade dois">✧ HABILIDADE 2</button>
-<button data-preview-action="wait" aria-label="Esperar um turno">◈ ESPERAR</button>
-<button data-preview-action="potion" aria-label="Beber poção">♥ POÇÃO</button>
-<button data-preview-action="interact" aria-label="Interagir com objeto do local">✥ INTERAGIR</button>
-<button data-preview-action="restart" class="danger" aria-label="Iniciar nova expedição">↺ REINICIAR</button>
+<button data-preview-action="wait" aria-label="Esperar um turno" data-bone-icon="wait">ESPERAR</button>
+<button data-preview-action="potion" aria-label="Beber poção" data-bone-icon="potion">POÇÃO</button>
+<button data-preview-action="interact" aria-label="Interagir com objeto do local" data-bone-icon="interact">INTERAGIR</button>
+<button data-preview-action="restart" class="danger" aria-label="Iniciar nova expedição" data-bone-icon="restart">REINICIAR</button>
 </div></div>
 <div class="panel-footer"><span id="scene-status" aria-live="polite">Entrando na Carcaça…</span>
 <span>SEED <b id="scene-seed">—</b></span></div>
@@ -99,7 +99,7 @@
 <div id="combat-status" class="combat-status" role="status" aria-live="polite" aria-atomic="true">Nenhum confronto registrado nesta expedição.</div>
 <section id="threat-panel" class="threat-panel" aria-labelledby="threat-heading">
  <div class="threat-heading">
-  <div><h3 id="threat-heading">✧ OLHOS NA ESCURIDÃO</h3>
+  <div><h3 id="threat-heading" data-bone-icon="eye">OLHOS NA ESCURIDÃO</h3>
    <p id="threat-summary" aria-live="polite">Nenhum inimigo à vista.</p>
    <p id="hero-condition-summary">Seu estado: normal.</p></div>
   <button id="threat-toggle" type="button" aria-expanded="false" aria-controls="threat-list">VER AMEAÇAS ▾</button>
@@ -109,7 +109,7 @@
 <div id="recent-log" class="log" aria-live="polite"></div>
 <section id="chronicle" class="chronicle" aria-labelledby="chronicle-title">
  <div class="chronicle-heading">
-  <h3 id="chronicle-title">☷ CRÔNICAS DAS EXPEDIÇÕES</h3>
+  <h3 id="chronicle-title" data-bone-icon="chronicle">CRÔNICAS DAS EXPEDIÇÕES</h3>
   <button id="chronicle-toggle" type="button" aria-expanded="false" aria-controls="chronicle-body">VER HISTÓRICO <span aria-hidden="true">⌄</span></button>
  </div>
  <div id="chronicle-body" class="hidden">
@@ -124,6 +124,7 @@ H/P para poção; E para interagir na casa atual; Espaço para esperar; 1/2/3 pa
 X poção, Y/B habilidades, RB esperar. Clique em um item ou destino explorado para caminhar até ele; o trajeto será destacado no mapa e pausará diante de ameaças próximas. **Xbox: B interrompe a caminhada;** Esc ou o botão PARAR também cancelam.</p>
 <p>Os turnos só avançam após uma ação válida. Save automático independente da versão clássica.
 Ações de botão no Xbox (A, B, X, Y, RB) acontecem uma vez por pressionamento; manter o botão apertado não repete compra, ataque ou final. O direcional continua repetindo movimento. Em escada, mercador e relicário, B volta ou cancela; na bênção irreversível do altar, escolha uma opção. A seleção de classe aceita Xbox com direcional + A; manter A pressionado não provoca um ataque acidental. A preview inclui uma lista de inimigos vistos, estados como atordoamento/raízes/chamas e ação de ataque acessível por toque, além dos sinais de dano, finais Luz 光 / Raiz 根, mercador, navegação e crônicas. Os efeitos visuais não consomem turnos nem alteram os resultados do combate. As estatísticas se acumulam somente ao concluir uma expedição; uma decisão final pendente não é contada. O jogo clássico, seu service worker e seus saves continuam intactos. Esta preview usa seu próprio cache restrito a /phaser/; depois do primeiro carregamento online é possível testar em modo avião.</p>
+<details class="bone-credits"><summary>Créditos da iconografia</summary><p>Icons made by Lorc and Delapouite — <a href="https://game-icons.net/">Game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Adaptação Golzdov: remoção do fundo preto e cor da interface; formas originais preservadas. <a href="https://github.com/game-icons/icons/tree/82d948812bfe3f269ef8f731dcdb07b08160edc4">Originais (versão fixada)</a>.</p></details>
 <a href="../">Voltar ao jogo clássico</a></footer>
 </main>
 <script type="module" src="./src/main.js"></script>
