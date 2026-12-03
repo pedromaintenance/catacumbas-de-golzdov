@@ -644,3 +644,7 @@ Em cada PR registrar:
 - Atualização de `docs/ROADMAP_PHASER.md` e ligação ao roadmap de conteúdo `docs/ROADMAP_2.0.md`.
 
 **Progresso:** P0, P1A ([PR #15](https://github.com/pedromaintenance/catacumbas-de-golzdov/pull/15)), P1B ([PR #17](https://github.com/pedromaintenance/catacumbas-de-golzdov/pull/17)), P1C.1 ([PR #19](https://github.com/pedromaintenance/catacumbas-de-golzdov/pull/19)) e P1C.2 ([PR #21](https://github.com/pedromaintenance/catacumbas-de-golzdov/pull/21)) concluídos com CI verde. IA e turnos P1C.3A concluídos ([PR #23](https://github.com/pedromaintenance/catacumbas-de-golzdov/pull/23)); despacho WAIT/POTION P1C.3B.1 concluído ([PR #24](https://github.com/pedromaintenance/catacumbas-de-golzdov/pull/24)); MOVE P1C.3B.2 concluído ([PR #25](https://github.com/pedromaintenance/catacumbas-de-golzdov/pull/25), 65 testes verdes), P1C.3B.3 e P2–P6 pendentes. Verificação real do Pages/PWA e Xbox físico ainda pendentes.
+
+## Recursos adicionais de desenvolvimento — avaliação transversal (03/12/2026)
+
+Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-resources.md) no planejamento de novos ciclos. Considerar as prioridades específicas deste projeto e registrar a decisão de adoção, adiamento ou rejeição com justificativa. Prototipar isoladamente, validar licença, compatibilidade, desempenho, acessibilidade, PWA offline e regressões antes de integração. Este registro não altera a ordem dos marcos vigentes, não autoriza migração de engine e não representa dependências instaladas.
