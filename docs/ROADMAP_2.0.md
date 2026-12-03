@@ -208,3 +208,7 @@ Esta entrega é **independente das versões de conteúdo 1.2/1.3**, e não alter
 - Não alterar a base do jogo em refatoração total sem uma versão testável.
 - PWA e acessibilidade no celular fazem parte dos critérios de aceite, não são acessórios.
 - GitHub é a fonte de acompanhamento; atualizar este arquivo no mesmo PR/commit da evolução.
+
+## Recursos adicionais de desenvolvimento — avaliação transversal (03/12/2026)
+
+Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-resources.md) no planejamento de novos ciclos. Considerar as prioridades específicas deste projeto e registrar a decisão de adoção, adiamento ou rejeição com justificativa. Prototipar isoladamente, validar licença, compatibilidade, desempenho, acessibilidade, PWA offline e regressões antes de integração. Este registro não altera a ordem dos marcos vigentes, não autoriza migração de engine e não representa dependências instaladas.
