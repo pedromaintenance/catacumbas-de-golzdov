@@ -39,6 +39,7 @@ async function verifyFonts(page){
   const url='http://127.0.0.1:4173/';
   await page.goto(url);
   await page.waitForSelector('#class-selection:not(.hidden)');
+  await page.waitForSelector('#phaser-stage[data-lighting="webgl"]');
   assert.equal(await page.locator('.class-card strong .bone-icon').count(),3);
   assert.equal(await page.locator('[data-preview-action="attack"] .bone-icon').getAttribute('aria-hidden'),'true');
   assert.equal(await page.locator('[data-preview-action="attack"] .bone-icon path').count()>0,true);
@@ -53,6 +54,7 @@ async function verifyFonts(page){
   assert.equal(await page.locator('#phaser-stage').getAttribute('data-rexui'),null);
   await page.goto(url+'?rexui=1&seed=77');
   await page.waitForSelector('#phaser-stage[data-rexui="ready"]');
+  await page.waitForSelector('#phaser-stage[data-lighting="webgl"]');
   await page.waitForSelector('#phaser-stage[data-rexui-visible="false"]');
   await page.locator('[data-preview-class="vigia"]').click();
   await page.waitForSelector('#phaser-stage[data-rexui-visible="true"]');
@@ -73,8 +75,22 @@ async function verifyFonts(page){
   await verifyFonts(page);
   const license=await page.evaluate(async()=>{const r=await fetch('./font-licenses/noto-serif-jp.txt');return {ok:r.ok,text:await r.text()};});
   assert.ok(license.ok);assert.match(license.text,/SIL Open Font License/i);
+  // Isolated contexts preserve the real save while exercising renderer fallback and opt-out.
+  const fallback=await browser.newContext({viewport:{width:390,height:844}});
+  const canvasPage=await fallback.newPage();
+  canvasPage.on('pageerror',e=>errors.push(String(e)));
+  await canvasPage.goto(url+'?renderer=canvas&seed=77');
+  await canvasPage.waitForSelector('#phaser-stage[data-lighting="canvas"]');
+  await canvasPage.locator('[data-preview-class="vigia"]').click();
+  await canvasPage.locator('[data-preview-action="wait"]').click();
+  await canvasPage.waitForFunction(()=>Number(document.getElementById('run-turn').textContent)===1);
+  await canvasPage.goto(url+'?renderer=canvas&lighting=0&seed=77');
+  await canvasPage.waitForSelector('#phaser-stage[data-lighting="off"]');
+  assert.equal(Number(await canvasPage.locator('#run-turn').textContent()),1);
+  await fallback.close();
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
+  console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');
   console.log('TYPOGRAPHY_BROWSER_OK: 9 faces, kanji, 320px, licenças e offline.');
   console.log('BONE_ICONS_BROWSER_OK: SVG inline, classes, habilidades, acessibilidade e offline.');
   console.log('REXUI_BROWSER_OK: default sem piloto; classe e modal; ação e save; reload offline.');

@@ -15,7 +15,7 @@ initPreviewPwa();
 initBoneIcons(document);
 const menuMotion=initPreviewMenuMotion({document,window,gsap});
 const game=new Phaser.Game({
-  type:Phaser.AUTO,
+  type:new URLSearchParams(location.search).get('renderer')==='canvas'?Phaser.CANVAS:Phaser.AUTO,
   parent:'phaser-canvas',
   width:900,
   height:600,

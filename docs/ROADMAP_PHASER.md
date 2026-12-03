@@ -683,3 +683,10 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-r
 - [x] Hierarquia tipográfica para títulos, narrativa, cartas e números do HUD, com quatro kanji canônicos. Texto técnico mantém família de sistema; fallback e font-display swap.
 - [x] Cache PWA inclui fontes referenciadas pelo CSS e licenças. Testes de integridade, cache e Chromium (inclui 320px e recarga offline).
 - [ ] Validação CI, homologação visual/dispositivos físicos. Próximo: P6B.1 iluminação e shaders.
+
+## P6B.1 — As Sombras da Carcaça
+
+- [x] Cinco paletas atmosféricas, luz por classe e fontes visíveis de altar, escada, relíquia e foco, recortadas à visibilidade/seen e aplicadas antes dos sprites.
+- [x] Vinheta nativa Phaser 4.2.1 WebGL; fallback Canvas; opt-out por URL. Sem shaders customizados, normal maps, animação ou nova dependência.
+- [x] Testes de visibilidade, imutabilidade, limite de fontes, ordem de desenho, fallback e smoke Chromium. Ver [ATMOSPHERE_P6B1.md](ATMOSPHERE_P6B1.md).
+- [ ] Homologação CI e visual física; medir FPS/GPU em dispositivos reais. Próximo: P6B.2 partículas e efeitos visuais.
