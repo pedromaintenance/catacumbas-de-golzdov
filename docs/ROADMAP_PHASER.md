@@ -648,3 +648,12 @@ Em cada PR registrar:
 ## Recursos adicionais de desenvolvimento — avaliação transversal (03/12/2026)
 
 Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-resources.md) no planejamento de novos ciclos. Considerar as prioridades específicas deste projeto e registrar a decisão de adoção, adiamento ou rejeição com justificativa. Prototipar isoladamente, validar licença, compatibilidade, desempenho, acessibilidade, PWA offline e regressões antes de integração. Este registro não altera a ordem dos marcos vigentes, não autoriza migração de engine e não representa dependências instaladas.
+
+## P6A.1 — O Despertar dos Nomes (integração inicial GSAP, em validação)
+
+- [x] Proposta de código restrita à preview Phaser: GSAP 3.13.0 fixado no manifesto e lockfile, sem CDN; licença [Standard no charge](https://gsap.com/standard-license/).
+- [x] Entradas discretas dos títulos e marcadores dos quatro diálogos: classe, ascensão, item/mercador/relicário/altar/escada e final. Os botões, foco, rolagem e regras continuam sob controle dos módulos atuais.
+- [x] Adaptador com observação de visibilidade, cancelamento ao fechar, respeito a movimento reduzido e limpeza no pagehide; testes de unidade adicionados.
+- [ ] CI: npm ci, suíte Node, build Vite e auditoria PWA; medir tamanho do bundle antes/depois.
+- [ ] QA visual em navegador/mobile/Xbox, alternância de movimento reduzido e reabertura offline; só então homologar.
+- Próximos candidatos: RexUI (spike isolado para a versão exata do Phaser), iconografia e fontes locais, áudio e efeitos nativos, Playwright. A framework compartilhada fica explicitamente adiada; não há migração da versão estável nem mudança de saves.
