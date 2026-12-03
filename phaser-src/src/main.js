@@ -3,6 +3,7 @@ import {gsap} from 'gsap';
 import {initPreviewMenuMotion} from './preview-menu-motion.js';
 import {BootScene} from './scenes/BootScene.js';
 import {DungeonScene} from './scenes/DungeonScene.js';
+import {RexHudScene} from './scenes/RexHudScene.js';
 import './style.css';
 import {initPreviewPwa} from './preview-pwa.js';
 
@@ -18,6 +19,6 @@ const game=new Phaser.Game({
   backgroundColor:'#0b0c11',
   render:{pixelArt:true,antialias:false},
   scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},
-  scene:[BootScene,DungeonScene]
+  scene:[BootScene,DungeonScene,RexHudScene]
 });
 window.addEventListener('pagehide',()=>{menuMotion.destroy();game.destroy(true);},{once:true});

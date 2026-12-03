@@ -15,6 +15,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: P6A.2 bootstrap temporário do lockfile npm
+        run: |
+          npm install --prefix phaser-src --package-lock-only --ignore-scripts --no-audit --no-fund
+          node -e "console.log('REX_LOCK_BEGIN'); console.log(require('node:fs').readFileSync('phaser-src/package-lock.json').toString('base64')); console.log('REX_LOCK_END')"
+      - name: Auditoria de dependências de produção (diagnóstico)
+        run: npm audit --prefix phaser-src --omit=dev --json || true
       - name: Verificar sintaxe dos módulos Phaser antes dos testes
         run: |
           node --check phaser-src/src/scenes/DungeonScene.js
@@ -45,6 +51,13 @@ jobs:
         run: npm run --prefix phaser-src build
       - name: Verificar bundle sem CDN e com base relativa
         run: node scripts/verify-phaser-dist.cjs
+      - name: Teste real do piloto RexUI no Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/golzdov-browser" --no-save --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/golzdov-browser/node_modules/.bin/playwright" install --with-deps chromium
+          npm run --prefix phaser-src preview -- --port 4173 --strictPort &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" node scripts/qa-rexui.cjs
       - name: Arquivar bundle técnico para inspeção (sem publicar Pages)
         uses: actions/upload-artifact@v4
         with:
