@@ -657,3 +657,14 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-r
 - [ ] CI: npm ci, suíte Node, build Vite e auditoria PWA; medir tamanho do bundle antes/depois.
 - [ ] QA visual em navegador/mobile/Xbox, alternância de movimento reduzido e reabertura offline; só então homologar.
 - Próximos candidatos: RexUI (spike isolado para a versão exata do Phaser), iconografia e fontes locais, áudio e efeitos nativos, Playwright. A framework compartilhada fica explicitamente adiada; não há migração da versão estável nem mudança de saves.
+
+## P6A.2 — A Placa dos Estratos (piloto RexUI 4)
+
+- [x] Selecionar `phaser4-rex-plugins@4.2.0` (MIT) e importar somente `templates/ui/label/Label.js`; evitar plugin global e importação ampla de componentes.
+- [x] Cena paralela opcional ativada por `?rexui=1`, com placa do estrato atual; oculta durante diálogos de classe, talento, item e final. Não altera comandos, RNG, regras, saves, câmera principal ou menus DOM.
+- [x] npm lockfile real gerado pelo CI; auditoria inicialmente identificou alertas transitivos em i18next e i18next-http-backend. Overrides específicos para 26.3.4 e 4.0.4, versões corrigidas conforme [GHSA-6jcc-5g8w-32mx](https://github.com/advisories/GHSA-6jcc-5g8w-32mx) e [GHSA-3cmx-xjww-583x](https://github.com/advisories/GHSA-3cmx-xjww-583x). Não usar funções de internacionalização do RexUI sem validar a compatibilidade desses overrides.
+- [x] [CI do piloto corrigido](https://github.com/pedromaintenance/catacumbas-de-golzdov/actions/runs/47187903276): 191/191 testes, auditoria de produção com zero vulnerabilidades reportadas, build e cache local aprovados; Chromium real (viewport 390x844, movimento reduzido) validou default sem piloto, seleção de classe, visibilidade da placa, turno e recarga offline com save.
+- [x] Bundle piloto: 2.070,74 kB JS / 499,26 kB gzip; incremento aproximado de 215,86 kB bruto / 55,54 kB gzip sobre P6A.1. Reavaliar custo/benefício antes de migrar menus inteiros. O código está no bundle mesmo com piloto visual desativado.
+- [x] Fixar runner de smoke em Ubuntu 24.04 para Playwright 1.56.1 isolado do runtime; primeira tentativa no Ubuntu 26.04 falhou na instalação do navegador. Manter npm ci e auditoria reproduzíveis.
+- [ ] Homologação física e avaliação visual; promover componente somente após aprovação. Não iniciar framework compartilhada.
+- Próxima etapa: P6A.3 — iconografia local, licenças e acessibilidade. Não pressupor que piloto de Label valida todos os componentes RexUI.

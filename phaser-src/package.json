@@ -10,9 +10,16 @@
   },
   "dependencies": {
     "phaser": "4.2.1",
-    "gsap": "3.13.0"
+    "gsap": "3.13.0",
+    "phaser4-rex-plugins": "4.2.0"
   },
   "devDependencies": {
     "vite": "6.3.1"
+  },
+  "overrides": {
+    "phaser4-rex-plugins": {
+      "i18next": "26.3.4",
+      "i18next-http-backend": "4.0.4"
+    }
   }
 }

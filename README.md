@@ -211,3 +211,7 @@ O jogo reconhece automaticamente um controle Xbox compatível com a **Gamepad AP
 ## Atualizações futuras
 
 Para publicar uma nova versão distribuída, atualize os arquivos do jogo e **aumente a versão da constante `CACHE` em `sw.js`** (por exemplo, `golzdov-offline-v8`). A verificação de prontidão procura automaticamente os recursos precacheados e não precisa repetir o nome do cache no `index.html`. O jogo deverá atualizar-se quando o service worker novo for instalado e ativado; feche e reabra o PWA após a atualização, se necessário. As chaves legadas do `localStorage` continuam sendo usadas; o estado recebe `schemaVersion` e migração para preservar saves anteriores.
+
+### P6A.2 — A Placa dos Estratos (piloto experimental RexUI)
+
+O [PR #50](https://github.com/pedromaintenance/catacumbas-de-golzdov/pull/50) introduz um componente visual Label do RexUI 4.2.0, com ativação opcional por `?rexui=1`. A placa do estrato não intercepta comandos e fica oculta durante menus de decisão. A preview padrão mantém a interface anterior. O [CI do piloto corrigido](https://github.com/pedromaintenance/catacumbas-de-golzdov/actions/runs/47187903276) aprovou 191/191 testes, auditoria de produção sem vulnerabilidades reportadas, build e teste Chromium com recarga offline. QA em dispositivos físicos ainda pendente. Consulte [roadmap](docs/ROADMAP_PHASER.md) para dependências, overrides e custo do bundle. Não altera a versão clássica nem seus saves.
