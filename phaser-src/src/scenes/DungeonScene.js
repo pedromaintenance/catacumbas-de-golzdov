@@ -17,6 +17,7 @@ import {PreviewPadLatch,previewInputContext} from '../preview-pad-latch.js';
 import {setBoneLabel,skillBoneIcon,talentBoneIcon,conditionBoneIcon} from '../preview-bone-icons.js';
 import {lightingEnabled,installAtmosphereFilter} from '../preview-atmosphere.js';
 import {keyboardAction,ignoreGameKey} from '../preview-keyboard.js';
+import {initPreviewSettings} from '../preview-settings.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -67,7 +68,12 @@ export class DungeonScene extends Phaser.Scene{
   if(stage)stage.dataset.lighting=this.atmosphere.mode;
   const resize=()=>this.cameras.main.setZoom(Math.max(.85,Math.min(1.6,this.scale.width/650)));
   resize();this.scale.on('resize',resize);
+  this.settings=initPreviewSettings(document,{
+   onOpen:()=>{this.cancelAutoRoute();this.aim=null;this.syncAim();},
+   onRestart:()=>this.restart()
+  });
   const onKey=e=>{
+   if(this.settings?.open)return;
    // Teclas usadas para abrir as crônicas não devem atacar ou passar turnos.
    if(e.target instanceof Element&&e.target.closest('#chronicle,#threat-panel,.pwa-panel'))return;
    if(ignoreGameKey(e))return;
@@ -131,7 +137,7 @@ export class DungeonScene extends Phaser.Scene{
    button.addEventListener('click',listener);classButtons.push([button,listener]);
   }
   const pointerClick=pointer=>{
-   if(this.run.over||this.classSelectionOpen||this.run.pendingTalentChoices?.length||this.itemUI.active())return;
+   if(this.settings?.open||this.run.over||this.classSelectionOpen||this.run.pendingTalentChoices?.length||this.itemUI.active())return;
    const x=Math.floor(pointer.worldX/TILE),y=Math.floor(pointer.worldY/TILE);
    if(x<0||y<0||x>=WIDTH||y>=HEIGHT)return;
    this.cancelAutoRoute();
@@ -198,6 +204,7 @@ export class DungeonScene extends Phaser.Scene{
   };
   finalChoices?.addEventListener('click',onEndingClick);
   this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{
+   this.settings?.destroy();
    document.removeEventListener('keydown',onKey);
    for(const [button,listener] of buttons)button.removeEventListener('click',listener);
    for(const [button,listener] of classButtons)button.removeEventListener('click',listener);
@@ -217,6 +224,8 @@ export class DungeonScene extends Phaser.Scene{
   if(existing)savePreview(storage(),this.run);
  }
  command(command){
+  if(this.settings?.open)return;
+  if(command==='settings'){this.settings?.show();return;}
   if(command==='cancel-route'){this.cancelAutoRoute('Caminhada interrompida.');return;}
   // REINICIAR sempre abre a seleção, inclusive após morte, epílogo ou
   // durante um modal. O save atual só é trocado ao confirmar outra classe.
@@ -326,6 +335,7 @@ export class DungeonScene extends Phaser.Scene{
   else this.report('Nenhum inimigo visível ao alcance do ataque.');
  }
  perform(action){
+  if(this.settings?.open)return null;
   if(this.classSelectionOpen||
     (this.run.over&&!(this.run.pendingFinalChoice&&action.type==='CHOOSE_ENDING'))||
     (this.run.pendingTalentChoices?.length&&action.type!=='CHOOSE_TALENT')){
@@ -625,6 +635,8 @@ export class DungeonScene extends Phaser.Scene{
   const gamepad=navigator.getGamepads?.()?.find(p=>p&&p.connected);
   this.syncGamepadState(!!gamepad);
   this.padLatch.sample(gamepad,previewInputContext(this));
+  if(this.settings?.open){this.settings.pad(this.padLatch);return;}
+  if(this.padLatch.consume(9)){this.settings?.show();return;}
   if(this.classSelectionOpen){
    if(!gamepad||time-this.lastPadAt<175)return;
    const input=classPickerInput(gamepad);

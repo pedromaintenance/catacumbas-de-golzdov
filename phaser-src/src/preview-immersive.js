@@ -17,6 +17,8 @@ export function initImmersiveLayout(win=window,doc=document){
   if(busy)return;
   busy=true;
   try{
+   // Closing the native modal before fullscreen keeps it from covering the viewport.
+   const dialog=doc.getElementById('settings-dialog');if(dialog?.open)dialog.close();
    if(doc.fullscreenElement===root){
     await doc.exitFullscreen();status.textContent='';return;
    }

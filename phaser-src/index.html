@@ -13,8 +13,8 @@
 <div id="play-surface" class="play-surface" tabindex="-1">
 <div class="panel-heading"><div><span class="marker">EXPEDIÇÃO EXPERIMENTAL</span>
 <h2 id="scene-heading">Costelas do Silêncio</h2><p class="class-status">⚔ <strong id="hero-class">Vigia de Thargrid</strong> · <span id="hero-weapon">Martelo das Montanhas</span></p></div>
-<div class="view-tools"><button id="fullscreen-toggle" type="button" aria-pressed="false">TELA CHEIA</button><a href="#expedition-details" id="details-link">PAINÉIS</a></div></div>
-<p class="orientation-hint">↻ Gire o aparelho para jogar em paisagem. <span>Use TELA CHEIA para tentar travar a orientação.</span></p>
+<div class="view-tools"><button id="settings-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false" aria-keyshortcuts="4">⚙ CONFIGURAÇÕES</button></div></div>
+<p class="orientation-hint">↻ Gire o aparelho para jogar em paisagem. <span>Use Configurações → Tela cheia para tentar travar a orientação.</span></p>
 <p id="fullscreen-status" role="status"></p>
 <div class="hud" aria-label="Estado da expedição">
 <div class="resource hp" aria-label="Pontos de vida"><span data-bone-icon="health">VIDA <b id="hero-hp">43 / 43</b></span><div class="resource-track"><div id="hp-fill" class="resource-fill"></div></div></div>
@@ -85,8 +85,23 @@
 <button data-preview-action="wait" data-key="1" aria-keyshortcuts="1" aria-label="Esperar um turno" data-bone-icon="wait">ESPERAR</button>
 <button data-preview-action="potion" data-key="2" aria-keyshortcuts="2" aria-label="Beber poção" data-bone-icon="potion">POÇÃO</button>
 <button data-preview-action="interact" data-key="3" aria-keyshortcuts="3" aria-label="Interagir com objeto do local" data-bone-icon="interact">INTERAGIR</button>
-<button data-preview-action="restart" data-key="4" aria-keyshortcuts="4" class="danger" aria-label="Iniciar nova expedição" data-bone-icon="restart">REINICIAR</button>
 </div></div>
+<dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+ <h2 id="settings-title">Configurações</h2>
+ <div id="settings-menu" class="settings-menu">
+  <button id="settings-resume" type="button" autofocus>CONTINUAR</button>
+  <button id="fullscreen-toggle" type="button" aria-pressed="false">TELA CHEIA</button>
+  <button id="settings-panels" type="button">PAINÉIS E CRÔNICAS</button>
+  <button id="settings-help" type="button">AJUDA / CONTROLES</button>
+  <button id="settings-restart" type="button" class="danger">REINICIAR EXPEDIÇÃO</button>
+  <a href="../">VOLTAR AO JOGO CLÁSSICO</a>
+ </div>
+ <div id="settings-confirm" class="settings-menu" hidden>
+  <p>Reiniciar a expedição? O progresso atual será substituído ao confirmar uma nova classe.</p>
+  <button id="settings-back" type="button">CANCELAR</button>
+  <button id="settings-confirm-restart" type="button" class="danger">CONFIRMAR REINÍCIO</button>
+ </div>
+</dialog>
 </div><!-- play-surface -->
 <section class="expedition-details" id="expedition-details" tabindex="-1" aria-label="Informações da expedição"><div class="details-top"><h2>Crônicas e sinais</h2><a href="#play-surface">VOLTAR AO JOGO</a></div>
 
@@ -116,7 +131,7 @@
 </section>
 </section><!-- expedition-details -->
 </section>
-<details class="game-manual"><summary>Instruções, instalação e créditos</summary>
+<details class="game-manual" tabindex="-1"><summary>Instruções, instalação e créditos</summary>
 <header class="masthead"><p class="eyebrow">CARCAÇA / CATACUMBAS DE GOLZDOV</p>
 <h1>O osso ainda <em>respira.</em></h1>
 <p class="subtitle">PRÉVIA JOGÁVEL · PHASER 4 · INSTALÁVEL E OFFLINE</p></header>
@@ -127,7 +142,7 @@
   </div>
   <button id="install-preview" type="button" aria-label="Instalar a prévia Phaser ou ver instruções de instalação">⬇ INSTALAR / AJUDA</button>
 </section>
-<footer class="note"><p><b>Teclado:</b> WASD/setas para mover, Espaço para atacar ou confirmar o alvo em mira, Q/E para habilidades, 1 esperar, 2 poção, 3 interagir, 4 reiniciar. Esc cancela mira/rota. F/Enter também confirmam ataques; H/P, R e ponto continuam como atalhos alternativos. Escolhas de classe, talento, mercador e final mantêm suas próprias teclas numéricas. <b>Xbox:</b> direcional/analógico, A atacar, X poção, Y/B habilidades, RB esperar. Clique no destino explorado para caminhar; B/Esc ou PARAR interrompem a rota.</p>
+<footer class="note"><p><b>Teclado:</b> WASD/setas para mover, Espaço para atacar ou confirmar o alvo em mira, Q/E para habilidades, 1 esperar, 2 poção, 3 interagir, 4 configurações. Reiniciar fica dentro das configurações. Esc cancela mira/rota. F/Enter também confirmam ataques; H/P, R (configurações) e ponto continuam como atalhos alternativos. Escolhas de classe, talento, mercador e final mantêm suas próprias teclas numéricas. <b>Xbox:</b> direcional/analógico, A atacar, X poção, Y/B habilidades, RB esperar, Menu/Start configurações, B voltar no menu. Clique no destino explorado para caminhar; B/Esc ou PARAR interrompem a rota.</p>
 <p>Os turnos só avançam após uma ação válida. Save automático independente da versão clássica.
 Ações de botão no Xbox (A, B, X, Y, RB) acontecem uma vez por pressionamento; manter o botão apertado não repete compra, ataque ou final. O direcional continua repetindo movimento. Em escada, mercador e relicário, B volta ou cancela; na bênção irreversível do altar, escolha uma opção. A seleção de classe aceita Xbox com direcional + A; manter A pressionado não provoca um ataque acidental. A preview inclui uma lista de inimigos vistos, estados como atordoamento/raízes/chamas e ação de ataque acessível por toque, além dos sinais de dano, finais Luz 光 / Raiz 根, mercador, navegação e crônicas. Os efeitos visuais não consomem turnos nem alteram os resultados do combate. As estatísticas se acumulam somente ao concluir uma expedição; uma decisão final pendente não é contada. O jogo clássico, seu service worker e seus saves continuam intactos. Esta preview usa seu próprio cache restrito a /phaser/; depois do primeiro carregamento online é possível testar em modo avião.</p>
 <details class="bone-credits"><summary>Créditos da iconografia</summary><p>Icons made by Lorc and Delapouite — <a href="https://game-icons.net/">Game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Adaptação Golzdov: remoção do fundo preto e cor da interface; formas originais preservadas. <a href="https://github.com/game-icons/icons/tree/82d948812bfe3f269ef8f731dcdb07b08160edc4">Originais (versão fixada)</a>.</p></details>

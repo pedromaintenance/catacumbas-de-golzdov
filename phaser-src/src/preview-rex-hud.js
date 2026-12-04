@@ -10,5 +10,5 @@ export function readRexHud(doc){
   const element=doc.getElementById(id);
   return element&&!element.classList.contains('hidden');
  });
- return {text:floor?'ESTRATO '+floor:'',visible:!!floor&&!modal};
+ return {text:floor?'ESTRATO '+floor:'',visible:!!floor&&!modal&&!doc.getElementById('settings-dialog')?.open};
 }

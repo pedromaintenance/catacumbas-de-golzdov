@@ -697,3 +697,10 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-r
 - [x] Desktop ocupa viewport e usa barra única com teclas; mobile paisagem usa D-pad à esquerda, mapa central e ações à direita. Retrato continua jogável com aviso de rotação. Painéis e manual acessíveis abaixo da área de jogo.
 - [x] Tela cheia por gesto, tentativa de lock landscape em touch e orientação landscape no manifest. Fallback sem bloqueio em navegadores incompatíveis; sem mudança no clássico.
 - [ ] Homologação CI, dispositivos físicos e Xbox. Próximo P6B.2 partículas.
+
+## P6B.1b — A Mão do Sobrevivente
+
+- [x] Refinamento do P6B.1a no mesmo PR #54 antes do merge: seis ações na barra desktop; reinício removido da barra e do atalho direto. 4/R abrem configurações; menu nativo com continuar, tela cheia, painéis, ajuda, reinício confirmado e clássico. Nova expedição permanece disponível após encerramento.
+- [x] Touch paisagem: ataque dominante no canto inferior direito; duas habilidades acima com metade da largura; esperar, poção e interagir empilhados junto à lateral direita. Fallback retrato; sem duplicar botões.
+- [x] Configurações bloqueiam ações de teclado, ponteiro, gamepad e rota; Xbox Start abre/fecha e direcional/A navega; B fecha. Reinício só substitui save ao escolher outra classe. Fullscreen por gesto fecha o menu antes da chamada nativa.
+- [ ] CI e homologação física em mobile e Xbox. Áudio permanece no ciclo P6C.1; não inserir controles inoperantes.

@@ -417,3 +417,46 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 .play-surface #scene-status{min-width:0;overflow-wrap:anywhere;line-height:1.3}
 .play-surface .panel-footer>span:last-child{flex:none}
 @media (pointer:coarse) and (orientation:landscape){.play-surface .panel-footer{font-size:9px;padding:3px 6px}.play-surface .panel-footer>span:last-child{display:none}.play-surface{min-height:320px}}
+
+/* P6B.1b — menu de pausa e hierarquia de combate touch. */
+.settings-dialog{width:min(94vw,420px);max-height:calc(100dvh - 20px);overflow:auto;
+ color:#e9d4bc;background:linear-gradient(145deg,#30232e,#15131d 72%);border:1px solid #a58068;
+ padding:18px;border-radius:8px;box-shadow:0 12px 65px #000c}
+.settings-dialog::backdrop{background:#09070dd9;backdrop-filter:blur(3px)}
+.settings-dialog h2{font:400 21px/1.25 var(--font-title);margin:0 0 14px;color:#f1d3b1;text-align:center}
+.settings-menu{display:grid;gap:7px}
+.settings-menu[hidden]{display:none!important}
+.settings-menu button,.settings-menu a{display:block;width:100%;min-height:44px;padding:9px 12px;
+ border:1px solid #806470;border-radius:6px;background:#302936;color:#f0d6af;text-align:center;
+ font:600 12px/1.3 var(--font-tech);cursor:pointer;text-decoration:none;touch-action:manipulation}
+.settings-menu button:focus-visible,.settings-menu a:focus-visible{outline:2px solid #efd4a6;outline-offset:2px}
+.settings-menu .danger{border-color:#96535c;color:#f2b4b5;background:#44272f}
+.settings-menu p{font:400 16px/1.4 var(--font-story);margin:4px 0 9px}
+.play-surface .actions{grid-template-columns:repeat(6,minmax(0,1fr))}
+.view-tools #settings-toggle{min-height:40px}
+@media (max-width:760px) and (orientation:portrait), (pointer:coarse) and (orientation:portrait){
+ .play-surface .actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .play-surface .actions [data-preview-action="attack"]{grid-column:1/-1;grid-row:5;min-height:70px;font-size:14px}
+ .play-surface .actions [data-preview-action="skill0"]{grid-column:1;grid-row:4}
+ .play-surface .actions [data-preview-action="skill1"]{grid-column:2;grid-row:4}
+ .play-surface .actions [data-preview-action="wait"]{grid-column:2;grid-row:1}
+ .play-surface .actions [data-preview-action="potion"]{grid-column:2;grid-row:2}
+ .play-surface .actions [data-preview-action="interact"]{grid-column:2;grid-row:3}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ .play-surface{grid-template-columns:minmax(110px,.65fr) minmax(0,3fr) minmax(176px,1fr)}
+ .play-surface .actions{display:grid;align-self:end;align-content:end;justify-self:end;
+  grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,clamp(30px,9.5dvh,44px)) clamp(40px,11dvh,52px) clamp(64px,20dvh,96px);
+  width:100%;max-width:250px;gap:3px;padding:3px 0 3px 4px}
+ .play-surface .actions button{min-height:0;min-width:0;height:100%;padding:3px 4px;border-radius:7px;font-size:10px;line-height:1.2}
+ .play-surface .actions [data-preview-action="wait"]{grid-column:2;grid-row:1}
+ .play-surface .actions [data-preview-action="potion"]{grid-column:2;grid-row:2}
+ .play-surface .actions [data-preview-action="interact"]{grid-column:2;grid-row:3}
+ .play-surface .actions [data-preview-action="skill0"]{grid-column:1;grid-row:4}
+ .play-surface .actions [data-preview-action="skill1"]{grid-column:2;grid-row:4}
+ .play-surface .actions [data-preview-action="attack"]{grid-column:1/-1;grid-row:5;
+  font-size:15px;background:linear-gradient(155deg,#67414a,#3b252e);border-color:#b18870;border-radius:12px 3px 3px 12px}
+ .play-surface .actions [data-preview-action="attack"] .bone-icon{width:1.6em;height:1.6em;vertical-align:middle}
+ .play-surface .actions [data-preview-action="attack"]:active{background:#865b60}
+ .play-surface .dpad{align-self:end;padding-bottom:8px}
+}
