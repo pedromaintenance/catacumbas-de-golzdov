@@ -1,0 +1,52 @@
+/* P6B.1b: native modal, no access to save/RNG. Scene owns pause/restart. */
+export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{}}={}){
+ const dialog=doc.getElementById('settings-dialog');
+ const toggle=doc.getElementById('settings-toggle');
+ const menu=doc.getElementById('settings-menu');
+ const confirm=doc.getElementById('settings-confirm');
+ const resume=doc.getElementById('settings-resume');
+ const restart=doc.getElementById('settings-restart');
+ const back=doc.getElementById('settings-back');
+ const yes=doc.getElementById('settings-confirm-restart');
+ const manual=doc.getElementById('settings-help');
+ const panels=doc.getElementById('settings-panels');
+ const surface=doc.getElementById('play-surface');
+ if(!dialog||!toggle||!menu||!confirm)return {open:false,show(){},close(){},destroy(){},pad(){}};
+ let destination=null;
+ const listeners=[];
+ const listen=(el,type,fn)=>{if(el){el.addEventListener(type,fn);listeners.push([el,type,fn]);}};
+ const focus=node=>node?.focus?.({preventScroll:true});
+ const reset=()=>{menu.hidden=false;confirm.hidden=true;};
+ const show=()=>{
+  if(dialog.open)return;
+  destination=null;reset();dialog.showModal();
+  toggle.setAttribute('aria-expanded','true');onOpen();focus(resume);
+ };
+ const close=()=>{if(dialog.open)dialog.close();};
+ const onClose=()=>{
+  if(dialog.open)return;
+  reset();toggle.setAttribute('aria-expanded','false');
+  const dest=destination;destination=null;
+  if(dest){focus(dest);dest.scrollIntoView?.({block:'start'});}else focus(surface);
+ };
+ listen(toggle,'click',show);
+ listen(resume,'click',close);
+ listen(dialog,'close',onClose);
+ listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();});
+ listen(restart,'click',()=>{menu.hidden=true;confirm.hidden=false;focus(back);});
+ listen(back,'click',()=>{reset();focus(restart);});
+ listen(yes,'click',()=>{if(!dialog.open||confirm.hidden)return;close();onRestart();});
+ listen(manual,'click',()=>{destination=doc.querySelector('.game-manual');if(destination)destination.open=true;close();});
+ listen(panels,'click',()=>{destination=doc.getElementById('expedition-details');close();});
+ const pad=(latch)=>{
+  if(!dialog.open)return;
+  if(latch.consume(1)||latch.consume(9)){close();return;}
+  const buttons=[...(confirm.hidden?menu:confirm).querySelectorAll('button:not([disabled]),a[href]')];
+  if(!buttons.length)return;
+  const i=buttons.indexOf(doc.activeElement);
+  if(latch.consume(12)||latch.consume(14)){focus(buttons[(Math.max(0,i)-1+buttons.length)%buttons.length]);return;}
+  if(latch.consume(13)||latch.consume(15)){focus(buttons[(i+1)%buttons.length]);return;}
+  if(latch.consume(0)&&i>=0)buttons[i].click();
+ };
+ return {get open(){return dialog.open;},show,close,pad,destroy(){close();for(const [el,type,fn] of listeners)el.removeEventListener(type,fn);}};
+}

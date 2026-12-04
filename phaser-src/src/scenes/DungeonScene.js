@@ -16,6 +16,8 @@ import {previewThreats} from '../preview-status.js';
 import {PreviewPadLatch,previewInputContext} from '../preview-pad-latch.js';
 import {setBoneLabel,skillBoneIcon,talentBoneIcon,conditionBoneIcon} from '../preview-bone-icons.js';
 import {lightingEnabled,installAtmosphereFilter} from '../preview-atmosphere.js';
+import {keyboardAction,ignoreGameKey} from '../preview-keyboard.js';
+import {initPreviewSettings} from '../preview-settings.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -66,10 +68,22 @@ export class DungeonScene extends Phaser.Scene{
   if(stage)stage.dataset.lighting=this.atmosphere.mode;
   const resize=()=>this.cameras.main.setZoom(Math.max(.85,Math.min(1.6,this.scale.width/650)));
   resize();this.scale.on('resize',resize);
+  this.settings=initPreviewSettings(document,{
+   onOpen:()=>{this.cancelAutoRoute();this.aim=null;this.syncAim();},
+   onRestart:()=>this.restart()
+  });
   const onKey=e=>{
+   if(this.settings?.open)return;
    // Teclas usadas para abrir as crônicas não devem atacar ou passar turnos.
    if(e.target instanceof Element&&e.target.closest('#chronicle,#threat-panel,.pwa-panel'))return;
+   if(ignoreGameKey(e))return;
    const key=e.key.toLowerCase();
+   const target=e.target instanceof Element?e.target:null;
+   if(target?.closest('input,textarea,select,[contenteditable="true"],#fullscreen-toggle,#details-link,.game-manual,.expedition-details'))return;
+   const modal=this.classSelectionOpen||this.run.pendingFinalChoice||this.run.pendingTalentChoices?.length||this.itemUI.active();
+   if(e.repeat&&(modal||!keyboardAction(key,true))){if(key!=='tab')e.preventDefault();return;}
+   // Native keyboard activation for a genuinely keyboard-focused button; mouse/touch focus does not swallow Space.
+   if(!modal&&[' ','enter'].includes(key)&&target?.closest('button,a,input,textarea,select,[contenteditable="true"]')&&target.matches(':focus-visible'))return;
    if(this.classSelectionOpen){
     const classes={1:'vigia',2:'arcanista',3:'errante'};
     if(classes[key]){e.preventDefault();this.chooseClass(classes[key]);return;}
@@ -103,29 +117,13 @@ export class DungeonScene extends Phaser.Scene{
    if(this.itemUI.active()){
     e.preventDefault();this.itemUI.key(key);return;
    }
-   // Quando um botão HTML mantém o foco, Enter/Espaço pertencem a ele.
-   // Evita que um clique de acessibilidade acione ataque/espera em paralelo.
-   if(e.target instanceof Element&&e.target.closest('button,a,input,textarea,select,[contenteditable="true"]'))return;
-   const movement={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],
-    arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
    if(key==='escape'){
     e.preventDefault();
     if(this.autoPath.length){this.cancelAutoRoute('Caminhada interrompida.');return;}
     this.aim=null;this.sync();return;
    }
-   if(key==='1'||key==='2'){e.preventDefault();this.selectSkill(Number(key)-1);return;}
-   if(key==='r'){e.preventDefault();this.restart();return;}
-   if(key==='e'){e.preventDefault();this.cancelAutoRoute();this.perform({type:'INTERACT'});return;}
-   if(key==='f'||key==='enter'){
-    e.preventDefault();
-    if(this.aim!==null)this.castNearest();
-    else this.attackNearest();
-    return;
-   }
-   if(this.aim!==null&&movement[key]){e.preventDefault();this.report('MIRA ATIVA: toque no alvo ou F para confirmar. Esc cancela.');return;}
-   if(movement[key]){e.preventDefault();this.cancelAutoRoute();this.perform({type:'MOVE',dx:movement[key][0],dy:movement[key][1]});}
-   else if(key===' '||key==='.'){e.preventDefault();this.perform({type:'WAIT'});}
-   else if(key==='h'||key==='p')this.perform({type:'POTION'});
+   const action=keyboardAction(key,e.repeat);
+   if(action){e.preventDefault();this.command(action);}
   };
   document.addEventListener('keydown',onKey);
   const buttons=[];
@@ -139,7 +137,7 @@ export class DungeonScene extends Phaser.Scene{
    button.addEventListener('click',listener);classButtons.push([button,listener]);
   }
   const pointerClick=pointer=>{
-   if(this.run.over||this.classSelectionOpen||this.run.pendingTalentChoices?.length||this.itemUI.active())return;
+   if(this.settings?.open||this.run.over||this.classSelectionOpen||this.run.pendingTalentChoices?.length||this.itemUI.active())return;
    const x=Math.floor(pointer.worldX/TILE),y=Math.floor(pointer.worldY/TILE);
    if(x<0||y<0||x>=WIDTH||y>=HEIGHT)return;
    this.cancelAutoRoute();
@@ -206,6 +204,7 @@ export class DungeonScene extends Phaser.Scene{
   };
   finalChoices?.addEventListener('click',onEndingClick);
   this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{
+   this.settings?.destroy();
    document.removeEventListener('keydown',onKey);
    for(const [button,listener] of buttons)button.removeEventListener('click',listener);
    for(const [button,listener] of classButtons)button.removeEventListener('click',listener);
@@ -225,6 +224,8 @@ export class DungeonScene extends Phaser.Scene{
   if(existing)savePreview(storage(),this.run);
  }
  command(command){
+  if(this.settings?.open)return;
+  if(command==='settings'){this.settings?.show();return;}
   if(command==='cancel-route'){this.cancelAutoRoute('Caminhada interrompida.');return;}
   // REINICIAR sempre abre a seleção, inclusive após morte, epílogo ou
   // durante um modal. O save atual só é trocado ao confirmar outra classe.
@@ -293,7 +294,7 @@ export class DungeonScene extends Phaser.Scene{
   if(skill.target){
    this.aim=this.aim===which?null:which;
    this.syncAim();
-   this.report(this.aim===null?'Mira cancelada.':'MIRA: '+skill.name+' · toque no mapa ou F para alvo próximo.');
+   this.report(this.aim===null?'Mira cancelada.':'MIRA: '+skill.name+' · toque no mapa ou ESPAÇO para alvo próximo.');
   }else{
    this.aim=null;
    this.perform({type:'SKILL',which});
@@ -317,7 +318,7 @@ export class DungeonScene extends Phaser.Scene{
  }
  syncAim(){
   const hint=el('aim-hint'),aiming=this.aim!==null;
-  if(hint){hint.classList.toggle('hidden',!aiming);if(aiming)hint.textContent='✧ MIRANDO '+PREVIEW_CLASSES[this.run.hero.classId].skills[this.aim].name+' · clique no mapa ou F · ESC cancela';}
+  if(hint){hint.classList.toggle('hidden',!aiming);if(aiming)hint.textContent='✧ MIRANDO '+PREVIEW_CLASSES[this.run.hero.classId].skills[this.aim].name+' · clique no mapa ou ESPAÇO · ESC cancela';}
   for(let which=0;which<2;which++){
    const btn=el('skill'+which+'-button');
    if(btn)btn.classList.toggle('aiming',this.aim===which);
@@ -334,6 +335,7 @@ export class DungeonScene extends Phaser.Scene{
   else this.report('Nenhum inimigo visível ao alcance do ataque.');
  }
  perform(action){
+  if(this.settings?.open)return null;
   if(this.classSelectionOpen||
     (this.run.over&&!(this.run.pendingFinalChoice&&action.type==='CHOOSE_ENDING'))||
     (this.run.pendingTalentChoices?.length&&action.type!=='CHOOSE_TALENT')){
@@ -633,6 +635,8 @@ export class DungeonScene extends Phaser.Scene{
   const gamepad=navigator.getGamepads?.()?.find(p=>p&&p.connected);
   this.syncGamepadState(!!gamepad);
   this.padLatch.sample(gamepad,previewInputContext(this));
+  if(this.settings?.open){this.settings.pad(this.padLatch);return;}
+  if(this.padLatch.consume(9)){this.settings?.show();return;}
   if(this.classSelectionOpen){
    if(!gamepad||time-this.lastPadAt<175)return;
    const input=classPickerInput(gamepad);

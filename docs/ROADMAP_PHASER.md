@@ -690,3 +690,17 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-r
 - [x] Vinheta nativa Phaser 4.2.1 WebGL; fallback Canvas; opt-out por URL. Sem shaders customizados, normal maps, animação ou nova dependência.
 - [x] Testes de visibilidade, imutabilidade, limite de fontes, ordem de desenho, fallback e smoke Chromium. Ver [ATMOSPHERE_P6B1.md](ATMOSPHERE_P6B1.md).
 - [ ] Homologação CI e visual física; medir FPS/GPU em dispositivos reais. Próximo: P6B.2 partículas e efeitos visuais.
+
+## P6B.1a — O Gesto Imersivo (prioridade do jogador, antes de P6B.2)
+
+- [x] WASD/setas, Q/E habilidades, Espaço ataque/confirmação de mira, 1 esperar, 2 poção, 3 interagir, 4 reiniciar (abre escolha, não apaga save); aliases F/Enter, H/P, R e ponto. Modais conservam números e confirmação; sem repetição de ações únicas.
+- [x] Desktop ocupa viewport e usa barra única com teclas; mobile paisagem usa D-pad à esquerda, mapa central e ações à direita. Retrato continua jogável com aviso de rotação. Painéis e manual acessíveis abaixo da área de jogo.
+- [x] Tela cheia por gesto, tentativa de lock landscape em touch e orientação landscape no manifest. Fallback sem bloqueio em navegadores incompatíveis; sem mudança no clássico.
+- [ ] Homologação CI, dispositivos físicos e Xbox. Próximo P6B.2 partículas.
+
+## P6B.1b — A Mão do Sobrevivente
+
+- [x] Refinamento do P6B.1a no mesmo PR #54 antes do merge: seis ações na barra desktop; reinício removido da barra e do atalho direto. 4/R abrem configurações; menu nativo com continuar, tela cheia, painéis, ajuda, reinício confirmado e clássico. Nova expedição permanece disponível após encerramento.
+- [x] Touch paisagem: ataque dominante no canto inferior direito; duas habilidades acima com metade da largura; esperar, poção e interagir empilhados junto à lateral direita. Fallback retrato; sem duplicar botões.
+- [x] Configurações bloqueiam ações de teclado, ponteiro, gamepad e rota; Xbox Start abre/fecha e direcional/A navega; B fecha. Reinício só substitui save ao escolher outra classe. Fullscreen por gesto fecha o menu antes da chamada nativa.
+- [ ] CI e homologação física em mobile e Xbox. Áudio permanece no ciclo P6C.1; não inserir controles inoperantes.
