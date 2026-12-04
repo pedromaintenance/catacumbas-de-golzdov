@@ -141,6 +141,16 @@ async function verifyFonts(page){
   const {attack,s1,s2,wait,potion,interact}=priority;
   assert.ok(attack.w>=s1.w*1.9&&attack.w>=s2.w*1.9&&attack.h>s1.h&&s1.bottom<=attack.y+1&&s2.bottom<=attack.y+1,JSON.stringify(priority));
   assert.ok(wait.bottom<=potion.y+1&&potion.bottom<=interact.y+1&&interact.bottom<=s2.y+1&&Math.abs(wait.right-attack.right)<2&&Math.abs(potion.right-attack.right)<2&&Math.abs(interact.right-attack.right)<2,JSON.stringify(priority));
+  assert.ok(attack.bottom>=390-8,'ataque deve permanecer ancorado no rodapé');
+  await mobile.locator('#skill0-button').tap();
+  assert.ok(await mobile.locator('#aim-hint').isVisible());
+  const aimed=await mobile.locator('[data-preview-action="attack"]').boundingBox();
+  assert.ok(Math.abs(aimed.y+aimed.height-attack.bottom)<2,'mira deslocou ataque');
+  await mobile.locator('#skill0-button').tap();
+  await mobile.setViewportSize({width:640,height:360});
+  const compact=await mobile.locator('[data-preview-action="attack"]').boundingBox();
+  assert.ok(compact.y+compact.height<=361&&compact.y+compact.height>=352&&compact.x+compact.width<=641,'ataque fora da área compacta');
+  await mobile.setViewportSize({width:844,height:390});
   await mobile.locator('#settings-toggle').tap();
   await mobile.waitForSelector('#settings-dialog[open]');
   assert.ok(await mobile.locator('#settings-restart').isVisible());
