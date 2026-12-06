@@ -303,7 +303,8 @@ async function verifyFonts(page){
    await p.keyboard.press('Space');await p.waitForSelector('#phaser-stage[data-hero-motion="attack"]');
    await p.keyboard.press('q');await p.keyboard.press('Space');await p.waitForSelector('#phaser-stage[data-hero-motion="'+q+'"]');
    await p.keyboard.press('e');if(cls==='arcanista')await p.keyboard.press('Space');await p.waitForSelector('#phaser-stage[data-hero-motion="'+e+'"]');
-   await p.keyboard.press('a');await p.waitForSelector('#phaser-stage[data-hero-motion="walk"]');
+   await p.evaluate(()=>{const stage=document.getElementById('phaser-stage');window.__qaMotions=[];new MutationObserver(records=>{for(const rec of records)window.__qaMotions.push(rec.oldValue);window.__qaMotions.push(stage.dataset.heroMotion);}).observe(stage,{attributes:true,attributeFilter:['data-hero-motion'],attributeOldValue:true});});
+   await p.keyboard.press('a');await p.waitForFunction(()=>window.__qaMotions.includes('walk'));
    await p.emulateMedia({reducedMotion:'reduce'});await p.waitForSelector('#phaser-stage[data-hero-frame="idle-0"]');
    const saved=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),PREVIEW_SAVE_KEY);
    assert.equal(saved.hero.classId,cls);assert.equal(saved.turn,4);
@@ -353,6 +354,25 @@ async function verifyFonts(page){
    await sc.close();
   }
   console.log('SCRIBE_BROWSER_OK: palavra proibida real, WebGL/Canvas, estado, pausa, offline e fallback.');
+  // Map objects: all types visible, one hidden item, actual loot removal and offline fallback.
+  for(const renderer of ['', '&renderer=canvas']){
+   const oc=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'reduce'});
+   const op=await oc.newPage();op.on('pageerror',e=>errors.push(String(e)));
+   const run=initialPreviewRun(77,1,'vigia');run.map.fill(1);run.seen.fill(true);run.rooms=[];run.enemies=[];run.shrine={x:14,y:15};run.stairs={x:15,y:14};run.altarUsed=false;
+   Object.assign(run.hero,{x:15,y:15,coins:0,nextXP:99999});
+   run.items=['coins','potion','mana','heal','relic','weapon','armor','trap'].map((kind,i)=>({kind,value:7,x:16+i%3,y:15+Math.floor(i/3)}));run.items.push({kind:'coins',value:9,x:30,y:30});
+   const expected=JSON.parse(JSON.stringify(run));previewAction(expected,{type:'MOVE',dx:1,dy:0});
+   await oc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(run)});
+   await op.goto(url+'?seed=77'+renderer);await op.waitForSelector('#phaser-stage[data-object-art="ready"][data-object-count="10"]');
+   await op.locator('#play-surface').focus();await op.keyboard.press('d');
+   await op.waitForSelector('#phaser-stage[data-object-count="9"]');
+   const actual=await op.evaluate(key=>JSON.parse(localStorage.getItem(key)),PREVIEW_SAVE_KEY);
+   assert.equal(actual.hero.coins,7);assert.equal(actual.hero.coins,expected.hero.coins);assert.equal(actual.turn,expected.turn);assert.equal(actual.rngState,expected.rngState);assert.deepEqual(actual.items,expected.items);
+   await op.evaluate(async()=>{await navigator.serviceWorker.ready;});await op.waitForFunction(()=>!!navigator.serviceWorker.controller);
+   await oc.setOffline(true);await op.reload();await op.waitForSelector('#phaser-stage[data-object-art="ready"][data-object-count="9"]');
+   await op.goto(url+'?sprites=classic');await op.waitForSelector('#phaser-stage[data-object-art="classic"][data-object-count="0"]');await oc.close();
+  }
+  console.log('OBJECT_ART_BROWSER_OK: dez tipos, coleta real, visibilidade, WebGL/Canvas, offline e fallback.');
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');

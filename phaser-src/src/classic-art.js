@@ -1,3 +1,4 @@
+import {drawObject} from './preview-objects.js';
 /* P3 visual: fórmulas de pixels e paletas diretamente adaptadas do
  * renderer Canvas legado (index.html / build 1.3.6). Não altera regras,
  * RNG de simulação ou saves. A composição visual é consumida pelo Phaser.
@@ -25,7 +26,7 @@ function drawFloor(c,floor,cx,cy,tile,x,y,theme,seenNow){const q=seeded(x,y,floo
 function drawWall(c,floor,cx,cy,tile,x,y,theme,seenNow){const u=tile,q=seeded(x,y,floor);c.fillStyle='#16171c';c.fillRect(cx,cy,u+1,u+1);c.fillStyle=theme.wall;c.fillRect(cx+u*.04,cy+u*.04,u*.92,u*.73);c.fillStyle=theme.light;c.fillRect(cx+u*.08,cy+u*.07,u*.85,u*.105);c.fillStyle='#11131b';c.fillRect(cx+u*.04,cy+u*.76,u*.92,u*.2);c.strokeStyle='#161719a0';c.lineWidth=1;c.beginPath();c.moveTo(cx+u*(q>.5?.5:.35),cy+u*.15);c.lineTo(cx+u*(q>.5?.5:.35),cy+u*.76);c.stroke();if(q>.79){c.fillStyle='#9f8b7a50';c.fillRect(cx+u*.6,cy+u*.36,u*.11,u*.2);}if(!seenNow){c.fillStyle='#050608bb';c.fillRect(cx,cy,u,u);}}
 
 const cell=(x,y,w)=>y*w+x;
-export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=false,animatedTypes=null){
+export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=false,animatedTypes=null,objects=null){
   const width=35,height=35,theme=THEMES[run.floor-1]||THEMES[0];
   c.clearRect(0,0,width*tile,height*tile);
   c.fillStyle='#090b10';c.fillRect(0,0,width*tile,height*tile);
@@ -41,16 +42,19 @@ export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=fals
   }
   // Terrain only: sprites, status markers and HP bars are drawn after light.
   if(lighting)paintAtmosphere(c,lightPlan(run,visible,width,height),width,height,tile);
-  const pin=(point,symbol,color)=>{
+  let objectCount=0;
+  const pin=(point,symbol,color,kind)=>{
     if(!point||!visible.has(cell(point.x,point.y,width)))return;
     const x=(point.x+.5)*tile,y=(point.y+.5)*tile;
+    if(drawObject(c,objects,kind,x,y,tile)){objectCount++;return;}
     c.save();c.textAlign='center';c.textBaseline='middle';c.font='bold '+Math.round(tile*.65)+'px Georgia';
     c.shadowColor=color;c.shadowBlur=tile*.2;c.fillStyle=color;c.fillText(symbol,x,y);c.restore();
   };
-  pin(run.stairs,'⇣','#e6bc72');
-  if(!run.altarUsed)pin(run.shrine,'根','#9fe4d5');
+  pin(run.stairs,'⇣','#e6bc72','stairs');
+  if(!run.altarUsed)pin(run.shrine,'根','#9fe4d5','shrine');
   for(const it of run.items)if(visible.has(cell(it.x,it.y,width))){
-    drawItem(c,it,(it.x+.5)*tile,(it.y+.5)*tile,0,tile);
+    if(drawObject(c,objects,it.kind,(it.x+.5)*tile,(it.y+.5)*tile,tile))objectCount++;
+    else drawItem(c,it,(it.x+.5)*tile,(it.y+.5)*tile,0,tile);
   }
   for(const e of run.enemies)if(e.hp>0&&visible.has(cell(e.x,e.y,width))){
     const x=(e.x+.5)*tile,y=(e.y+.5)*tile;
@@ -80,6 +84,7 @@ export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=fals
       c.restore();
     }
   }
+  return objectCount;
 }
 export function drawClassicHero(c,hero,size=64){
   c.clearRect(0,0,size,size);

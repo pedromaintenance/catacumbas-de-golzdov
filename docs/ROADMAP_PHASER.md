@@ -795,3 +795,10 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Textura exclusiva integrada ao controlador de monstros; escala confinada à célula, sem alterar colisão, IA, dano, RNG ou save. Metadado aditivo no callback de ataque à distância distingue a palavra proibida real; sem análise textual. Prioridade morte > palavra proibida > dano > ataque > caminhada. Fallback clássico, pausa, movimento reduzido e cache offline.
 - [x] Testes de atlas, metadados e controlador; smoke real de palavra proibida em WebGL/Canvas, estado, pausa e cache. A tela de decisão final conserva prioridade sobre animação de morte (não atrasar o final).
 - [ ] CI final, homologação visual/física. Próximo: P6B.3b.4 — objetos e itens coletáveis.
+
+## P6B.3b.4 — Os Vestígios da Carcaça
+
+- [x] Folha PNG original de dez objetos (32×32 cada, 160×64): âmbar ósseo, poção, foco, cura, relicário, arma, armadura, inscrição-armadilha discreta, escada e altar. Gerador reproduzível. Foco/cura usam iconografia estilizada. Mantém a semântica e distribuição dos itens, sem acrescentar mercador físico (continua acessível pela escada).
+- [x] Composição Canvas existente consome textura Phaser local após iluminação e antes dos personagens; só objetos visíveis e altar ativo. Sem novas entidades, loot, RNG ou regras. Fallback por tipo e sprites=classic, cache offline.
+- [x] Testes unitários de transparência, recorte e visibilidade; smoke real de coleta de âmbar, save, WebGL/Canvas, offline e fallback. Ajuste de QA anterior: observar mutações de pose curta em vez de depender do instante de polling; não mudar duração da animação para satisfazer testes.
+- [ ] CI final e homologação visual/física; P6B.3b.3 e P6B.3b.4 reunidos antes do merge. Próximo: P6B.3b.5 — tilesets e arquitetura.

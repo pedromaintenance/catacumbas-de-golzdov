@@ -62,3 +62,7 @@ console.log('BESTIARY_DIST_OK: 140 frames; cache completo.');
 for(const file of ['./art/scribe.png','./art/scribe.json']){assert.ok(artwork.includes(file));assert.ok(worker.includes(file));}
 assert.equal(Object.keys(JSON.parse(fs.readFileSync(path.join(dist,'art/scribe.json'),'utf8')).frames).length,24);
 console.log('SCRIBE_DIST_OK: 24 frames; cache completo.');
+
+assert.ok(artwork.includes('./art/objects.png'));assert.ok(worker.includes('./art/objects.png'));
+const objectPng=fs.readFileSync(path.join(dist,'art/objects.png'));assert.equal(objectPng.readUInt32BE(16),160);assert.equal(objectPng.readUInt32BE(20),64);
+console.log('OBJECT_ART_DIST_OK: 10 frames, '+objectPng.length+' bytes; cache completo.');

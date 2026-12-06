@@ -25,6 +25,7 @@ import {readFxLevel,writeFxLevel,effectiveFxLevel,FX_BUDGETS} from '../preview-g
 import {ambientPlan,createAmbientLayer} from '../preview-ambient.js';
 import {createHeroPilot,vigiaEnabled,snapshotHero} from '../preview-vigia.js';
 import {createBestiary} from '../preview-bestiary.js';
+import {objectSheet} from '../preview-objects.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -82,6 +83,8 @@ export class DungeonScene extends Phaser.Scene{
   this.ambient=createAmbientLayer(this,stage,TILE);
   this.heroPilot=createHeroPilot(this,this.hero,stage,TILE,vigiaEnabled(location.search));
   this.bestiary=createBestiary(this,stage,TILE,vigiaEnabled(location.search));
+  this.objects=objectSheet(this,vigiaEnabled(location.search));
+  if(stage)stage.dataset.objectArt=this.objects?'ready':'classic';
   const motionChanged=()=>{this.clearCombatFeedback();this.refreshAmbient();};
   this.motionPreference?.addEventListener?.('change',motionChanged);
   const resize=()=>this.cameras.main.setZoom(Math.max(.85,Math.min(1.6,this.scale.width/650)));
@@ -239,6 +242,7 @@ export class DungeonScene extends Phaser.Scene{
    this.ambient?.destroy();
    this.heroPilot?.destroy();
    this.bestiary?.destroy();
+   if(stage){delete stage.dataset.objectArt;delete stage.dataset.objectCount;}
    talentList?.removeEventListener('click',onTalentClick);
    chronicleToggle?.removeEventListener('click',onChronicleToggle);
    threatToggle?.removeEventListener('click',onThreatToggle);
@@ -457,7 +461,8 @@ export class DungeonScene extends Phaser.Scene{
  }
  draw(events=[]){
   this.bestiary?.sync(this.run,this.visible,WIDTH,HEIGHT,events,this.currentFxLevel()!=='off');
-  drawClassicMap(this.worldCtx,this.run,this.visible,TILE,this.atmosphereEnabled,this.dressedTerrain,this.bestiary?.available);
+  const count=drawClassicMap(this.worldCtx,this.run,this.visible,TILE,this.atmosphereEnabled,this.dressedTerrain,this.bestiary?.available,this.objects);
+  const stage=el('phaser-stage');if(stage)stage.dataset.objectCount=String(count);
   this.textures.get('classic-world-p3').refresh();
   drawClassicHero(this.heroCtx,this.run.hero);
   this.textures.get('classic-hero-p3').refresh();
