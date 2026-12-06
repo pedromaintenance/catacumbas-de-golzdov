@@ -27,6 +27,7 @@ import {createHeroPilot,vigiaEnabled,snapshotHero} from '../preview-vigia.js';
 import {createBestiary} from '../preview-bestiary.js';
 import {objectSheet} from '../preview-objects.js';
 import {architectureSheet,architectureEnabled} from '../preview-architecture.js';
+import {syncEquipmentPanel,heirloomEnabled} from '../preview-heirlooms.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -532,6 +533,7 @@ export class DungeonScene extends Phaser.Scene{
   const klass=PREVIEW_CLASSES[p.classId]||PREVIEW_CLASSES.vigia;
   if(el('hero-class'))el('hero-class').textContent=klass.name;
   if(el('hero-weapon'))el('hero-weapon').textContent=klass.weapon;
+  syncEquipmentPanel(document,p,heirloomEnabled(location.search));
   for(let which=0;which<2;which++){
    const skill=klass.skills[which],btn=el('skill'+which+'-button');
    if(btn){setBoneLabel(btn,skillBoneIcon(p.classId,which),skill.short+' · '+skill.cost+'✧');btn.disabled=g.over||!!g.pendingTalentChoices?.length||p.mana<skill.cost;}

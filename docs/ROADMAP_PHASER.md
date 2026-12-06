@@ -809,3 +809,11 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Integração antes da luz, objetos e personagens; preserva bordas de paredes, nichos, detalhes, penumbra e limite de exploração. Sem alterações de mapa, RNG, colisão, economia ou save; fallback automático em ausência de textura. `?terrain=dressed` restaura terreno anterior; `?terrain=classic` restaura grid antigo; `?sprites=classic` permanece independente. Asset precacheado. Sem dependências.
 - [x] Testes de continuidade de amostras, paletas, recorte, fallback, pureza e smoke Chromium WebGL/Canvas offline. Padrão de textura repetido a cada três células, não tileset de arquitetura autoral de salas; Tiled/LDtk permanece em P6E.1.
 - [ ] CI final, homologação visual e desempenho físico. Próximo: P6B.3b.6 — relíquias e equipamentos.
+
+## P6B.3b.6 — As Heranças dos Mortos
+
+- [x] PNG original indexado 160×128, 20 sprites de 32×32: onze relíquias individuais, seis equipamentos iniciais das classes e três ícones genéricos. Gerador reproduzível, nenhuma arte externa.
+- [x] Cartões de escolha/troca/confirmação de relíquias com arte, cor e nome de raridade e slots canônicos. Aprimoramentos de arma e armadura no mercador exibem equipamento da classe. Mantidos ícones/textos e navegação anteriores, sprites=classic desativa ilustração sem esconder informação.
+- [x] Painel consultivo em Painéis e crônicas: arma, armadura, ataque/defesa totais, espaços ocupados, relíquias equipadas e sinergias realmente ativas. Não é inventário interativo, não altera economia ou sistema de equipamento. Arte genérica reservada para futuras telas; não altera loot no mapa.
+- [x] Cache PWA, testes de atlas e projeção canônica, smoke de seleção real, save, raridade, sinergia e offline. Sem novas dependências.
+- [ ] CI final, homologação estética/física. Próximo: P6C.1a — Os Ecos da Medula (SFX e volumes).

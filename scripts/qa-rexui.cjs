@@ -390,6 +390,32 @@ async function verifyFonts(page){
    await ac.close();
   }
   console.log('ARCHITECTURE_BROWSER_OK: textura, WebGL/Canvas, cache, fallback e save intacto.');
+  // Real relic selection and passive equipment projection, including rarity and synergy.
+  const hc=await browser.newContext({viewport:{width:844,height:390},reducedMotion:'reduce'});
+  const hp=await hc.newPage();hp.on('pageerror',e=>errors.push(String(e)));
+  const hr=initialPreviewRun(77,1,'vigia');hr.hero.relics=['fang'];hr.pendingRelicOffer={source:'relicario',offers:['ash','omen'],selection:null,removing:[]};
+  const expectedH=JSON.parse(JSON.stringify(hr));previewAction(expectedH,{type:'RELIC_SELECT',id:'ash'});
+  await hc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(hr)});
+  await hp.goto(url+'?seed=77');await hp.waitForSelector('#item-selection:not(.hidden)');
+  assert.equal(await hp.locator('.item-card[data-rarity="epic"] [data-heirloom-art="ash"]').count(),1);
+  assert.equal(await hp.locator('.item-card[data-rarity="cursed"] [data-heirloom-art="omen"]').count(),1);
+  const bg=await hp.locator('[data-heirloom-art="ash"]').evaluate(e=>getComputedStyle(e).backgroundImage);
+  assert.match(bg,/heirlooms\.png/);
+  await hp.evaluate(async()=>{const i=new Image();i.src='./art/heirlooms.png';await i.decode();if(i.width!==160||i.height!==128)throw Error('atlas dimensions');});
+  await hp.locator('.item-card[data-rarity="epic"]').click();
+  await hp.waitForSelector('#item-selection.hidden');
+  const actualH=await hp.evaluate(key=>JSON.parse(localStorage.getItem(key)),PREVIEW_SAVE_KEY);
+  assert.deepEqual(actualH.hero,expectedH.hero);assert.equal(actualH.rngState,expectedH.rngState);assert.equal(actualH.turn,expectedH.turn);
+  assert.equal(await hp.locator('#heirloom-panel-body [data-heirloom-art="vigia-weapon"]').count(),1);
+  assert.equal(await hp.locator('#heirloom-panel-body [data-heirloom-art="ash"]').count(),1);
+  assert.equal(await hp.locator('#heirloom-panel-body [data-synergy="presa-das-cinzas"]').count(),1);
+  await hp.evaluate(async()=>{await navigator.serviceWorker.ready;});await hp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await hc.setOffline(true);await hp.reload();await hp.waitForSelector('#heirloom-panel-body [data-synergy="presa-das-cinzas"]',{state:'attached'});
+  await hp.evaluate(async()=>{const i=new Image();i.src='./art/heirlooms.png';await i.decode();});
+  await hp.goto(url+'?sprites=classic');await hp.waitForSelector('#heirloom-panel-body [data-synergy="presa-das-cinzas"]',{state:'attached'});
+  assert.equal(await hp.locator('#heirloom-panel-body [data-heirloom-art]').count(),0);
+  await hc.close();
+  console.log('HEIRLOOMS_BROWSER_OK: raridade, seleção real, equipamentos, sinergia, offline e fallback.');
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');
