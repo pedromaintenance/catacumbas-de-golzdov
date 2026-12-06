@@ -15,6 +15,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),fs=require
    await p.goto('http://127.0.0.1:4173/?entry=skip&seed=77&perf='+mode+(renderer==='canvas'?'&renderer=canvas':''));
    await p.waitForSelector('#phaser-stage[data-monster-count="7"]');await p.waitForFunction(()=>JSON.parse(document.getElementById('phaser-stage').dataset.performance||'{}').frames>=15);
    const start=await p.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY);
+   assert.equal(await p.locator('#phaser-stage').getAttribute('data-lighting'),renderer==='canvas'?'canvas':'webgl');
    const result=await p.evaluate(()=>new Promise(resolve=>{
     const stage=document.getElementById('phaser-stage'),keys=new Set(['data-bestiary','data-monster-count','data-monster-motions','data-scribe','data-scribe-motion']);
     let mutations=0;const observer=new MutationObserver(rs=>{mutations+=rs.filter(r=>keys.has(r.attributeName)).length;});observer.observe(stage,{attributes:true});

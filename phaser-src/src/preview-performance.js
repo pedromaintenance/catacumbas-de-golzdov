@@ -16,11 +16,11 @@ export function frameSummary(samples){
  return {frames:values.length,fps:round(1000*values.length/values.reduce((a,b)=>a+b,0)),p50:round(q(.5)),p95:round(q(.95)),p99:round(q(.99))};
 }
 export function createPerformanceProbe(stage,output,mode){
- const enabled=mode!=='off',samples=new Float64Array(240),draws=new Float64Array(120);let index=0,count=0,di=0,dc=0,prev=null,next=0,totalDraws=0;
+ const enabled=mode!=='off',samples=new Float64Array(enabled?240:0),draws=new Float64Array(enabled?120:0);let index=0,count=0,di=0,dc=0,prev=null,next=0,totalDraws=0;
  const clear=()=>{prev=null;index=0;count=0;di=0;dc=0;next=0;};
  return {get enabled(){return enabled;},get baseline(){return mode==='baseline';},draw(ms){if(enabled&&Number.isFinite(ms)&&ms>=0){draws[di++%draws.length]=ms;dc=Math.min(dc+1,draws.length);totalDraws++;}},tick(time,blocked,quality,renderer){
   if(!enabled)return;
-  if(blocked){if(prev!==null)clear();if(output)output.textContent='PERF · PAUSADO';return;}
+  if(blocked){if(prev!==null)clear();if(output&&output.textContent!=='PERF · PAUSADO')output.textContent='PERF · PAUSADO';return;}
   if(prev!==null&&time>prev){samples[index++%samples.length]=time-prev;count=Math.min(count+1,samples.length);}prev=time;
   if(time<next)return;next=time+1000;
   const result=frameSummary(Array.from(samples.slice(0,count))),map=Array.from(draws.slice(0,dc)).sort((a,b)=>a-b);

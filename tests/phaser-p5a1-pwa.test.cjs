@@ -184,3 +184,12 @@ test('botão de instalação conserva fallback manual quando o prompt não é of
  browserListeners.appinstalled();
  assert.equal(fake('install-preview').disabled,true);
 });
+
+test('P6D.4: optional dynamic chunks are included in cache and version hash',()=>{
+ const dir=fakeDist();try{
+  const one=generatePreviewPwa(dir);
+  const lazy=path.join(dir,'assets/RexHudScene-lazy.js');fs.writeFileSync(lazy,'export const label=1;');
+  const two=generatePreviewPwa(dir);assert.notEqual(one.version,two.version);assert.ok(two.precache.includes('./assets/RexHudScene-lazy.js'));
+  fs.writeFileSync(lazy,'export const label=2;');assert.notEqual(generatePreviewPwa(dir).version,two.version);
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
+});
