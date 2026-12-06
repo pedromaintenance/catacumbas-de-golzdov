@@ -47,6 +47,7 @@ jobs:
           node --check phaser-src/src/preview-immersive.js
           node --check phaser-src/src/preview-settings.js
           node --check phaser-src/src/preview-particles.js
+          node --check phaser-src/src/preview-arcane-effects.js
           node --check phaser-src/src/preview-terrain.js
       - name: Testar RNG, saves, cache e geração de mapas
         run: node --test tests/*.test.cjs

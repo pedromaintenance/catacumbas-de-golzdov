@@ -56,6 +56,16 @@ function note(run,message,events){
  run.previewLog=(run.previewLog||[]).concat(message).slice(-7);
  events.push({type:'message',text:message});
 }
+// Presentation events only: snapshot the actual domain state, never infer from logs.
+const FX_STATES=['stun','root','smolder','exposed'];
+function emitChangedStates(enemy,before,events){
+ if(!enemy||enemy.hp<=0)return;
+ for(const state of FX_STATES)if((enemy[state]||0)>(before[state]||0))
+  events.push({type:'arcane-state',state,x:enemy.x,y:enemy.y});
+}
+function stateSnapshot(enemy){
+ return Object.fromEntries(FX_STATES.map(state=>[state,enemy?.[state]||0]));
+}
 function relicEvent(run,event,details,events){
  const p=run.hero;
  const ctx={run,hero:p,
@@ -65,7 +75,13 @@ function relicEvent(run,event,details,events){
   damageEnemy:(enemy,damage,label,source)=>applyDamage(run,enemy,damage,label,events,source),
   ...details
  };
+ const foe=ctx.enemy,states=stateSnapshot(foe);
+ const before=[p.hp,p.mana,p.relicState?.echo,p.relicState?.ward,p.relicState?.fangTurn,ctx.damage];
  host.GolzdovRelicEffects?.dispatch(event,ctx);
+ emitChangedStates(foe,states,events);
+ const after=[p.hp,p.mana,p.relicState?.echo,p.relicState?.ward,p.relicState?.fangTurn,ctx.damage];
+ if(before.some((v,i)=>v!==after[i])||(foe&&FX_STATES.some(s=>states[s]!== (foe[s]||0))))
+  events.push({type:'arcane-relic',trigger:event,x:p.x,y:p.y});
  return ctx;
 }
 function applyDamage(run,enemy,damage,label,events,source='effect',critical=false){
@@ -74,6 +90,7 @@ function applyDamage(run,enemy,damage,label,events,source='effect',critical=fals
  const foe={id:enemy.id,x:enemy.x,y:enemy.y,name:ENEMIES[enemy.type]?.name||enemy.type};
  const impacts=host.GolzdovCombat.damageEnemy(run,enemy,damage,label,ENEMIES,source);
  const dealt=Math.max(0,beforeHp-enemy.hp);
+ if(dealt>0&&source==='burn')events.push({type:'arcane-state',state:'smolder',x:foe.x,y:foe.y});
  if(dealt>0)events.push({type:'combat-feedback',kind:'enemy-hit',
   ...foe,amount:dealt,critical:!!critical});
  if(enemy.hp<=0)events.push({type:'combat-feedback',kind:'enemy-defeat',...foe});
@@ -124,6 +141,8 @@ function doSkill(run,action,events){
   action.x<0||action.y<0||action.x>=WIDTH||action.y>=HEIGHT))
   return {status:'invalid-target',consumesTurn:false};
  const visible=previewVisible(run);
+ const origin={x:run.hero.x,y:run.hero.y};
+ const prior=new Map(run.enemies.map(e=>[e.id,stateSnapshot(e)]));
  const result=host.GolzdovActions.dispatch(run,{
   type:'SKILL',phase,which,skills:def.skills,x:action.x,y:action.y,
   isVisible:(x,y)=>visible.has(idx(x,y)),
@@ -132,6 +151,11 @@ function doSkill(run,action,events){
   hit:(enemy,damage,label,source)=>applyHeroHit(run,enemy,damage,label,events,source),
   onRoot:(event,details)=>relicEvent(run,event,details,events)
  });
+ if(result.status==='applied'&&result.consumesTurn){
+  events.push({type:'arcane-cast',classId:run.hero.classId,which,origin,
+   x:phase==='targeted'?action.x:origin.x,y:phase==='targeted'?action.y:origin.y});
+  for(const enemy of run.enemies)if(prior.has(enemy.id))emitChangedStates(enemy,prior.get(enemy.id),events);
+ }
  for(const e of result.events){
   if(e.type==='log')note(run,e.text,events);
   if(e.type==='turn')stepWorld(run,events);
@@ -249,6 +273,7 @@ export function previewAction(run,action){
  if(type?.startsWith('RELIC_')){
   const out=resolvePreviewRelicChoice(run,action);
   if(out.status==='relic-equipped'){
+   events.push({type:'arcane-relic',trigger:'equip',x:run.hero.x,y:run.hero.y});
    note(run,out.relic.name+' equipada.'+(out.cost?' ◈ '+out.cost+' pagos.':'')+
     (out.removed.length?' Substituídas: '+out.removed.join(', ')+'.':''),events);
    for(const synergy of out.synergies)note(run,'Sinergia: '+synergy.name+'.',events);
