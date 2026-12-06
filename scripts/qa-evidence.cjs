@@ -94,7 +94,16 @@ function monitor(p){p.on('pageerror',e=>report.errors.push(String(e)));p.on('req
   await ep.evaluate(async()=>{await navigator.serviceWorker.ready;});await ep.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await ec.setOffline(true);await ep.reload();await ep.waitForSelector('#entry-dialog[open]');await ep.locator('#entry-continue').tap();
   assert.equal(await ep.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY),firstSave);
-  await ec.close();console.log('FIRST_NAME_BROWSER_OK: título, nova expedição, cancelamento, crônicas, créditos, configurações, tutorial, continuar e offline.');
+  await ec.close();
+  // Continue a saved pending choice on desktop, without automatically resolving it.
+  const pc=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'reduce'});
+  const pending=initialPreviewRun(88,2,'arcanista');pending.pendingRelicOffer={source:'relicario',offers:['ash','omen'],selection:null,removing:[]};
+  await pc.addInitScript(({k,v})=>{if(!localStorage.getItem(k))localStorage.setItem(k,v);},{k:PREVIEW_SAVE_KEY,v:JSON.stringify(pending)});
+  const pp=await pc.newPage();monitor(pp);await pp.goto(entryUrl);await pp.waitForSelector('#entry-dialog[open]');
+  const beforePending=await pp.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY);
+  await pp.locator('#entry-continue').focus();await pp.keyboard.press('Enter');await pp.waitForSelector('#item-selection:not(.hidden)');
+  assert.equal(await pp.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY),beforePending);await pc.close();
+  console.log('FIRST_NAME_BROWSER_OK: título, nova expedição, cancelamento, crônicas, créditos, configurações, tutorial, continuar e offline.');
   for(const state of ['relic','death','decision']){
    const run=initialPreviewRun(77,state==='decision'?5:1,'vigia');
    if(state==='relic')run.pendingRelicOffer={source:'relicario',offers:['ash','omen'],selection:null,removing:[]};

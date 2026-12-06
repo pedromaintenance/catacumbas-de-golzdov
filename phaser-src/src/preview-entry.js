@@ -21,22 +21,23 @@ export function tutorialCandidates(run,visible,result=null){
  if(run.pendingRelicOffer)out.push('relic');
  if(p.hp>0&&p.hp<=p.maxhp*.5)out.push('hurt');
  if(events.some(e=>e.type==='loot-collected'))out.push('loot');
- if((run.enemies||[]).some(e=>e.hp>0&&visible?.has(e.y*35+e.x)))out.push('enemy');
+ if((run.enemies||[]).some(e=>e.hp>0&&e.x>=0&&e.x<35&&e.y>=0&&e.y<35&&visible?.has(e.y*35+e.x)))out.push('enemy');
  if([run.stairs,!run.altarUsed&&run.shrine].some(e=>e&&visible?.has(e.y*35+e.x)&&Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1))out.push('interact');
  out.push('start');return out;
 }
 export function createTutorial(doc,storage){
- let prefs=readTutorial(storage),until=0;
+ let prefs=readTutorial(storage),until=0,pending=[];
  const box=doc.getElementById('context-tutorial'),text=doc.getElementById('context-tutorial-text');
  const persist=()=>{try{storage?.setItem(TUTORIAL_KEY,JSON.stringify(prefs));}catch(_){}};
  const hide=()=>{if(box)box.hidden=true;until=0;};
  const refresh=()=>{for(const b of doc.querySelectorAll('[data-tutorial-toggle]')){b.textContent='DICAS: '+(prefs.enabled?'ATIVAS':'DESATIVADAS');b.setAttribute('aria-pressed',String(prefs.enabled));}};
- const toggle=()=>{prefs.enabled=!prefs.enabled;persist();hide();refresh();};
+ const toggle=()=>{prefs.enabled=!prefs.enabled;pending=[];persist();hide();refresh();};
  const buttons=[...doc.querySelectorAll('[data-tutorial-toggle]')];for(const b of buttons)b.addEventListener('click',toggle);
  refresh();
- return {get enabled(){return prefs.enabled;},hide,offer(keys,time){
+ const queue=keys=>{if(prefs.enabled)for(const k of keys)if(Object.hasOwn(TIPS,k)&&!prefs.seen.includes(k)&&!pending.includes(k))pending.push(k);};
+ return {get enabled(){return prefs.enabled;},get needsHints(){return prefs.enabled&&Object.keys(TIPS).some(k=>!prefs.seen.includes(k));},hide,queue,reset(){pending=[];hide();},offer(keys,time){
   if(!prefs.enabled||!box||!text||until>time)return;
-  const key=keys.find(k=>Object.hasOwn(TIPS,k)&&!prefs.seen.includes(k));if(!key)return;
+  queue(keys);const key=pending.shift();if(!key)return;
   text.textContent=TIPS[key];box.hidden=false;until=time+8000;prefs.seen.push(key);persist();
  },update(time,blocked){if(blocked||(until&&time>=until))hide();},destroy(){hide();for(const b of buttons)b.removeEventListener('click',toggle);}};
 }

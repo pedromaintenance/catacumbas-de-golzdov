@@ -57,7 +57,8 @@ export class DungeonScene extends Phaser.Scene{
   this.run=existing||initialPreviewRun(fixedSeed(),startFloor());
   this.classSelectionOpen=!existing;
   this.entryClassSelection=false;
-  this.tutorial=createTutorial(document,storage());
+  this.tutorial=createTutorial(document,storage());this.nextTutorialCheck=0;
+  el('class-selection')?.classList.toggle('classic-portraits',!vigiaEnabled(location.search));
   this.itemUI=new PreviewItemUI(this);
   this.previewRun=this.run;
   normalizePreviewEnding(this.run);
@@ -324,6 +325,7 @@ export class DungeonScene extends Phaser.Scene{
  chooseClass(classId){
   if(this.entry?.open||!PREVIEW_CLASSES[classId])return;
   this.entryClassSelection=false;
+  this.tutorial?.reset();this.nextTutorialCheck=0;
   this.audio?.stopMusic();this.musicCombatUntil=0;
   this.clearCombatFeedback();
   if(el('combat-status'))el('combat-status').textContent='Nenhum confronto registrado nesta expedição.';
@@ -415,7 +417,7 @@ export class DungeonScene extends Phaser.Scene{
   this.draw(result.events);this.sync();
   this.heroPilot?.react(priorHero,this.run,action,result,this.currentFxLevel()!=='off');
   this.showCombatFeedback(result.events);
-  if(!this.run.over)this.tutorial?.offer(tutorialCandidates(this.run,this.visible,result),this.time.now);
+  if(!this.run.over&&this.tutorial?.needsHints)this.tutorial.queue(tutorialCandidates(this.run,this.visible,result));
   if(priorHero.floor!==this.run.floor)this.musicCombatUntil=0;
   if(combatMusicEvent(result.events,this.visible,WIDTH,HEIGHT))this.musicCombatUntil=this.time.now+4500;
   this.musicNextCheck=0;
@@ -718,7 +720,7 @@ export class DungeonScene extends Phaser.Scene{
  update(time){
   const tutorialBlocked=document.hidden||this.entry?.open||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active();
   this.tutorial?.update(time,tutorialBlocked);
-  if(!tutorialBlocked)this.tutorial?.offer(tutorialCandidates(this.run,this.visible),time);
+  if(!tutorialBlocked&&this.tutorial?.needsHints&&time>=this.nextTutorialCheck){this.nextTutorialCheck=time+250;this.tutorial.offer(tutorialCandidates(this.run,this.visible),time);}
   if(time>=this.musicNextCheck){
    this.musicNextCheck=time+200;
    const paused=document.hidden||this.entry?.open||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active();
