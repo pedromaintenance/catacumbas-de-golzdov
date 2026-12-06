@@ -14,8 +14,8 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  const panels=doc.getElementById('settings-panels');
  const surface=doc.getElementById('play-surface');
  const fx=doc.getElementById('settings-fx');
- const master=doc.getElementById('settings-audio-master'),sfx=doc.getElementById('settings-audio-sfx'),mute=doc.getElementById('settings-audio-mute');
- const syncAudio=()=>{const p=getAudio();if(master)master.textContent='VOLUME GERAL: '+p.master+'%';if(sfx)sfx.textContent='EFEITOS SONOROS: '+p.sfx+'%';if(mute){mute.textContent=p.muted?'SOM: SILENCIADO':'SOM: ATIVO';mute.setAttribute('aria-pressed',String(p.muted));}};
+ const master=doc.getElementById('settings-audio-master'),sfx=doc.getElementById('settings-audio-sfx'),mute=doc.getElementById('settings-audio-mute'),music=doc.getElementById('settings-audio-music');
+ const syncAudio=()=>{const p=getAudio();if(master)master.textContent='VOLUME GERAL: '+p.master+'%';if(sfx)sfx.textContent='EFEITOS SONOROS: '+p.sfx+'%';if(music)music.textContent='MÚSICA: '+p.music+'%';if(mute){mute.textContent=p.muted?'SOM: SILENCIADO':'SOM: ATIVO';mute.setAttribute('aria-pressed',String(p.muted));}};
  const syncFx=()=>{if(fx)fx.textContent='EFEITOS VISUAIS: '+FX_LABELS[getFxLevel()];};
  if(!dialog||!toggle||!menu||!confirm)return {open:false,show(){},close(){},destroy(){},pad(){}};
  let destination=null;
@@ -40,6 +40,7 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  listen(fx,'click',()=>{onFxChange(nextFxLevel(getFxLevel()));syncFx();});
  listen(master,'click',()=>{const p=getAudio();onAudioChange({...p,master:nextVolume(p.master)});syncAudio();});
  listen(sfx,'click',()=>{const p=getAudio();onAudioChange({...p,sfx:nextVolume(p.sfx)});syncAudio();});
+ listen(music,'click',()=>{const p=getAudio();onAudioChange({...p,music:nextVolume(p.music)});syncAudio();});
  listen(mute,'click',()=>{const p=getAudio();onAudioChange({...p,muted:!p.muted});syncAudio();});
  listen(dialog,'close',onClose);
  listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();});
