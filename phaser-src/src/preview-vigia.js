@@ -31,7 +31,11 @@ export function heroMotion(before,run,action,result){
 export function vigiaMotion(before,run,action,result){return run.hero.classId==='vigia'?heroMotion(before,run,action,result):null;}
 export function createVigiaPilot(scene,hero,stage,tile,enabled){return createHeroPilot(scene,hero,stage,tile,enabled,['vigia']);}
 export function createHeroPilot(scene,hero,stage,tile,enabled,ids=Object.keys(HERO_ATLASES)){
- const available=new Set(ids.filter(id=>enabled&&scene.textures.exists(HERO_ATLASES[id])&&Object.keys(HERO_CLIPS[id]).every(k=>[0,1,2,3].every(i=>scene.textures.get(HERO_ATLASES[id]).has(vigiaFrame(k,i)))));
+ const available=new Set(ids.filter(id=>{
+  if(!enabled||!scene.textures.exists(HERO_ATLASES[id]))return false;
+  const texture=scene.textures.get(HERO_ATLASES[id]);
+  return Object.keys(HERO_CLIPS[id]).every(k=>[0,1,2,3].every(i=>texture.has(vigiaFrame(k,i))));
+ }));
  const guard=scene.add.graphics().setDepth(11);
  let active=false,classId=null,runRef=null,floor=0,dead=false,clip='idle',frame=0,start=null,facing=1,shown=null;
  const mark=()=>{if(stage){stage.dataset.vigiaAtlas=active?'ready':'classic';stage.dataset.vigiaMotion=active?clip:'classic';stage.dataset.vigiaFrame=active?vigiaFrame(clip,frame):'classic';stage.dataset.heroAtlas=active?classId:'classic';stage.dataset.heroMotion=active?clip:'classic';stage.dataset.heroFrame=active?vigiaFrame(clip,frame):'classic';}};
