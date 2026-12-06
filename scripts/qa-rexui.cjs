@@ -373,6 +373,23 @@ async function verifyFonts(page){
    await op.goto(url+'?sprites=classic');await op.waitForSelector('#phaser-stage[data-object-art="classic"][data-object-count="0"]');await oc.close();
   }
   console.log('OBJECT_ART_BROWSER_OK: dez tipos, coleta real, visibilidade, WebGL/Canvas, offline e fallback.');
+  // Compare the same run with all three terrain paths; offline texture and save parity.
+  for(const renderer of ['', '&renderer=canvas']){
+   const ac=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'reduce'});
+   const ap=await ac.newPage();ap.on('pageerror',e=>errors.push(String(e)));
+   const run=initialPreviewRun(77,3,'vigia');
+   await ac.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(run)});
+   await ap.goto(url+'?seed=77'+renderer);await ap.waitForSelector('#phaser-stage[data-architecture="ready"]');
+   const before=await ap.evaluate(key=>localStorage.getItem(key),PREVIEW_SAVE_KEY);
+   await ap.evaluate(async()=>{await navigator.serviceWorker.ready;});await ap.waitForFunction(()=>!!navigator.serviceWorker.controller);
+   await ac.setOffline(true);await ap.reload();await ap.waitForSelector('#phaser-stage[data-architecture="ready"]');
+   await ap.evaluate(async()=>{const r=await fetch('./art/architecture.png');if(!r.ok)throw Error('architecture cache');});
+   await ap.goto(url+'?terrain=dressed'+renderer);await ap.waitForSelector('#phaser-stage[data-architecture="dressed"]');
+   await ap.goto(url+'?terrain=classic'+renderer);await ap.waitForSelector('#phaser-stage[data-architecture="classic"]');
+   assert.equal(await ap.evaluate(key=>localStorage.getItem(key),PREVIEW_SAVE_KEY),before);
+   await ac.close();
+  }
+  console.log('ARCHITECTURE_BROWSER_OK: textura, WebGL/Canvas, cache, fallback e save intacto.');
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');

@@ -1,3 +1,4 @@
+import {paintArchitecture} from './preview-architecture.js';
 /* P6B.2a: static visual dressing, never a new map entity.
  * A coordinate hash is independent of the simulation RNG and save. */
 export const TERRAIN_DETAILS=Object.freeze(['bones','rubble','roots','ash','shards','masonry']);
@@ -18,9 +19,10 @@ export function terrainEdges(map,w,h,x,y,seen=null){
  const open=(x,y)=>x>=0&&x<w&&y>=0&&y<h&&map[y*w+x]===1&&(!seen||seen[y*w+x]);
  return {north:open(x,y-1),south:open(x,y+1),west:open(x-1,y),east:open(x+1,y)};
 }
-export function drawDressedFloor(c,run,x,y,tile,theme,seenNow){
+export function drawDressedFloor(c,run,x,y,tile,theme,seenNow,sheet=null){
  const u=tile,cx=x*u,cy=y*u,f=run.floor,seed=run.seed||0;
  const q=terrainHash(x,y,f,seed,3);
+ if(!paintArchitecture(c,sheet,run,x,y,tile,false)){
  c.fillStyle=theme.floor;c.fillRect(cx,cy,u,u);
  // Offset slabs, subtle texture patches and erosion rather than a cell outline.
  c.fillStyle=q>.5?'#b7a9a209':'#08090d13';
@@ -30,6 +32,7 @@ export function drawDressedFloor(c,run,x,y,tile,theme,seenNow){
   c.fillStyle='#b8a99c16';c.fillRect(cx+u*.12,cy+u*.70,u*.48,1);
  }
  if(q>.88){c.strokeStyle='#0b0c1050';c.lineWidth=1;c.strokeRect(cx+u*.2,cy+u*.14,u*.51,u*.45);}
+ }
  const d=terrainDetail(x,y,f,seed);
  if(d){
   const ox=cx+u*d.ox,oy=cy+u*d.oy;
@@ -46,17 +49,18 @@ export function drawDressedFloor(c,run,x,y,tile,theme,seenNow){
  }
  if(!seenNow){c.fillStyle='#06070ab3';c.fillRect(cx,cy,u,u);}
 }
-export function drawDressedWall(c,run,x,y,tile,theme,seenNow,w,h){
+export function drawDressedWall(c,run,x,y,tile,theme,seenNow,w,h,sheet=null){
  const u=tile,cx=x*u,cy=y*u,q=terrainHash(x,y,run.floor,run.seed||0,7);
  const edge=terrainEdges(run.map,w,h,x,y,run.seen);
- c.fillStyle=theme.wall;c.fillRect(cx,cy,u,u);
+ const textured=paintArchitecture(c,sheet,run,x,y,tile,true);
+ if(!textured){c.fillStyle=theme.wall;c.fillRect(cx,cy,u,u);}
  // Only exposed boundaries receive a continuous ledge and shadow.
  if(edge.north){c.fillStyle='#13131a';c.fillRect(cx,cy,u,u*.05);}
  if(edge.south){c.fillStyle='#14141b';c.fillRect(cx,cy+u*.73,u,u*.27);c.fillStyle=theme.light;c.fillRect(cx,cy+u*.67,u,u*.055);}
  if(edge.west){c.fillStyle='#12131a80';c.fillRect(cx,cy,u*.065,u);}
  if(edge.east){c.fillStyle='#12131a80';c.fillRect(cx+u*.935,cy,u*.065,u);}
- c.fillStyle='#17171c32';c.fillRect(cx,cy+u*.32,u,1);c.fillRect(cx+u*(y%2?.28:.71),cy+u*.04,1,u*.28);
- if(q>.74){c.fillStyle='#bca69225';c.fillRect(cx+u*.16,cy+u*.42,u*.23,u*.07);}
+ if(!textured){c.fillStyle='#17171c32';c.fillRect(cx,cy+u*.32,u,1);c.fillRect(cx+u*(y%2?.28:.71),cy+u*.04,1,u*.28);
+ if(q>.74){c.fillStyle='#bca69225';c.fillRect(cx+u*.16,cy+u*.42,u*.23,u*.07);}}
  const prop=wallProp(run,x,y,w,h);if(prop)paintWallProp(c,prop,x,y,tile);
  if(!seenNow){c.fillStyle='#050608bb';c.fillRect(cx,cy,u,u);}
 }

@@ -26,6 +26,7 @@ import {ambientPlan,createAmbientLayer} from '../preview-ambient.js';
 import {createHeroPilot,vigiaEnabled,snapshotHero} from '../preview-vigia.js';
 import {createBestiary} from '../preview-bestiary.js';
 import {objectSheet} from '../preview-objects.js';
+import {architectureSheet,architectureEnabled} from '../preview-architecture.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -75,6 +76,8 @@ export class DungeonScene extends Phaser.Scene{
   const stage=el('phaser-stage');
   if(stage)stage.dataset.lighting=this.atmosphere.mode;
   this.dressedTerrain=dressedTerrainEnabled(location.search);
+  this.architecture=architectureSheet(this,architectureEnabled(location.search));
+  if(stage)stage.dataset.architecture=this.architecture?'ready':this.dressedTerrain?'dressed':'classic';
   if(stage)stage.dataset.terrain=this.dressedTerrain?'dressed':'classic';
   this.combatParticles=createCombatParticles(this,document,stage,TILE,particlesEnabled(location.search));
   this.arcaneEffects=createArcaneEffects(this,stage,TILE,particlesEnabled(location.search));
@@ -242,7 +245,7 @@ export class DungeonScene extends Phaser.Scene{
    this.ambient?.destroy();
    this.heroPilot?.destroy();
    this.bestiary?.destroy();
-   if(stage){delete stage.dataset.objectArt;delete stage.dataset.objectCount;}
+   if(stage){delete stage.dataset.objectArt;delete stage.dataset.objectCount;delete stage.dataset.architecture;}
    talentList?.removeEventListener('click',onTalentClick);
    chronicleToggle?.removeEventListener('click',onChronicleToggle);
    threatToggle?.removeEventListener('click',onThreatToggle);
@@ -461,7 +464,7 @@ export class DungeonScene extends Phaser.Scene{
  }
  draw(events=[]){
   this.bestiary?.sync(this.run,this.visible,WIDTH,HEIGHT,events,this.currentFxLevel()!=='off');
-  const count=drawClassicMap(this.worldCtx,this.run,this.visible,TILE,this.atmosphereEnabled,this.dressedTerrain,this.bestiary?.available,this.objects);
+  const count=drawClassicMap(this.worldCtx,this.run,this.visible,TILE,this.atmosphereEnabled,this.dressedTerrain,this.bestiary?.available,this.objects,this.architecture);
   const stage=el('phaser-stage');if(stage)stage.dataset.objectCount=String(count);
   this.textures.get('classic-world-p3').refresh();
   drawClassicHero(this.heroCtx,this.run.hero);

@@ -802,3 +802,10 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Composição Canvas existente consome textura Phaser local após iluminação e antes dos personagens; só objetos visíveis e altar ativo. Sem novas entidades, loot, RNG ou regras. Fallback por tipo e sprites=classic, cache offline.
 - [x] Testes unitários de transparência, recorte e visibilidade; smoke real de coleta de âmbar, save, WebGL/Canvas, offline e fallback. Ajuste de QA anterior: observar mutações de pose curta em vez de depender do instante de polling; não mudar duração da animação para satisfazer testes.
 - [ ] CI final e homologação visual/física; P6B.3b.3 e P6B.3b.4 reunidos antes do merge. Próximo: P6B.3b.5 — tilesets e arquitetura.
+
+## P6B.3b.5 — A Arquitetura dos Sepultados
+
+- [x] PNG original indexado 96×960 com dez texturas (cinco pares piso/parede de 96×96). Mosaicos de pedra em fiadas desencontradas, veios, corrosão e paletas específicas dos estratos; gerador reproduzível. Texturas repetidas em coordenadas do mundo, com deslocamento por seed e amostras contínuas de 32px por célula, sem contorno por célula.
+- [x] Integração antes da luz, objetos e personagens; preserva bordas de paredes, nichos, detalhes, penumbra e limite de exploração. Sem alterações de mapa, RNG, colisão, economia ou save; fallback automático em ausência de textura. `?terrain=dressed` restaura terreno anterior; `?terrain=classic` restaura grid antigo; `?sprites=classic` permanece independente. Asset precacheado. Sem dependências.
+- [x] Testes de continuidade de amostras, paletas, recorte, fallback, pureza e smoke Chromium WebGL/Canvas offline. Padrão de textura repetido a cada três células, não tileset de arquitetura autoral de salas; Tiled/LDtk permanece em P6E.1.
+- [ ] CI final, homologação visual e desempenho físico. Próximo: P6B.3b.6 — relíquias e equipamentos.

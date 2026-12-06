@@ -55,6 +55,8 @@ jobs:
           node --check scripts/generate-bestiary-atlas.cjs
           node --check scripts/generate-scribe-atlas.cjs
           node --check scripts/generate-object-sheet.cjs
+          node --check scripts/generate-architecture-sheet.cjs
+          node --check phaser-src/src/preview-architecture.js
           node --check phaser-src/src/preview-objects.js
           node --check scripts/generate-vigia-atlas.cjs
           node --check scripts/generate-class-atlases.cjs
