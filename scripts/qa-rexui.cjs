@@ -162,6 +162,46 @@ async function verifyFonts(page){
   await touch.close();
   console.log('SURVIVOR_HAND_BROWSER_OK: menu, pausa, confirmação, fullscreen e geometria touch.');
   console.log('IMMERSIVE_BROWSER_OK: teclado Q/E/Espaço/1/4, desktop e touch paisagem.');
+  // Instrumented fixture uses a real generated map and enemy, only repositions hero
+  // to exercise a real attack deterministically. This is not a balance playtest.
+  const {initialPreviewRun,previewAction,previewVisible}=await import('../phaser-src/src/preview-engine.js');
+  const {PREVIEW_SAVE_KEY}=await import('../phaser-src/src/preview-save.js');
+  const fixture=initialPreviewRun(77,1,'vigia');
+  let chosen=null;
+  for(const enemy of fixture.enemies){
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const x=enemy.x+dx,y=enemy.y+dy;
+    if(x<1||y<1||x>33||y>33||fixture.map[y*35+x]!==1||fixture.enemies.some(e=>e.x===x&&e.y===y))continue;
+    fixture.hero.x=x;fixture.hero.y=y;
+    const vis=previewVisible(fixture);
+    const options=fixture.enemies.filter(e=>e.hp>0&&vis.has(e.y*35+e.x)).sort((a,b)=>(Math.abs(a.x-x)+Math.abs(a.y-y))-(Math.abs(b.x-x)+Math.abs(b.y-y)));
+    const target=options.find(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<=fixture.hero.range&&globalThis.GolzdovNavigation.lineClear(fixture.map,35,35,x,y,e.x,e.y));
+    if(target){chosen=target;break;}
+   }
+   if(chosen)break;
+  }
+  assert.ok(chosen,'fixture: alvo real adjacente');
+  const expected=JSON.parse(JSON.stringify(fixture));
+  const result=previewAction(expected,{type:'ATTACK',enemyId:chosen.id});
+  assert.ok(result.events.some(e=>e.type==='combat-feedback'));
+  for(const variant of [{query:'',mode:'ready',terrain:'dressed',reducedMotion:'no-preference'},{query:'&renderer=canvas',mode:'ready',terrain:'dressed',reducedMotion:'no-preference'},{query:'&renderer=canvas&particles=0&terrain=classic',mode:'off',terrain:'classic',reducedMotion:'no-preference'},{query:'&renderer=canvas',mode:'ready',terrain:'dressed',reducedMotion:'reduce'}]){
+   const fx=await browser.newContext({viewport:{width:960,height:640},reducedMotion:variant.reducedMotion});
+   await fx.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(fixture)});
+   const fp=await fx.newPage();fp.on('pageerror',e=>errors.push(String(e)));
+   await fp.goto(url+'?seed=77'+variant.query);
+   await fp.waitForSelector('#phaser-stage[data-particles="'+variant.mode+'"][data-terrain="'+variant.terrain+'"]');
+   await fp.locator('#play-surface').focus();await fp.keyboard.press('Space');
+   await fp.waitForFunction(n=>Number(document.getElementById('run-turn').textContent)===n,expected.turn);
+   const count=Number(await fp.locator('#phaser-stage').getAttribute('data-particle-count'));
+   assert.ok(variant.mode==='ready'&&variant.reducedMotion!=='reduce'?count>0&&count<=72:count===0,'partículas '+JSON.stringify(variant)+' count='+count);
+   const actual=await fp.evaluate(key=>JSON.parse(localStorage.getItem(key)),PREVIEW_SAVE_KEY);
+   assert.equal(actual.turn,expected.turn);assert.equal(actual.rngState,expected.rngState);assert.equal(actual.hero.hp,expected.hero.hp);
+   assert.deepEqual(actual.enemies.map(e=>e.hp),expected.enemies.map(e=>e.hp));
+   await fp.locator('#settings-toggle').click();await fp.waitForSelector('#settings-dialog[open]');
+   assert.equal(await fp.locator('#phaser-stage').getAttribute('data-particle-count'),'0');
+   await fx.close();
+  }
+  console.log('BONE_BURSTS_BROWSER_OK: ataque real, partículas WebGL/Canvas, opt-out, movimento reduzido, estado e limpeza.');
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');

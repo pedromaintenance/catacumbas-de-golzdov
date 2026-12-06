@@ -3,6 +3,7 @@
  * RNG de simulação ou saves. A composição visual é consumida pelo Phaser.
  */
 import {lightPlan,paintAtmosphere} from './preview-atmosphere.js';
+import {drawDressedFloor,drawDressedWall} from './preview-terrain.js';
 const THEMES=[{floor:'#29272b',wall:'#504447',light:'#6a5350',accent:'#caad7e',glow:'#caac76'},{floor:'#22262a',wall:'#4b4e51',light:'#657077',accent:'#83a5ae',glow:'#83a5ae'},{floor:'#292227',wall:'#624449',light:'#744f59',accent:'#bd6166',glow:'#c74757'},{floor:'#272529',wall:'#5d5250',light:'#83756b',accent:'#d4b077',glow:'#cbb38d'},{floor:'#252028',wall:'#52434f',light:'#796278',accent:'#d08aa2',glow:'#d95370'}];
 function seeded(x,y,f){let n=(Math.imul(x+17,73856093)^Math.imul(y+31,19349663)^Math.imul(f,83492791))>>>0;n^=n>>>13;n=Math.imul(n,1274126177);return(n>>>0)/4294967295;}
 
@@ -24,7 +25,7 @@ function drawFloor(c,floor,cx,cy,tile,x,y,theme,seenNow){const q=seeded(x,y,floo
 function drawWall(c,floor,cx,cy,tile,x,y,theme,seenNow){const u=tile,q=seeded(x,y,floor);c.fillStyle='#16171c';c.fillRect(cx,cy,u+1,u+1);c.fillStyle=theme.wall;c.fillRect(cx+u*.04,cy+u*.04,u*.92,u*.73);c.fillStyle=theme.light;c.fillRect(cx+u*.08,cy+u*.07,u*.85,u*.105);c.fillStyle='#11131b';c.fillRect(cx+u*.04,cy+u*.76,u*.92,u*.2);c.strokeStyle='#161719a0';c.lineWidth=1;c.beginPath();c.moveTo(cx+u*(q>.5?.5:.35),cy+u*.15);c.lineTo(cx+u*(q>.5?.5:.35),cy+u*.76);c.stroke();if(q>.79){c.fillStyle='#9f8b7a50';c.fillRect(cx+u*.6,cy+u*.36,u*.11,u*.2);}if(!seenNow){c.fillStyle='#050608bb';c.fillRect(cx,cy,u,u);}}
 
 const cell=(x,y,w)=>y*w+x;
-export function drawClassicMap(c,run,visible,tile=36,lighting=false){
+export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=false){
   const width=35,height=35,theme=THEMES[run.floor-1]||THEMES[0];
   c.clearRect(0,0,width*tile,height*tile);
   c.fillStyle='#090b10';c.fillRect(0,0,width*tile,height*tile);
@@ -32,7 +33,10 @@ export function drawClassicMap(c,run,visible,tile=36,lighting=false){
     const key=cell(x,y,width);
     if(!run.seen[key])continue;
     const vis=visible.has(key);
-    if(run.map[key]===1)drawFloor(c,run.floor,x*tile,y*tile,tile,x,y,theme,vis);
+    if(dressed){
+      if(run.map[key]===1)drawDressedFloor(c,run,x,y,tile,theme,vis);
+      else drawDressedWall(c,run,x,y,tile,theme,vis,width,height);
+    }else if(run.map[key]===1)drawFloor(c,run.floor,x*tile,y*tile,tile,x,y,theme,vis);
     else drawWall(c,run.floor,x*tile,y*tile,tile,x,y,theme,vis);
   }
   // Terrain only: sprites, status markers and HP bars are drawn after light.
