@@ -47,7 +47,10 @@ console.log('TYPOGRAPHY_DIST_OK: 9 WOFF2 / '+fontBytes+' bytes; 4 licenças loca
 
 const {artAssets}=require('./build-phaser-pwa.cjs');
 const artwork=artAssets(dist);
-for(const file of ['./art/vigia.png','./art/vigia.json']){assert.ok(artwork.includes(file));assert.ok(worker.includes(file),'SW não precacheia '+file);}
+for(const file of ['vigia','arcanista','errante'].flatMap(id=>['./art/'+id+'.png','./art/'+id+'.json'])){assert.ok(artwork.includes(file));assert.ok(worker.includes(file),'SW não precacheia '+file);}
 const atlas=JSON.parse(fs.readFileSync(path.join(dist,'art/vigia.json'),'utf8'));
 assert.equal(Object.keys(atlas.frames).length,28);
 console.log('VIGIA_ATLAS_DIST_OK: '+fs.statSync(path.join(dist,'art/vigia.png')).size+' bytes PNG, 28 frames, cache completo.');
+
+for(const id of ['arcanista','errante']){const a=JSON.parse(fs.readFileSync(path.join(dist,'art',id+'.json'),'utf8'));assert.equal(Object.keys(a.frames).length,28);}
+console.log('HERO_ATLASES_DIST_OK: 3 atlas PNG/JSON, 84 frames; cache completo.');

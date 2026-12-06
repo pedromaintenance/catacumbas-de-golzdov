@@ -35,7 +35,7 @@ async function verifyFonts(page){
   const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
   const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
-  const remote=[];page.on('request',req=>{if(!req.url().startsWith('http://127.0.0.1:4173/'))remote.push(req.url());});
+  const remote=[];page.on('request',req=>{const u=new URL(req.url());if(u.origin!=='http://127.0.0.1:4173'||!['http:','blob:'].includes(u.protocol))remote.push(req.url());});
   const url='http://127.0.0.1:4173/';
   await page.goto(url);
   await page.waitForSelector('#class-selection:not(.hidden)');
@@ -288,6 +288,31 @@ async function verifyFonts(page){
   await ap.goto(url+'?sprites=classic');await ap.waitForSelector('#phaser-stage[data-vigia-atlas="classic"]');
   await atlasContext.close();
   console.log('VIGIA_ATLAS_BROWSER_OK: atlas, idle, ataque, martelo, bastião, caminhada, pausa, offline e fallback.');
+  // Other classes use the same controller and real actions, but their own atlas/poses.
+  for(const [cls,q,e] of [['arcanista','light','dream'],['errante','arrow','roots']]){
+   const ctx=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'no-preference'});
+   const p=await ctx.newPage();p.on('pageerror',err=>errors.push(String(err)));
+   p.on('request',req=>{const u=new URL(req.url());if(u.origin!=='http://127.0.0.1:4173'||!['http:','blob:'].includes(u.protocol))remote.push(req.url());});
+   const run=initialPreviewRun(77,1,cls);run.map.fill(1);run.seen.fill(true);run.rooms=[];run.items=[];run.shrine=null;run.stairs={x:30,y:30};
+   Object.assign(run.hero,{x:15,y:15,hp:40,maxhp:100,mana:90,maxmana:90,nextXP:99999});
+   run.enemies=[{id:900,type:'rat',x:16,y:15,hp:500,maxhp:500,atk:1,def:0,stun:20,root:0,cd:0}];
+   await ctx.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(run)});
+   await p.goto(url+'?seed=77'+(cls==='errante'?'&renderer=canvas':''));
+   await p.waitForSelector('#phaser-stage[data-hero-atlas="'+cls+'"]');
+   await p.locator('#play-surface').focus();
+   await p.keyboard.press('Space');await p.waitForSelector('#phaser-stage[data-hero-motion="attack"]');
+   await p.keyboard.press('q');await p.keyboard.press('Space');await p.waitForSelector('#phaser-stage[data-hero-motion="'+q+'"]');
+   await p.keyboard.press('e');if(cls==='arcanista')await p.keyboard.press('Space');await p.waitForSelector('#phaser-stage[data-hero-motion="'+e+'"]');
+   await p.keyboard.press('a');await p.waitForSelector('#phaser-stage[data-hero-motion="walk"]');
+   await p.emulateMedia({reducedMotion:'reduce'});await p.waitForSelector('#phaser-stage[data-hero-frame="idle-0"]');
+   const saved=await p.evaluate(key=>JSON.parse(localStorage.getItem(key)),PREVIEW_SAVE_KEY);
+   assert.equal(saved.hero.classId,cls);assert.equal(saved.turn,4);
+   await p.evaluate(async()=>{await navigator.serviceWorker.ready;});await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+   await ctx.setOffline(true);await p.reload();await p.waitForSelector('#phaser-stage[data-hero-atlas="'+cls+'"]');
+   assert.equal(Number(await p.locator('#run-turn').textContent()),4);
+   await ctx.close();
+  }
+  console.log('HERO_ATLASES_BROWSER_OK: Arcanista e Errante, ataque, Q/E, caminhada, movimento reduzido e offline.');
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');

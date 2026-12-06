@@ -52,6 +52,7 @@ jobs:
           node --check phaser-src/src/preview-ambient.js
           node --check phaser-src/src/preview-vigia.js
           node --check scripts/generate-vigia-atlas.cjs
+          node --check scripts/generate-class-atlases.cjs
           node --check phaser-src/src/preview-terrain.js
       - name: Testar RNG, saves, cache e geração de mapas
         run: node --test tests/*.test.cjs
