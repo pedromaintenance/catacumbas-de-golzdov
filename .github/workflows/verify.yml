@@ -58,6 +58,7 @@ jobs:
           node --check scripts/generate-architecture-sheet.cjs
           node --check scripts/generate-heirlooms-sheet.cjs
           node --check phaser-src/src/preview-heirlooms.js
+          node --check phaser-src/src/preview-audio.js
           node --check phaser-src/src/preview-architecture.js
           node --check phaser-src/src/preview-objects.js
           node --check scripts/generate-vigia-atlas.cjs

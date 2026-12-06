@@ -231,6 +231,7 @@ function collectAtPlayer(run,events){
   if(e.type==='log')note(run,e.text,events);
   else if(e.type==='damage')damageHero(run,e.value,e.message,events);
  }
+ if(result.status==='applied')events.push({type:'loot-collected',kind:item.kind,x:item.x,y:item.y});
  return result.status==='applied';
 }
 function prepareInteractions(run,events){

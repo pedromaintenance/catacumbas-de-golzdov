@@ -817,3 +817,10 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Painel consultivo em Painéis e crônicas: arma, armadura, ataque/defesa totais, espaços ocupados, relíquias equipadas e sinergias realmente ativas. Não é inventário interativo, não altera economia ou sistema de equipamento. Arte genérica reservada para futuras telas; não altera loot no mapa.
 - [x] Cache PWA, testes de atlas e projeção canônica, smoke de seleção real, save, raridade, sinergia e offline. Sem novas dependências.
 - [ ] CI final, homologação estética/física. Próximo: P6C.1a — Os Ecos da Medula (SFX e volumes).
+
+## P6C.1a — Os Ecos da Medula
+
+- [x] Biblioteca de 26 SFX sintetizados originais (formas de onda, ruído filtrado, envelopes), sem arquivos externos, sem CDN nem dependência. Escolha Web Audio nativa diretamente, em vez de Phaser Sound/Howler, para sintetizar os sons sem downloads. Música/ambiência ficam para P6C.1b.
+- [x] Eventos reais de ataque, conjuração, impacto, esquiva, morte, passos, coleta, poção, relíquia, altar/escada, ascensão, mercador e confirmação. Evento aditivo loot-collected; sem mudança nas regras, RNG ou saves. Até 4 cues por ação e 12 vozes simultâneas; eventos de inimigos fora da visão não geram sons posicionais. Desbloqueio por gesto exigido pelo navegador (Xbox pode exigir primeiro toque/tecla). Limpa vozes ao ocultar página, silenciar, pausar/reiniciar e destruir.
+- [x] Volume geral 70%, efeitos 65%, mute, persistência independente; botões acessíveis no menu. Sem música ainda. Testes de projeção, preferências, coleta e smoke de áudio real/offline. Corrige QA do PR #62: esperar modal oculto anexado, não visível.
+- [ ] CI completo, escuta/homologação física e mixagem. Próximo P6C.1b — música/ambiência adaptativa.
