@@ -229,6 +229,38 @@ async function verifyFonts(page){
    await fx.close();
   }
   console.log('ARCANE_BROWSER_OK: seis habilidades reais, WebGL/Canvas, estado e limpeza.');
+  // Ambient animation must be presentation-only and respect the settings.
+  for(const renderer of ['', '&renderer=canvas']){
+   const env=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'no-preference'});
+   const ep=await env.newPage();ep.on('pageerror',e=>errors.push(String(e)));
+   await ep.goto(url+'?seed=77'+renderer);
+   await ep.waitForSelector('#class-selection:not(.hidden)');
+   assert.equal(await ep.locator('#phaser-stage').getAttribute('data-ambient-count'),'0');
+   await ep.locator('[data-preview-class="vigia"]').click();
+   const stage=ep.locator('#phaser-stage');
+   await ep.waitForFunction(()=>Number(document.getElementById('phaser-stage').dataset.ambientCount)>0);
+   const before=await ep.evaluate(key=>localStorage.getItem(key),PREVIEW_SAVE_KEY);
+   const t=Number(await stage.getAttribute('data-ambient-tick'));
+   await ep.waitForFunction(n=>Number(document.getElementById('phaser-stage').dataset.ambientTick)>n,t);
+   assert.equal(await ep.evaluate(key=>localStorage.getItem(key),PREVIEW_SAVE_KEY),before);
+   await ep.locator('#settings-toggle').click();
+   assert.equal(await stage.getAttribute('data-ambient-count'),'0');
+   await ep.locator('#settings-fx').click();
+   assert.match(await ep.locator('#settings-fx').textContent(),/DESLIGADOS/);
+   await ep.locator('#settings-resume').click();
+   await ep.waitForSelector('#phaser-stage[data-ambient-level="off"][data-ambient-count="0"]');
+   await ep.reload();
+   await ep.waitForSelector('#phaser-stage[data-ambient-level="off"]');
+   await ep.locator('#settings-toggle').click();await ep.locator('#settings-fx').click();
+   assert.match(await ep.locator('#settings-fx').textContent(),/BAIXOS/);
+   await ep.locator('#settings-resume').click();
+   await ep.waitForFunction(()=>{const n=Number(document.getElementById('phaser-stage').dataset.ambientCount);return n>0&&n<=8;});
+   await ep.emulateMedia({reducedMotion:'reduce'});
+   await ep.waitForSelector('#phaser-stage[data-ambient-level="off"][data-ambient-count="0"]');
+   assert.equal(await ep.evaluate(key=>localStorage.getItem(key),PREVIEW_SAVE_KEY),before);
+   await env.close();
+  }
+  console.log('AMBIENT_BROWSER_OK: WebGL/Canvas, pausa, preferências persistentes, movimento reduzido, save intacto.');
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');

@@ -51,11 +51,11 @@ export function createCombatParticles(scene,doc,stage,tile,enabled){
   }catch(_){dispose();mode='fallback';}
  }
  mark();
- return {clear,emit(cues,visible,width,height,reducedMotion=false){
-  if(mode!=='ready'||reducedMotion)return 0;
+ return {clear,emit(cues,visible,width,height,reducedMotion=false,budget=PARTICLE_CAP){
+  if(mode!=='ready'||reducedMotion||budget<=0)return 0;
   const alive=()=>[...emitters.values()].reduce((n,e)=>n+e.getAliveParticleCount(),0);
   const before=alive();
-  for(const burst of burstPlan(cues,visible,width,height,tile,PARTICLE_CAP-before)){
+  for(const burst of burstPlan(cues,visible,width,height,tile,Math.min(PARTICLE_CAP,budget)-before)){
    emitters.get(burst.key).explode(burst.count,burst.x,burst.y);
   }
   const count=alive();mark(count);return count-before;

@@ -21,6 +21,8 @@ import {initPreviewSettings} from '../preview-settings.js';
 import {createCombatParticles,particlesEnabled,visibleCombatCues} from '../preview-particles.js';
 import {dressedTerrainEnabled} from '../preview-terrain.js';
 import {createArcaneEffects} from '../preview-arcane-effects.js';
+import {readFxLevel,writeFxLevel,effectiveFxLevel,FX_BUDGETS} from '../preview-graphics.js';
+import {ambientPlan,createAmbientLayer} from '../preview-ambient.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -73,11 +75,18 @@ export class DungeonScene extends Phaser.Scene{
   if(stage)stage.dataset.terrain=this.dressedTerrain?'dressed':'classic';
   this.combatParticles=createCombatParticles(this,document,stage,TILE,particlesEnabled(location.search));
   this.arcaneEffects=createArcaneEffects(this,stage,TILE,particlesEnabled(location.search));
+  this.fxLevel=readFxLevel(storage());
+  this.motionPreference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  this.ambient=createAmbientLayer(this,stage,TILE);
+  const motionChanged=()=>{this.clearCombatFeedback();this.refreshAmbient();};
+  this.motionPreference?.addEventListener?.('change',motionChanged);
   const resize=()=>this.cameras.main.setZoom(Math.max(.85,Math.min(1.6,this.scale.width/650)));
   resize();this.scale.on('resize',resize);
   this.settings=initPreviewSettings(document,{
-   onOpen:()=>{this.cancelAutoRoute();this.aim=null;this.syncAim();this.clearCombatFeedback();},
-   onRestart:()=>this.restart()
+   onOpen:()=>{this.cancelAutoRoute();this.aim=null;this.syncAim();this.clearCombatFeedback();this.ambient.clear();},
+   onRestart:()=>this.restart(),
+   getFxLevel:()=>this.fxLevel,
+   onFxChange:level=>{this.fxLevel=level;writeFxLevel(storage(),level);this.clearCombatFeedback();this.refreshAmbient();}
   });
   const onKey=e=>{
    if(this.settings?.open)return;
@@ -222,6 +231,8 @@ export class DungeonScene extends Phaser.Scene{
    this.clearCombatFeedback();
    this.combatParticles?.destroy();
    this.arcaneEffects?.destroy();
+   this.motionPreference?.removeEventListener?.('change',motionChanged);
+   this.ambient?.destroy();
    talentList?.removeEventListener('click',onTalentClick);
    chronicleToggle?.removeEventListener('click',onChronicleToggle);
    threatToggle?.removeEventListener('click',onThreatToggle);
@@ -408,12 +419,13 @@ export class DungeonScene extends Phaser.Scene{
  }
  showCombatFeedback(events){
   const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
-  this.arcaneEffects?.show(events,this.visible,this.run.map,WIDTH,HEIGHT,reducedMotion);
+  const budget=FX_BUDGETS[this.currentFxLevel()];
+  this.arcaneEffects?.show(events,this.visible,this.run.map,WIDTH,HEIGHT,reducedMotion,budget.glyphs);
   const cues=visibleCombatCues(combatCues(events),this.visible,WIDTH,HEIGHT);
   if(!cues.length)return;
   const status=el('combat-status');
   if(status)status.textContent=combatAnnouncement(cues);
-  this.combatParticles?.emit(cues,this.visible,WIDTH,HEIGHT,reducedMotion);
+  this.combatParticles?.emit(cues,this.visible,WIDTH,HEIGHT,reducedMotion,budget.particles);
   for(const [i,cue] of cues.entries()){
    const text=this.add.text((cue.x+.5)*TILE,(cue.y+.23)*TILE-i%3*3,
     cue.text,{
@@ -424,18 +436,24 @@ export class DungeonScene extends Phaser.Scene{
     }).setOrigin(.5,1).setDepth(50);
    this.combatObjects.add(text);
    const done=()=>{if(this.combatObjects.delete(text))text.destroy();};
-   if(reducedMotion)this.time.delayedCall(1050,done);
+   if(reducedMotion||budget.particles===0)this.time.delayedCall(1050,done);
    else this.tweens.add({targets:text,y:text.y-22,alpha:0,
     duration:950,ease:'Sine.easeOut',onComplete:done});
   }
  }
  report(message){if(el('scene-status'))el('scene-status').textContent=message;}
+ currentFxLevel(){return effectiveFxLevel(this.fxLevel,location.search,this.motionPreference?.matches??false);}
+ refreshAmbient(){
+  const level=this.currentFxLevel();
+  this.ambient?.setPlan(ambientPlan(this.run,this.visible,WIDTH,HEIGHT,level,this.dressedTerrain,this.atmosphereEnabled),level);
+ }
  draw(){
   drawClassicMap(this.worldCtx,this.run,this.visible,TILE,this.atmosphereEnabled,this.dressedTerrain);
   this.textures.get('classic-world-p3').refresh();
   drawClassicHero(this.heroCtx,this.run.hero);
   this.textures.get('classic-hero-p3').refresh();
   this.hero.setPosition((this.run.hero.x+.5)*TILE,(this.run.hero.y+.5)*TILE);
+  this.refreshAmbient();
  }
  sync(){
   const g=this.run,p=g.hero;
@@ -647,6 +665,7 @@ export class DungeonScene extends Phaser.Scene{
   list.querySelector('button')?.focus({preventScroll:true});
  }
  update(time){
+  this.ambient?.update(time,document.hidden||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active());
   const gamepad=navigator.getGamepads?.()?.find(p=>p&&p.connected);
   this.syncGamepadState(!!gamepad);
   this.padLatch.sample(gamepad,previewInputContext(this));
