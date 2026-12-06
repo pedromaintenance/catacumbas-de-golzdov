@@ -30,6 +30,7 @@ import {architectureSheet,architectureEnabled} from '../preview-architecture.js'
 import {syncEquipmentPanel,heirloomEnabled} from '../preview-heirlooms.js';
 import {createPreviewAudio,audioCues} from '../preview-audio.js';
 import {musicMood,combatMusicEvent} from '../preview-music.js';
+import {inventoryProjection,renderInventory} from '../preview-inventory.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -100,6 +101,7 @@ export class DungeonScene extends Phaser.Scene{
   this.settings=initPreviewSettings(document,{
    onOpen:()=>{this.audio.clear();this.audio.stopMusic();this.cancelAutoRoute();this.aim=null;this.syncAim();this.clearCombatFeedback();this.ambient.clear();this.heroPilot.reset();},
    onRestart:()=>this.restart(),
+   onInventoryTab:tab=>renderInventory(document,inventoryProjection(this.run,this.visible),tab,heirloomEnabled(location.search)),
    getAudio:()=>this.audio.prefs,
    onAudioChange:prefs=>{this.audio.setPrefs(prefs);void this.audio.unlock().then(ok=>{if(ok)this.audio?.play(['select']);});},
    getFxLevel:()=>this.fxLevel,

@@ -493,3 +493,24 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 .heirloom-copy p,.heirloom-synergy p,.heirloom-empty{font:400 14px/1.35 var(--font-story);margin:0;color:#c6b6b7}
 .heirloom-synergy{padding:8px;border:1px solid #8fbdad70;border-radius:5px;background:#26352e}
 @media (max-width:650px), (pointer:coarse) and (orientation:landscape){.item-card strong .heirloom-art{width:36px;height:36px;margin-inline-end:6px}}
+
+/* P6D.2 — a paused character sheet, not a second gameplay surface. */
+.settings-dialog.inventory-open{width:min(94vw,760px);padding:12px}
+.inventory-nav{display:flex;flex-wrap:wrap;gap:5px}
+.inventory-nav button{width:auto;flex:1 1 92px;min-width:0;font-size:11px;padding:6px}
+.inventory-nav button[aria-pressed="true"]{border-color:#e0bf8d;background:#594331;color:#ffe6bc}
+#inventory-content{height:min(48dvh,390px);overflow:auto;overscroll-behavior:contain;display:block;border:1px solid #695461;border-radius:5px;padding:10px;background:#19151e}
+#inventory-content:focus-visible{outline:2px solid #efd4a6}
+#inventory-content h3{font:700 17px/1.25 var(--font-story);color:#e8caa0;margin:8px 0}
+#inventory-content p{font:400 15px/1.35 var(--font-story);color:#d4c3c4;margin:5px 0 9px}
+.inventory-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:6px;margin:8px 0}
+.inventory-stats div{border:1px solid #695461;background:#302936;border-radius:5px;padding:7px}
+.inventory-stats dt{font:600 11px/1.3 var(--font-tech);color:#ceb398}
+.inventory-stats dd{font:700 17px/1.3 var(--font-story);margin:3px 0;color:#f0d6af}
+.inventory-entry{display:flex;gap:9px;align-items:center;padding:8px;margin:6px 0;border:1px solid #695461;border-left:3px solid var(--heirloom-color,#695461);border-radius:5px;background:#302936}
+.inventory-entry strong{color:#f0d6af}
+.inventory-journal{font:400 16px/1.5 var(--font-story);padding-inline-start:22px}
+.inventory-map{display:block;width:min(100%,252px);height:auto;aspect-ratio:1;image-rendering:pixelated;margin:8px auto;border:1px solid #695461}
+.inventory-footer{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.inventory-view .inventory-hint{font:400 11px/1.25 var(--font-tech);margin:0;color:#bda99e}
+@media(max-height:450px){.settings-dialog.inventory-open{padding:8px}.settings-dialog.inventory-open h2{font-size:17px;margin:0 0 7px}.inventory-nav button{min-height:36px}.inventory-footer button{min-height:38px}#inventory-content{height:min(43dvh,220px);padding:6px}}

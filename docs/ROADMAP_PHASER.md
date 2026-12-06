@@ -830,4 +830,19 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Cinco paisagens sonoras originais sintetizadas em Web Audio (drones, intervalos, timbres e pulsação), cinco estados de tensão: exploração, ameaça visível, combate recente (4,5s), vida crítica (≤25%) e chefe visível. Prioridade chefe > crítico > combate > ameaça > exploração. Sem narrativas faladas, samples, gravações de água ou corais reais: timbres abstratos, primeira versão musical.
 - [x] Mesmo AudioContext dos SFX; três osciladores audíveis e um LFO por banco, até dois bancos em crossfade de 1,25s (8 osciladores, 6 audíveis), sem RNG nem alteração da run. Pausa/ocultação/seleção/encerramento/mute interrompem música; controle independente (35% inicial) e migração da preferência anterior. SFX zero não impede música. Sem dependência/arquivo externo.
 - [x] Testes de catálogo, projeção, limites, descarte e preferências; smoke de desbloqueio, exploração, chefe visível, música sem SFX, pausa e offline. Sem alterar o save.
-- [ ] CI final, escuta e mixagem em hardware real. Próximo: P6D.1 — qualidade, desempenho e consolidação de testes (Playwright já integrado parcialmente).
+- [x] CI final: 244 testes e Chromium (PR #63). Escuta e mixagem em hardware real pendentes. Próximo: P6D.1 — qualidade, desempenho e consolidação de testes (Playwright já integrado parcialmente).
+
+## P6D.1 — O Crivo dos Ossos
+
+- [x] Playwright 1.56.1 existente, fast-check 4.11.0 e axe-core 4.14.1 instalados com versões diretas fixas em RUNNER_TEMP, nunca no bundle. Dependências transitivas ainda não lockadas. Mantidos smoke tests anteriores.
+- [x] 500 casos gerados por execução (180 mapas, 240 replays de 4–24 ações com save/load no meio, 80 saves de dimensão inválida), seed de QA 20261206 e contraexemplo/path reportados. Não são 500 partidas completas nem fuzzing de todas as habilidades.
+- [x] Evidências Chromium Canvas com movimento reduzido: 1280×720 desktop, 844×390 e 640×360 touch emulados; seleção, mapa, configuração, equipamento, relicário, morte, decisão/vitória, foco, entrada única e recarga offline. PNGs e hashes arquivados como candidatos a baseline; ainda não há comparação pixel a pixel contra golden aprovado.
+- [x] axe-core WCAG 2.0/2.1 A/AA e 2.2 AA, relatório de todas as violações/incompletos. Gates iniciais apenas button-name, aria-dialog-name, html-has-lang; demais achados diagnósticos até triagem. Não é certificação de acessibilidade.
+- [ ] CI final, revisar relatórios/screenshots, aprovar golden, testar upgrade entre versões do service worker, hardware físico e navegação assistiva. Próximo P6D.2 — O Inventário dos Mortos, condicionado a bloqueios encontrados.
+
+## P6D.2 — O Inventário dos Mortos
+
+- [x] Cinco seções consultivas dentro do diálogo de pausa: ficha (PV, foco, XP, ataque/defesa, alcance, crítico/esquiva, recursos, estados, talentos e melhorias repetidas), equipamento (arte, raridade, slots, maldição e sinergias canônicas), habilidades (Q/E, custo, alcance e foco), diário (sete registros existentes, contadores), minimapa (somente células exploradas, posição do herói, visibilidade). Nenhum loot, inimigo oculto ou rota inferida.
+- [x] Menu acessível com teclado/toque e controle via mecanismo de pausa existente; B/Esc volta às configurações, Start fecha, LB/RB rolam a área consultiva. Sem alteração de regras, RNG, persistência, rodapé de combate ou inventário transacional.
+- [x] Testes unitários de pureza, catálogos e fog; evidência Chromium nos três viewports com screenshots de ficha/minimapa, axe e save inalterado. Correção do QA P6D.1: esperar evento assíncrono de restauração de foco após fechar diálogo, mantendo a asserção original.
+- [ ] CI completo do PR #64, homologação visual e controle físico; próximo P6D.3 — O Primeiro Nome.

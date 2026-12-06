@@ -1,0 +1,76 @@
+/* P6D.2: read-only character journal. No simulation, storage or RNG writes. */
+import {PREVIEW_CLASSES} from './preview-classes.js';
+import {talentById} from './preview-talents.js';
+import {heroPreviewConditions} from './preview-status.js';
+import {equipmentProjection,makeHeirloomArt} from './preview-heirlooms.js';
+import {WIDTH,HEIGHT} from './world.js';
+export const INVENTORY_TABS=Object.freeze(['character','equipment','skills','journal','map']);
+const statusCopy={guarded:'Guarda rúnica: reduz o dano recebido.',riposte:'Muralha Viva: +3 de dano por carga no próximo ataque.',weakened:'Último Juramento: −1 de defesa efetiva até descer.'};
+export function exploredMap(run,visible){
+ const cells=Array.from({length:WIDTH*HEIGHT},(_,i)=>{
+  if(!run.seen?.[i])return 0;
+  return run.map[i]===1?(visible?.has(i)?3:2):1;
+ });
+ const x=run.hero.x,y=run.hero.y,hero=Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<WIDTH&&y<HEIGHT&&cells[y*WIDTH+x]!==0?y*WIDTH+x:null;
+ return {width:WIDTH,height:HEIGHT,cells,hero,explored:cells.filter(v=>v!==0).length};
+}
+export function inventoryProjection(run,visible){
+ const p=run.hero,cls=PREVIEW_CLASSES[p.classId]||PREVIEW_CLASSES.vigia;
+ const talents=[...(p.talents||[]),...(p.upgrades||[])],counts=new Map();
+ for(const id of talents)counts.set(id,(counts.get(id)||0)+1);
+ return {name:cls.name,origin:cls.origin,description:cls.desc,level:p.level,floor:run.floor,turn:run.turn,
+  stats:[['Vida',p.hp+' / '+p.maxhp],['Foco',p.mana+' / '+p.maxmana],['XP',p.xp+' / '+p.nextXP],['Ataque',p.atk],['Defesa',p.def],['Defesa efetiva',Math.max(0,p.def-(p.oathWeakened?1:0))],['Alcance básico',p.range+' casas'],['Esquiva',p.dodge+'%'],['Crítico',p.crit+'%'],['Âmbar',p.coins],['Poções',p.potions]],
+  conditions:heroPreviewConditions(p).map(c=>({...c,desc:statusCopy[c.kind]})),
+  talents:[...counts].map(([id,count])=>{const t=talentById(id,p.classId);return {id,title:t?.title||id,desc:t?.desc||'Talento de um save anterior.',count};}),
+  skills:cls.skills.map((s,i)=>({name:s.name,desc:s.desc,key:i===0?'Q':'E',cost:s.cost,target:s.target,range:s.target?s.range:p.classId==='errante'?2:null,affordable:p.mana>=s.cost})),
+  equipment:equipmentProjection(p),
+  journal:{entries:[...(run.previewLog||[])].slice(-7).reverse(),kills:run.kills,steps:run.steps,treasure:run.treasure},
+  map:exploredMap(run,visible)};
+}
+function node(doc,tag,text,cls){const n=doc.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
+export function renderInventory(doc,data,tab,artEnabled=true){
+ const root=doc.getElementById('inventory-content');if(!root||!data||!INVENTORY_TABS.includes(tab))return;
+ root.replaceChildren();root.dataset.inventoryTab=tab;root.scrollTop=0;
+ const heading=t=>root.append(node(doc,'h3',t));
+ const para=t=>root.append(node(doc,'p',t));
+ const card=(title,desc,meta,art,rarity)=>{
+  const row=node(doc,'div',null,'inventory-entry');
+  if(rarity)row.dataset.rarity=rarity;
+  const sprite=art&&makeHeirloomArt(doc,art,artEnabled);if(sprite)row.append(sprite);
+  const copy=node(doc,'div',null,'heirloom-copy');copy.append(node(doc,'strong',title));
+  if(meta)copy.append(node(doc,'span',meta,'heirloom-meta'));
+  if(desc)copy.append(node(doc,'p',desc));row.append(copy);root.append(row);
+ };
+ if(tab==='character'){
+  heading(data.name+' · Nível '+data.level);para(data.origin+' — '+data.description);
+  const stats=node(doc,'dl',null,'inventory-stats');
+  for(const [label,value] of data.stats){const item=node(doc,'div');item.append(node(doc,'dt',label),node(doc,'dd',String(value)));stats.append(item);}root.append(stats);
+  heading('Estados ativos');if(!data.conditions.length)para('Nenhum estado temporário.');
+  for(const c of data.conditions)card(c.label,c.desc,c.turns?c.turns+' turno(s)':c.stacks?c.stacks+' carga(s)':'Até descer');
+  heading('Talentos e aprimoramentos');if(!data.talents.length)para('Nenhum talento adquirido.');
+  for(const t of data.talents)card(t.title,t.desc,t.count>1?'Adquirido '+t.count+' vezes':'Adquirido');
+ }else if(tab==='equipment'){
+  const e=data.equipment;heading('Equipamentos');for(const item of e.equipment)card(item.name,null,item.label,item.id);
+  heading('Relíquias · '+e.slots+' espaços');if(!e.relics.length)para('Nenhuma relíquia equipada.');
+  for(const item of e.relics)card(item.name,item.desc,item.info?item.info.name+' · '+item.info.slots+' espaço(s)':'Raridade não registrada',item.id,item.info?.rarity);
+  heading('Sinergias ativas');if(!e.synergies.length)para('Nenhuma sinergia ativa.');
+  for(const s of e.synergies){card(s.name,s.desc,'ATIVA');root.lastElementChild.dataset.synergy=s.id;}
+ }else if(tab==='skills'){
+  heading('Habilidades de '+data.name);
+  for(const s of data.skills)card(s.key+' · '+s.name,s.desc,s.cost+' foco · '+(s.target?'Alvo até '+s.range+' casas':s.range?'Área até '+s.range+' casas':'Pessoal')+' · '+(s.affordable?'Foco suficiente':'Foco insuficiente'));
+  para('O alcance e o foco não garantem um alvo válido. A conjuração respeita as regras de combate.');
+ }else if(tab==='journal'){
+  heading('Diário · Estrato '+data.floor+' · Turno '+data.turn);
+  para('Abates: '+data.journal.kills+' · Passos: '+data.journal.steps+' · Tesouro: '+data.journal.treasure);
+  const log=node(doc,'ol',null,'inventory-journal');for(const e of data.journal.entries)log.append(node(doc,'li',String(e)));root.append(log);
+  para('Até sete registros recentes, conforme o diário já salvo. As crônicas de expedições concluídas continuam nos painéis.');
+ }else{
+  heading('Mapa explorado · Estrato '+data.floor);
+  const canvas=node(doc,'canvas',null,'inventory-map');canvas.width=data.map.width*6;canvas.height=data.map.height*6;
+  canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Minimapa: '+data.map.explored+' células descobertas; posição do herói marcada em dourado.');
+  const c=canvas.getContext('2d'),colors=['#14121b','#5c5058','#8d8379','#c2b29b'];
+  if(c){for(let i=0;i<data.map.cells.length;i++){c.fillStyle=i===data.map.hero?'#ffe095':colors[data.map.cells[i]];c.fillRect(i%data.map.width*6,Math.floor(i/data.map.width)*6,6,6);}}
+  root.append(canvas);para('Dourado: herói · claro: visível · cinza: explorado · escuro: desconhecido. Nenhum inimigo ou item é marcado.');
+  para(data.map.explored+' de '+data.map.cells.length+' células descobertas (inclui paredes).');
+ }
+}

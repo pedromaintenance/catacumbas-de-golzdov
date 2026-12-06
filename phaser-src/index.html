@@ -96,6 +96,7 @@
   <button id="settings-audio-sfx" type="button">EFEITOS SONOROS: 65%</button>
   <button id="settings-audio-music" type="button">MÚSICA: 35%</button>
   <button id="settings-audio-mute" type="button" aria-pressed="false">SOM: ATIVO</button>
+  <button id="settings-inventory" type="button">INVENTÁRIO E FICHA</button>
   <button id="settings-panels" type="button">PAINÉIS E CRÔNICAS</button>
   <button id="settings-help" type="button">AJUDA / CONTROLES</button>
   <button id="settings-restart" type="button" class="danger">REINICIAR EXPEDIÇÃO</button>
@@ -105,6 +106,18 @@
   <p>Reiniciar a expedição? O progresso atual será substituído ao confirmar uma nova classe.</p>
   <button id="settings-back" type="button">CANCELAR</button>
   <button id="settings-confirm-restart" type="button" class="danger">CONFIRMAR REINÍCIO</button>
+ </div>
+ <div id="settings-inventory-view" class="settings-menu inventory-view" hidden>
+  <div class="inventory-nav" role="group" aria-label="Seções do inventário">
+   <button type="button" data-inventory-tab="character" aria-pressed="true">FICHA</button>
+   <button type="button" data-inventory-tab="equipment" aria-pressed="false">EQUIPAMENTO</button>
+   <button type="button" data-inventory-tab="skills" aria-pressed="false">HABILIDADES</button>
+   <button type="button" data-inventory-tab="journal" aria-pressed="false">DIÁRIO</button>
+   <button type="button" data-inventory-tab="map" aria-pressed="false">MAPA</button>
+  </div>
+  <section id="inventory-content" tabindex="0" aria-label="Conteúdo do inventário"></section>
+  <div class="inventory-footer"><button id="inventory-back" type="button">CONFIGURAÇÕES</button><button id="inventory-resume" type="button">VOLTAR AO JOGO</button></div>
+  <p class="inventory-hint">Controle: direcional + A para escolher · LB/RB para rolar · B para voltar.</p>
  </div>
 </dialog>
 </div><!-- play-surface -->
