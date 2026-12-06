@@ -43,6 +43,12 @@ function fontAssets(dist,files){
  }
  return [...found].sort();
 }
+function artAssets(dist){
+ const dir=path.join(dist,'art');if(!fs.existsSync(dir))return [];
+ const files=fs.readdirSync(dir).sort();
+ for(const name of files){assert.match(name,/^[a-z0-9-]+\.(?:png|json)$/);assert.ok(fs.statSync(path.join(dir,name)).isFile());}
+ return files.map(name=>'./art/'+name);
+}
 function renderPreviewWorker(template,version,precache){
  assert.match(version,/^[a-f0-9]{12}$/);
  assert.ok(precache.includes('./index.html'));
@@ -61,7 +67,7 @@ function generatePreviewPwa(dist=DIST){
  }
  assert.ok(fs.existsSync(path.join(dist,'manifest.webmanifest')),'manifest ausente');
  const precache=['./','./index.html','./manifest.webmanifest',
-  './icons/icon-192.png','./icons/icon-512.png',...files,...fontAssets(dist,files)];
+  './icons/icon-192.png','./icons/icon-512.png',...files,...fontAssets(dist,files),...artAssets(dist)];
  const hash=createHash('sha256');
  for(const file of precache.filter(x=>x!=='./')){
   hash.update(file);
@@ -76,4 +82,4 @@ if(require.main===module){
  const built=generatePreviewPwa();
  process.stdout.write('P5A.1: '+built.cache+'; '+built.precache.length+' caminhos offline.\n');
 }
-module.exports={bundleAssets,fontAssets,renderPreviewWorker,generatePreviewPwa,PREFIX};
+module.exports={bundleAssets,fontAssets,artAssets,renderPreviewWorker,generatePreviewPwa,PREFIX};

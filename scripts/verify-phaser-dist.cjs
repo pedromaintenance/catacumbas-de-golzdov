@@ -44,3 +44,10 @@ assert.equal(fontFiles.filter(x=>x.endsWith('.txt')).length,4);
 for(const file of fontFiles)assert.ok(worker.includes(file),'SW não precacheia '+file);
 const fontBytes=fontFiles.filter(x=>x.endsWith('.woff2')).reduce((sum,x)=>sum+fs.statSync(path.join(dist,x)).size,0);
 console.log('TYPOGRAPHY_DIST_OK: 9 WOFF2 / '+fontBytes+' bytes; 4 licenças locais; cache completo.');
+
+const {artAssets}=require('./build-phaser-pwa.cjs');
+const artwork=artAssets(dist);
+for(const file of ['./art/vigia.png','./art/vigia.json']){assert.ok(artwork.includes(file));assert.ok(worker.includes(file),'SW não precacheia '+file);}
+const atlas=JSON.parse(fs.readFileSync(path.join(dist,'art/vigia.json'),'utf8'));
+assert.equal(Object.keys(atlas.frames).length,28);
+console.log('VIGIA_ATLAS_DIST_OK: '+fs.statSync(path.join(dist,'art/vigia.png')).size+' bytes PNG, 28 frames, cache completo.');

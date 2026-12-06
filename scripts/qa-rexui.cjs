@@ -261,6 +261,33 @@ async function verifyFonts(page){
    await env.close();
   }
   console.log('AMBIENT_BROWSER_OK: WebGL/Canvas, pausa, preferências persistentes, movimento reduzido, save intacto.');
+  // Atlas is a native texture; verify frame changes, action poses and offline fetch.
+  const atlasContext=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'no-preference'});
+  const ap=await atlasContext.newPage();ap.on('pageerror',e=>errors.push(String(e)));
+  const atlasRun=initialPreviewRun(77,1,'vigia');atlasRun.map.fill(1);atlasRun.seen.fill(true);
+  atlasRun.rooms=[];atlasRun.items=[];atlasRun.shrine=null;atlasRun.stairs={x:30,y:30};
+  Object.assign(atlasRun.hero,{x:15,y:15,hp:40,maxhp:100,mana:90,maxmana:90,nextXP:99999});
+  atlasRun.enemies=[{id:900,type:'rat',x:16,y:15,hp:500,maxhp:500,atk:1,def:0,stun:20,root:0,cd:0}];
+  await atlasContext.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(atlasRun)});
+  await ap.goto(url+'?seed=77');
+  await ap.waitForSelector('#phaser-stage[data-vigia-atlas="ready"]');
+  const ast=ap.locator('#phaser-stage');
+  const old=await ast.getAttribute('data-vigia-frame');
+  await ap.waitForFunction(f=>document.getElementById('phaser-stage').dataset.vigiaFrame!==f,old);
+  await ap.locator('#play-surface').focus();
+  await ap.keyboard.press('Space');await ap.waitForSelector('#phaser-stage[data-vigia-motion="attack"]');
+  await ap.keyboard.press('q');await ap.keyboard.press('Space');await ap.waitForSelector('#phaser-stage[data-vigia-motion="hammer"]');
+  await ap.keyboard.press('e');await ap.waitForSelector('#phaser-stage[data-vigia-motion="bastion"]');
+  await ap.keyboard.press('a');await ap.waitForSelector('#phaser-stage[data-vigia-motion="walk"]');
+  await ap.locator('#settings-toggle').click();assert.equal(await ast.getAttribute('data-vigia-motion'),'idle');
+  await ap.locator('#settings-resume').click();
+  await ap.emulateMedia({reducedMotion:'reduce'});await ap.waitForSelector('#phaser-stage[data-vigia-frame="idle-0"]');
+  await ap.evaluate(async()=>{await navigator.serviceWorker.ready;});await ap.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await atlasContext.setOffline(true);await ap.reload();await ap.waitForSelector('#phaser-stage[data-vigia-atlas="ready"]');
+  await ap.evaluate(async()=>{for(const p of ['art/vigia.png','art/vigia.json']){const r=await fetch('./'+p);if(!r.ok)throw Error(p);}});
+  await ap.goto(url+'?sprites=classic');await ap.waitForSelector('#phaser-stage[data-vigia-atlas="classic"]');
+  await atlasContext.close();
+  console.log('VIGIA_ATLAS_BROWSER_OK: atlas, idle, ataque, martelo, bastião, caminhada, pausa, offline e fallback.');
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');
