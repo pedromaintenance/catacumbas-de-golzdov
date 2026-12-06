@@ -746,3 +746,10 @@ As fases de conteúdo só devem avançar após estabilizar a base de release can
 ### Contrato de execução
 
 Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; registrar licenças, versões e custo real de recursos, evidência CI, build, teste Chromium e publicação. Separar integrado, testado, publicado e homologado. Preservar turno único, RNG determinístico, saves separados, fog-of-war, acessibilidade e offline. Antes de instalar uma biblioteca, demonstrar necessidade versus recursos nativos. Nenhuma migração de engine nem criação de framework compartilhada. Próxima execução: **P6B.2a — impactos e partículas do combate básico**.
+
+## P6B.2a — O Sopro dos Mortos: impacto e terreno imersivo
+
+- [x] Seis perfis de partículas (acerto, crítico, derrota, erro, dano recebido e esquiva), emissores nativos Phaser 4.2.1 reutilizados, texturas locais geradas por Canvas, limite global 72 e 24 por perfil. Eventos reais; filtro pelo campo de visão; sem RNG do núcleo. Limpeza ao agir/reiniciar/abrir configurações/desligar cena. Movimento reduzido preservado. `?particles=0` desativa partículas.
+- [x] Pedido do jogador: chão com placas irregulares, juntas esparsas e desgaste; paredes conectadas sem contorno individual; seis categorias de elementos decorativos (ossos, entulho, raízes, cinzas, estilhaços e alvenaria) com distribuição por estrato/seed e sem entidade de gameplay. Somente células exploradas, penumbra preservada; `?terrain=classic` compara render anterior. Mapa, colisão, chances de loot e economia intactos. Revisar distribuição de loot jogável separadamente no ciclo de salas/encontros.
+- [x] Testes de pureza, recorte, orçamento, descarte e replay de ataque real com fixture de posição em Chromium WebGL/Canvas, opt-out e movimento reduzido. Sem dependências novas.
+- [ ] CI final, playtest visual e FPS em hardware físico. Próximo: P6B.2b, assinaturas das seis habilidades e estados.
