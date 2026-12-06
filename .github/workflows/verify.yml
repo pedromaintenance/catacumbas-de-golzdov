@@ -45,6 +45,9 @@ jobs:
           node --check scripts/qa-evidence.cjs
           node --check phaser-src/src/preview-inventory.js
           node --check phaser-src/src/preview-entry.js
+          node --check phaser-src/src/preview-performance.js
+          node --check scripts/optimize-phaser-art.cjs
+          node --check scripts/qa-performance.cjs
           node --check phaser-src/src/preview-bone-icons.js
           node --check phaser-src/src/preview-atmosphere.js
           node --check phaser-src/src/preview-keyboard.js
@@ -90,6 +93,7 @@ jobs:
           npm run --prefix phaser-src preview -- --port 4173 --strictPort &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" node scripts/qa-rexui.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-performance.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" AXE_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/axe-core/axe.min.js" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-evidence.cjs
       - name: Arquivar evidências do Crivo dos Ossos
         if: always()

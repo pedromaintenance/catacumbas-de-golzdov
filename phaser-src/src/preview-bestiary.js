@@ -1,3 +1,4 @@
+import {setDataset} from './preview-performance.js';
 /* P6B.3b.2: visible-only monster animation, no simulation writes. */
 export const BESTIARY_KEY='bestiary-pilot';
 export const SCRIBE_KEY='scribe-pilot';
@@ -20,7 +21,7 @@ export function monsterMotions(events){
  }
  return motions;
 }
-export function createBestiary(scene,stage,tile,enabled){
+export function createBestiary(scene,stage,tile,enabled,baseline=false){
  const available=new Set([...MONSTER_TYPES,'boss'].filter(t=>{
   const key=textureFor(t);
   if(!enabled||!scene.textures.exists(key))return false;
@@ -28,12 +29,13 @@ export function createBestiary(scene,stage,tile,enabled){
   return Object.keys(clipsFor(t)).every(k=>[0,1,2,3].every(i=>texture.has(monsterFrame(t,k,i))));
  }));
  const live=new Map();let floor=null,runRef=null;
- const mark=()=>{if(stage){stage.dataset.bestiary=available.size?'ready':'classic';stage.dataset.monsterCount=String(live.size);stage.dataset.monsterMotions=[...live.values()].map(v=>v.clip).join(',');const boss=[...live.values()].find(v=>v.type==='boss');stage.dataset.scribe=available.has('boss')?'ready':'classic';stage.dataset.scribeMotion=boss?.clip||'hidden';}};
- function remove(id){live.get(id)?.sprite.destroy();live.delete(id);}
+ let dirty=true;
+ const mark=()=>{if(!stage||(!dirty&&!baseline))return;dirty=false;const values=[...live.values()],boss=values.find(v=>v.type==='boss');for(const [key,value] of Object.entries({bestiary:available.size?'ready':'classic',monsterCount:live.size,monsterMotions:values.map(v=>v.clip).join(','),scribe:available.has('boss')?'ready':'classic',scribeMotion:boss?.clip||'hidden'}))setDataset(stage,key,value,baseline);};
+ function remove(id){live.get(id)?.sprite.destroy();live.delete(id);dirty=true;}
  function clear(){for(const id of live.keys())remove(id);mark();}
  function frame(v,i){if(v.frame!==i){v.sprite.setFrame(monsterFrame(v.type,v.clip,i));v.frame=i;}}
- function pose(v,clip){v.clip=clip;v.start=null;v.frame=-1;frame(v,0);}
- function create(e){const sprite=scene.add.image((e.x+.5)*tile,(e.y+.5)*tile,textureFor(e.type),monsterFrame(e.type,'idle',0)).setDisplaySize(tile*(e.type==='boss'?1:.92),tile*(e.type==='boss'?1:.92)).setDepth(3);const v={...e,sprite,clip:'idle',frame:0,start:null};live.set(e.id,v);return v;}
+ function pose(v,clip){if(v.clip!==clip)dirty=true;v.clip=clip;v.start=null;v.frame=-1;frame(v,0);}
+ function create(e){const sprite=scene.add.image((e.x+.5)*tile,(e.y+.5)*tile,textureFor(e.type),monsterFrame(e.type,'idle',0)).setDisplaySize(tile*(e.type==='boss'?1:.92),tile*(e.type==='boss'?1:.92)).setDepth(3);const v={...e,sprite,clip:'idle',frame:0,start:null};live.set(e.id,v);dirty=true;return v;}
  mark();
  return {available,clear,sync(run,visible,w,h,events=[],animate=true){
   if(runRef!==run||floor!==run.floor){clear();runRef=run;floor=run.floor;}

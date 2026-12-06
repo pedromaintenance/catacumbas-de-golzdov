@@ -74,3 +74,17 @@ console.log('ARCHITECTURE_DIST_OK: 10 continuous textures, '+archPng.length+' by
 assert.ok(artwork.includes('./art/heirlooms.png'));assert.ok(worker.includes('./art/heirlooms.png'));
 const heirloomPng=fs.readFileSync(path.join(dist,'art/heirlooms.png'));assert.equal(heirloomPng.readUInt32BE(16),160);assert.equal(heirloomPng.readUInt32BE(20),128);
 console.log('HEIRLOOMS_DIST_OK: 20 frames; cache completo.');
+
+const {scanlines,chunks}=require('./optimize-phaser-art.cjs');
+let originalBytes=0,compressedBytes=0;
+for(const file of artwork.filter(x=>x.endsWith('.png'))){
+ const original=fs.readFileSync(path.join(dist,'../public',file)),optimized=fs.readFileSync(path.join(dist,file));
+ assert.ok(scanlines(original).equals(scanlines(optimized)),file+' scanlines');
+ assert.deepEqual(chunks(original).filter(c=>c.type!=='IDAT').map(c=>c.raw),chunks(optimized).filter(c=>c.type!=='IDAT').map(c=>c.raw));
+ originalBytes+=original.length;compressedBytes+=optimized.length;
+}
+assert.ok(compressedBytes<originalBytes);
+const js=fs.readdirSync(path.join(dist,'assets')).filter(n=>n.endsWith('.js'));
+assert.ok(js.some(n=>n.startsWith('RexHudScene-')),'RexUI lazy chunk absent');
+for(const name of js)assert.ok(worker.includes('./assets/'+name),'chunk not precached: '+name);
+console.log('PERFORMANCE_DIST_OK: '+originalBytes+' -> '+compressedBytes+' art bytes, '+js.length+' JS chunks; all cached.');

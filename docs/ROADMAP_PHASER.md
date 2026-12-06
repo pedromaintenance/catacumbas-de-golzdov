@@ -853,4 +853,12 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Seleção de classe com retratos animados dos atlas locais e movimento reduzido. Voltar cancela nova expedição sem substituir save; confirmação de classe conserva regra existente. Contexto de entrada impede comandos de jogo, música e movimento enquanto menu aberto.
 - [x] Tutorial opcional: sete dicas contextuais, preferências e histórico de dicas em chave própria, sem RNG, turnos, recompensas ou alterações de save. Dicas de ameaça dependem de visibilidade. Não constitui campanha tutorial separada.
 - [x] Testes unitários e Chromium de fluxo de entrada padrão, novo/continuar/cancelar, crônicas, créditos, configurações, tutorial e offline. Fixtures anteriores usam diagnóstico explícito entry=skip, não o fluxo padrão. Sem novas dependências.
-- [ ] CI final, homologação física, estética e áudio. Próximo P6D.4 — O Peso da Carcaça.
+- [x] CI final: 250 testes, 500 casos, 21 screenshots, 17 scans (PR #65). Homologação física, estética e áudio pendentes. Próximo P6D.4 — O Peso da Carcaça.
+
+## P6D.4 — O Peso da Carcaça
+
+- [x] Diagnóstico opt-in perf=1: FPS, p50/p95/p99 de intervalo de quadros, p95 CPU de composição do mapa, contagem de desenhos, qualidade e renderer; buffers limitados, publicação 1Hz, pausa sem misturar amostras. Não mede GPU, draw calls nem memória de processo.
+- [x] Bestiário publica dados DOM só quando alterados, evita montagem de strings por quadro; uma consulta de gamepad por update, nível de efeitos calculado sem parsing repetido, estado modal consolidado, tutorial não reescreve hidden e música não reconstrói configuração estável. Sem mudança de simulação ou durações.
+- [x] Recompressão lossless dos IDAT de todos os PNGs em dist, comparando scanlines e chunks não-IDAT, geradores/source intactos. RexUI importado dinamicamente somente com rexui=1; todos os chunks continuam precacheados (download de instalação offline inclui opcional, execução normal não carrega o módulo).
+- [x] Benchmark Chromium em runner compartilhado: baseline restrito às escritas DOM antigas do bestiário vs otimizado, dois cenários (desktop WebGL/high e compacto Canvas/low), mesma seed, sete inimigos, janela 3s, save intacto. FPS/p95 diagnósticos, gate determinístico de mutações. Não é comparação histórica completa nem benchmark de hardware móvel físico. Perfis gráficos existentes alto/baixo/desligado mantidos, sem detecção automática de hardware.
+- [ ] CI final, triagem dos relatórios, medição Android/iOS/Xbox reais, memória/GPU e autonomia; metas 60/30 FPS não homologadas. Próximo P6D.5 — O Nome Preservado.

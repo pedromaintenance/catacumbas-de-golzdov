@@ -6,6 +6,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const {createHash}=require('node:crypto');
+const {optimizeArt}=require('./optimize-phaser-art.cjs');
 const ROOT=path.resolve(__dirname,'..');
 const DIST=path.join(ROOT,'phaser-src/dist');
 const TEMPLATE=path.join(ROOT,'phaser-src/sw-template.js');
@@ -58,7 +59,8 @@ function renderPreviewWorker(template,version,precache){
 }
 function generatePreviewPwa(dist=DIST){
  const html=fs.readFileSync(path.join(dist,'index.html'),'utf8');
- const files=bundleAssets(html);
+ const files=[...new Set([...bundleAssets(html),...fs.readdirSync(path.join(dist,'assets')).filter(n=>/^[A-Za-z0-9_.-]+\.(?:js|css)$/.test(n)).map(n=>'./assets/'+n)])].sort();
+ const artReport=optimizeArt(dist);
  for(const file of files)assert.ok(fs.existsSync(path.join(dist,file)),file+' ausente');
  const iconDir=path.join(dist,'icons');
  fs.mkdirSync(iconDir,{recursive:true});
@@ -76,10 +78,12 @@ function generatePreviewPwa(dist=DIST){
  const version=hash.digest('hex').slice(0,12);
  const worker=renderPreviewWorker(fs.readFileSync(TEMPLATE,'utf8'),version,precache);
  fs.writeFileSync(path.join(dist,'sw.js'),worker);
- return {version,precache,worker,cache:PREFIX+version};
+ return {version,precache,worker,cache:PREFIX+version,artReport};
 }
 if(require.main===module){
  const built=generatePreviewPwa();
+ const total=k=>built.artReport.reduce((s,x)=>s+x[k],0);
+ process.stdout.write('ART_COMPRESSION_OK: '+total('before')+' -> '+total('after')+' bytes; '+JSON.stringify(built.artReport)+'\n');
  process.stdout.write('P5A.1: '+built.cache+'; '+built.precache.length+' caminhos offline.\n');
 }
 module.exports={bundleAssets,fontAssets,artAssets,renderPreviewWorker,generatePreviewPwa,PREFIX};
