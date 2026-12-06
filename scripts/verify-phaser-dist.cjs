@@ -58,3 +58,7 @@ console.log('HERO_ATLASES_DIST_OK: 3 atlas PNG/JSON, 84 frames; cache completo.'
 for(const file of ['./art/bestiary.png','./art/bestiary.json']){assert.ok(artwork.includes(file));assert.ok(worker.includes(file));}
 assert.equal(Object.keys(JSON.parse(fs.readFileSync(path.join(dist,'art/bestiary.json'),'utf8')).frames).length,140);
 console.log('BESTIARY_DIST_OK: 140 frames; cache completo.');
+
+for(const file of ['./art/scribe.png','./art/scribe.json']){assert.ok(artwork.includes(file));assert.ok(worker.includes(file));}
+assert.equal(Object.keys(JSON.parse(fs.readFileSync(path.join(dist,'art/scribe.json'),'utf8')).frames).length,24);
+console.log('SCRIBE_DIST_OK: 24 frames; cache completo.');

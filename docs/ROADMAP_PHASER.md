@@ -788,3 +788,10 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Atlas original de 140 quadros, sete criaturas, cinco animações; gerador reproduzível.
 - [x] Renderização nativa Phaser de monstros visíveis, eventos de movimento/ataque/dano/morte, fallback clássico por espécie, sem alteração de IA, RNG ou atributos. Chefe permanece clássico. Cache offline.
 - [ ] CI final e homologação estética/física. Próximo: Escrivão Sem Nome.
+
+## P6B.3b.3 — O Escrivão Sem Nome
+
+- [x] Atlas original PNG indexado 224×336, 24 quadros de 56×56, seis sequências (idle, walk, attack, forbidden, hurt, death). Manto funerário vinho, máscara vazia, livro, bastão e fragmentos de glifos orbitais; conjuração proibida intensifica glifos. Gerador reproduzível, sem arte externa.
+- [x] Textura exclusiva integrada ao controlador de monstros; escala confinada à célula, sem alterar colisão, IA, dano, RNG ou save. Metadado aditivo no callback de ataque à distância distingue a palavra proibida real; sem análise textual. Prioridade morte > palavra proibida > dano > ataque > caminhada. Fallback clássico, pausa, movimento reduzido e cache offline.
+- [x] Testes de atlas, metadados e controlador; smoke real de palavra proibida em WebGL/Canvas, estado, pausa e cache. A tela de decisão final conserva prioridade sobre animação de morte (não atrasar o final).
+- [ ] CI final, homologação visual/física. Próximo: P6B.3b.4 — objetos e itens coletáveis.

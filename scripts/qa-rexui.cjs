@@ -327,6 +327,32 @@ async function verifyFonts(page){
   await bc.setOffline(true);await bp.reload();await bp.waitForSelector('#phaser-stage[data-bestiary="ready"][data-monster-count="6"]');
   await bp.goto(url+'?sprites=classic');await bp.waitForSelector('#phaser-stage[data-bestiary="classic"][data-monster-count="0"]');
   await bc.close();console.log('BESTIARY_BROWSER_OK: sete tipos, morte, cache e fallback.');
+  // Select a deterministic arena seed that actually produces the forbidden word.
+  let sr=null,expectedScribe=null;
+  for(let seed=1;seed<=200;seed++){
+   const run=initialPreviewRun(seed,5,'vigia');run.map.fill(1);run.seen.fill(true);run.rooms=[];run.items=[];run.shrine=null;run.stairs={x:30,y:30};
+   Object.assign(run.hero,{x:15,y:15,hp:100,maxhp:100,nextXP:99999});
+   run.enemies=[{id:990,type:'boss',x:17,y:15,hp:106,maxhp:106,atk:13,def:3,stun:0,root:0,cd:0}];
+   const expected=JSON.parse(JSON.stringify(run));const result=previewAction(expected,{type:'WAIT'});
+   if(result.events.some(e=>e.type==='monster-motion'&&e.clip==='forbidden')){sr=run;expectedScribe=expected;break;}
+  }
+  assert.ok(sr,'fixture de palavra proibida');
+  for(const renderer of ['', '&renderer=canvas']){
+   const sc=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'no-preference'});
+   const sp=await sc.newPage();sp.on('pageerror',e=>errors.push(String(e)));
+   await sc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(sr)});
+   await sp.goto(url+'?seed=77'+renderer);await sp.waitForSelector('#phaser-stage[data-scribe="ready"][data-scribe-motion="idle"]');
+   await sp.locator('#play-surface').focus();await sp.keyboard.press('1');await sp.waitForSelector('#phaser-stage[data-scribe-motion="forbidden"]');
+   const actual=await sp.evaluate(key=>JSON.parse(localStorage.getItem(key)),PREVIEW_SAVE_KEY);
+   assert.equal(actual.hero.hp,expectedScribe.hero.hp);assert.equal(actual.rngState,expectedScribe.rngState);assert.equal(actual.turn,expectedScribe.turn);
+   await sp.locator('#settings-toggle').click();await sp.waitForSelector('#phaser-stage[data-scribe-motion="idle"]');
+   await sp.locator('#settings-resume').click();
+   await sp.evaluate(async()=>{await navigator.serviceWorker.ready;});await sp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+   await sc.setOffline(true);await sp.reload();await sp.waitForSelector('#phaser-stage[data-scribe="ready"][data-scribe-motion="idle"]');
+   await sp.goto(url+'?sprites=classic');await sp.waitForSelector('#phaser-stage[data-scribe="classic"]');
+   await sc.close();
+  }
+  console.log('SCRIBE_BROWSER_OK: palavra proibida real, WebGL/Canvas, estado, pausa, offline e fallback.');
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');
