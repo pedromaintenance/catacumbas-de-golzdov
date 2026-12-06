@@ -2,7 +2,7 @@
  * Gerado com assets da build. Não administra o cache do Golzdov clássico.
  */
 const PREFIX='golzdov-phaser-offline-';
-const CACHE=PREFIX+'7a91af8929b4';
+const CACHE=PREFIX+'2b7d0eb9cd01';
 const PRECACHE=[
   "./",
   "./index.html",
@@ -10,7 +10,7 @@ const PRECACHE=[
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./assets/index-BBbO6Hbc.css",
-  "./assets/index-Cs_ScdII.js",
+  "./assets/index-BpEAGhoC.js",
   "./assets/alegreya-latin-400-italic-BXpar-rJ.woff2",
   "./assets/alegreya-latin-400-normal-BLlBRtDv.woff2",
   "./assets/alegreya-latin-700-normal-Vpz_43wJ.woff2",
@@ -26,6 +26,7 @@ const PRECACHE=[
   "./font-licenses/pixelify-sans.txt",
   "./art/arcanista.json",
   "./art/arcanista.png",
+  "./art/architecture.png",
   "./art/bestiary.json",
   "./art/bestiary.png",
   "./art/errante.json",
