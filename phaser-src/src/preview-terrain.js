@@ -14,14 +14,14 @@ export function terrainDetail(x,y,floor,seed=0){
   ox:.16+terrainHash(x,y,floor,seed,37)*.44,
   oy:.18+terrainHash(x,y,floor,seed,51)*.42};
 }
-export function terrainEdges(map,w,h,x,y){
- const open=(x,y)=>x>=0&&x<w&&y>=0&&y<h&&map[y*w+x]===1;
+export function terrainEdges(map,w,h,x,y,seen=null){
+ const open=(x,y)=>x>=0&&x<w&&y>=0&&y<h&&map[y*w+x]===1&&(!seen||seen[y*w+x]);
  return {north:open(x,y-1),south:open(x,y+1),west:open(x-1,y),east:open(x+1,y)};
 }
 export function drawDressedFloor(c,run,x,y,tile,theme,seenNow){
  const u=tile,cx=x*u,cy=y*u,f=run.floor,seed=run.seed||0;
  const q=terrainHash(x,y,f,seed,3);
- c.fillStyle=theme.floor;c.fillRect(cx,cy,u+1,u+1);
+ c.fillStyle=theme.floor;c.fillRect(cx,cy,u,u);
  // Offset slabs, subtle texture patches and erosion rather than a cell outline.
  c.fillStyle=q>.5?'#b7a9a209':'#08090d13';
  c.fillRect(cx+u*.09,cy+u*.12,u*.71,u*.59);
@@ -48,8 +48,8 @@ export function drawDressedFloor(c,run,x,y,tile,theme,seenNow){
 }
 export function drawDressedWall(c,run,x,y,tile,theme,seenNow,w,h){
  const u=tile,cx=x*u,cy=y*u,q=terrainHash(x,y,run.floor,run.seed||0,7);
- const edge=terrainEdges(run.map,w,h,x,y);
- c.fillStyle=theme.wall;c.fillRect(cx,cy,u+1,u+1);
+ const edge=terrainEdges(run.map,w,h,x,y,run.seen);
+ c.fillStyle=theme.wall;c.fillRect(cx,cy,u,u);
  // Only exposed boundaries receive a continuous ledge and shadow.
  if(edge.north){c.fillStyle='#13131a';c.fillRect(cx,cy,u,u*.05);}
  if(edge.south){c.fillStyle='#14141b';c.fillRect(cx,cy+u*.73,u,u*.27);c.fillStyle=theme.light;c.fillRect(cx,cy+u*.67,u,u*.055);}

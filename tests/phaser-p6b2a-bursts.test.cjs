@@ -19,6 +19,7 @@ test('P6B.2a: dressing stable by seed, distinct floor palette and open wall edge
  assert.deepEqual(p,Array.from({length:1225},(_,i)=>terrainDetail(i%35,Math.floor(i/35),1,77)));
  assert.notDeepEqual(p,Array.from({length:1225},(_,i)=>terrainDetail(i%35,Math.floor(i/35),1,78)));
  assert.deepEqual(terrainEdges([0,1,0,0,0,1,0,0,0],3,3,1,1),{north:true,south:false,west:false,east:true});
+ assert.deepEqual(terrainEdges([0,1,0,0,0,1,0,0,0],3,3,1,1,[false,false,false,false,true,true,false,false,false]),{north:false,south:false,west:false,east:true});
  assert.equal(dressedTerrainEnabled('?terrain=classic'),false);
 });
 test('P6B.2a: decorated map never draws unseen cells or modifies gameplay',async()=>{
