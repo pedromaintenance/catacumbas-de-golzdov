@@ -5,7 +5,7 @@ const axePath=require.resolve(process.env.AXE_MODULE||'axe-core');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const dir=process.env.QA_REPORT_DIR||path.join(process.cwd(),'qa-report');
 fs.mkdirSync(dir,{recursive:true});
-const url='http://127.0.0.1:4173/?seed=77&renderer=canvas';
+const url='http://127.0.0.1:4173/?seed=77&renderer=canvas&entry=skip';
 const report={viewportCases:[],screenshots:[],audits:[],errors:[],remote:[]};
 const write=()=>fs.writeFileSync(path.join(dir,'browser-report.json'),JSON.stringify(report,null,2));
 const blockingRules=new Set(['button-name','aria-dialog-name','html-has-lang']);
@@ -71,6 +71,30 @@ function monitor(p){p.on('pageerror',e=>report.errors.push(String(e)));p.on('req
    assert.equal(await p.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY),saved);
    report.viewportCases.push({name,touch,oneTurn:true,focusRestored:true,offlineSave:true});write();await ctx.close();
   }
+  // Real default entry, new run, cancel replacement, exact continuation, offline title.
+  const ec=await browser.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  const ep=await ec.newPage();monitor(ep);const entryUrl=url.replace('&entry=skip','');
+  await ep.goto(entryUrl);await ep.waitForSelector('#entry-dialog[open]');
+  assert.equal(await ep.locator('#entry-continue').isDisabled(),true);
+  await snapshot(ep,'844x390-titulo');await audit(ep,'titulo');
+  await ep.locator('#entry-new').tap();await ep.waitForSelector('#class-selection:not(.hidden)');
+  assert.equal(await ep.locator('.class-portrait').count(),3);
+  await ep.locator('[data-preview-class="vigia"]').tap();await ep.waitForSelector('#class-selection.hidden',{state:'attached'});
+  await ep.waitForSelector('#context-tutorial:not([hidden])');
+  const firstSave=await ep.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY);assert.ok(firstSave);
+  await ep.locator('#settings-toggle').tap();await ep.locator('#settings-main-menu').tap();await ep.waitForSelector('#entry-dialog[open]');
+  await ep.locator('#entry-new').tap();await ep.locator('#class-back').tap();await ep.waitForSelector('#entry-dialog[open]');
+  assert.equal(await ep.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY),firstSave);
+  await ep.locator('#entry-chronicles').tap();await ep.waitForSelector('#entry-page:not([hidden])');await ep.locator('#entry-back').tap();
+  await ep.locator('#entry-credits').tap();await ep.waitForSelector('#entry-page:not([hidden])');await ep.locator('#entry-back').tap();
+  await ep.locator('#entry-settings').tap();await ep.waitForSelector('#settings-dialog[open]');await ep.locator('#settings-resume').tap();
+  await ep.waitForFunction(()=>document.activeElement?.id==='entry-continue');
+  await ep.locator('#entry-continue').tap();await ep.waitForSelector('#entry-dialog:not([open])',{state:'attached'});
+  assert.equal(await ep.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY),firstSave);
+  await ep.evaluate(async()=>{await navigator.serviceWorker.ready;});await ep.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await ec.setOffline(true);await ep.reload();await ep.waitForSelector('#entry-dialog[open]');await ep.locator('#entry-continue').tap();
+  assert.equal(await ep.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY),firstSave);
+  await ec.close();console.log('FIRST_NAME_BROWSER_OK: título, nova expedição, cancelamento, crônicas, créditos, configurações, tutorial, continuar e offline.');
   for(const state of ['relic','death','decision']){
    const run=initialPreviewRun(77,state==='decision'?5:1,'vigia');
    if(state==='relic')run.pendingRelicOffer={source:'relicario',offers:['ash','omen'],selection:null,removing:[]};

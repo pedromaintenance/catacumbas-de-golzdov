@@ -25,6 +25,7 @@ export class PreviewPadLatch{
 }
 export function previewInputContext(scene){
  if(scene.settings?.open)return 'settings';
+ if(scene.entry?.open)return 'entry';
  if(scene.classSelectionOpen)return 'class';
  if(scene.run?.pendingFinalChoice)return 'ending';
  if(scene.run?.over)return 'ended';

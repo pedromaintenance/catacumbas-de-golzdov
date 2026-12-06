@@ -44,6 +44,7 @@ jobs:
           node --check scripts/qa-properties.cjs
           node --check scripts/qa-evidence.cjs
           node --check phaser-src/src/preview-inventory.js
+          node --check phaser-src/src/preview-entry.js
           node --check phaser-src/src/preview-bone-icons.js
           node --check phaser-src/src/preview-atmosphere.js
           node --check phaser-src/src/preview-keyboard.js
