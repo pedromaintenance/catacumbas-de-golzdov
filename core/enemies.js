@@ -12,7 +12,7 @@ function step(run,enemy,definitions,{walkable,lineClear,enemyAt,onMelee,onReceiv
   if(d<=1){onMelee(enemy);return 'melee';}
   if(def.range&&d<=def.range&&lineClear(enemy.x,enemy.y,p.x,p.y)&&enemy.cd<=0){
     const roll=root.GolzdovCombat.enemyRanged(run,enemy,{boss:enemy.type==='boss'});
-    onReceiveDamage(roll.damage,roll.forbiddenWord?'Uma palavra proibida rasga o ar!':def.name+' ataca de longe.');
+    onReceiveDamage(roll.damage,roll.forbiddenWord?'Uma palavra proibida rasga o ar!':def.name+' ataca de longe.',{forbiddenWord:roll.forbiddenWord===true});
     enemy.cd=enemy.type==='boss'?1:2;
     return 'ranged';
   }

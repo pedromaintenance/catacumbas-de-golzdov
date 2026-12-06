@@ -195,7 +195,7 @@ function enemyStep(run,e,events){
     relicEvent(run,'onDodge',{enemy:foe},events);
    }else damageHero(run,roll.damage,ENEMIES[foe.type].name+' atinge você.',events);
   },
-  onReceiveDamage:(damage,message)=>{events.push({type:'monster-motion',id:e.id,clip:'attack',x:e.x,y:e.y});damageHero(run,damage,message,events);}
+  onReceiveDamage:(damage,message,metadata)=>{events.push({type:'monster-motion',id:e.id,clip:e.type==='boss'&&metadata?.forbiddenWord?'forbidden':'attack',x:e.x,y:e.y});damageHero(run,damage,message,events);}
  });
  if(before.x!==e.x||before.y!==e.y)events.push({type:'monster-motion',id:e.id,clip:'walk',x:e.x,y:e.y});
  return result;
