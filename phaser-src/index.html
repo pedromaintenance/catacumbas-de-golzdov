@@ -22,7 +22,7 @@
 <span>NÍVEL <b id="hero-level">1</b></span><span>ESTRATO <b id="run-floor">1 / 5</b></span>
 <span>TURNOS <b id="run-turn">0</b></span><span data-bone-icon="potion">POÇÕES <b id="hero-potions">2</b></span>
 <span data-bone-icon="danger">ABATES <b id="run-kills">0</b></span><span data-bone-icon="amber">ÂMBAR <b id="hero-coins">0</b></span><span data-bone-icon="relic">RELÍQUIAS <b id="hero-relic-slots">0 / 4</b></span></div>
-<div id="phaser-stage" class="stage"><div id="phaser-canvas" class="canvas-parent"></div>
+<div id="phaser-stage" class="stage"><aside id="context-tutorial" role="status" aria-live="polite" hidden><strong>O PRIMEIRO NOME</strong><span id="context-tutorial-text"></span></aside><div id="phaser-canvas" class="canvas-parent"></div>
 <div id="run-ending" class="ending hidden" role="dialog" aria-modal="true" aria-labelledby="ending-title">
   <div class="ending-content"><span class="marker" id="ending-kicker">SUA HISTÓRIA FOI INTERROMPIDA</span>
   <h2 id="ending-title">O osso vence.</h2>
@@ -59,10 +59,11 @@
   <h2 id="class-title">Escolha seu destino.</h2>
   <p class="class-copy">Três origens, três formas de enfrentar a Carcaça. O novo herói terá um save próprio, separado do jogo clássico.</p>
   <div class="class-cards">
-   <button data-preview-class="vigia" class="class-card"><strong data-bone-icon="hammer">VIGIA DE THARGRID</strong><small>GUARDIÃO DAS MONTANHAS</small><span>43 PV · 8 FOCO · DEF 3</span><em>Martelo Rúnico · Bastião</em><span>Resistência e combate corpo a corpo</span><b>1 · ESCOLHER VIGIA</b></button>
-   <button data-preview-class="arcanista" class="class-card"><strong data-bone-icon="focus">夢 ARCANISTA YOKAI</strong><small>LEITOR DOS NOMES ANTIGOS</small><span>27 PV · 19 FOCO · DEF 1</span><em>Glifo de Luz · Sonho Afundado</em><span>Magia e controle de área</span><b>2 · ESCOLHER ARCANISTA</b></button>
-   <button data-preview-class="errante" class="class-card"><strong data-bone-icon="bow">ERRANTE DE IRONWOOD</strong><small>CAÇADOR DA RESISTÊNCIA</small><span>32 PV · 11 FOCO · DEF 1</span><em>Tiro Fantasma · Círculo de Espinhos</em><span>Arco de longo alcance e raízes</span><b>3 · ESCOLHER ERRANTE</b></button>
+   <button data-preview-class="vigia" class="class-card"><span class="class-portrait portrait-vigia" aria-hidden="true"></span><strong data-bone-icon="hammer">VIGIA DE THARGRID</strong><small>GUARDIÃO DAS MONTANHAS</small><span>43 PV · 8 FOCO · DEF 3</span><em>Martelo Rúnico · Bastião</em><span>Resistência e combate corpo a corpo</span><b>1 · ESCOLHER VIGIA</b></button>
+   <button data-preview-class="arcanista" class="class-card"><span class="class-portrait portrait-arcanista" aria-hidden="true"></span><strong data-bone-icon="focus">夢 ARCANISTA YOKAI</strong><small>LEITOR DOS NOMES ANTIGOS</small><span>27 PV · 19 FOCO · DEF 1</span><em>Glifo de Luz · Sonho Afundado</em><span>Magia e controle de área</span><b>2 · ESCOLHER ARCANISTA</b></button>
+   <button data-preview-class="errante" class="class-card"><span class="class-portrait portrait-errante" aria-hidden="true"></span><strong data-bone-icon="bow">ERRANTE DE IRONWOOD</strong><small>CAÇADOR DA RESISTÊNCIA</small><span>32 PV · 11 FOCO · DEF 1</span><em>Tiro Fantasma · Círculo de Espinhos</em><span>Arco de longo alcance e raízes</span><b>3 · ESCOLHER ERRANTE</b></button>
   </div>
+  <button id="class-back" type="button" class="entry-back" hidden>VOLTAR AO MENU PRINCIPAL</button>
   <p class="class-warning">Xbox: direcional/analógico escolhe, A confirma uma vez · teclado: setas e Enter ou 1/2/3 · toque: escolha uma carta. Ao confirmar, uma expedição anterior desta preview será substituída. A campanha HTML permanece intocada.</p>
  </div>
 </div></div>
@@ -97,6 +98,8 @@
   <button id="settings-audio-music" type="button">MÚSICA: 35%</button>
   <button id="settings-audio-mute" type="button" aria-pressed="false">SOM: ATIVO</button>
   <button id="settings-inventory" type="button">INVENTÁRIO E FICHA</button>
+  <button type="button" data-tutorial-toggle aria-pressed="true">DICAS: ATIVAS</button>
+  <button id="settings-main-menu" type="button">MENU PRINCIPAL</button>
   <button id="settings-panels" type="button">PAINÉIS E CRÔNICAS</button>
   <button id="settings-help" type="button">AJUDA / CONTROLES</button>
   <button id="settings-restart" type="button" class="danger">REINICIAR EXPEDIÇÃO</button>
@@ -118,6 +121,26 @@
   <section id="inventory-content" tabindex="0" aria-label="Conteúdo do inventário"></section>
   <div class="inventory-footer"><button id="inventory-back" type="button">CONFIGURAÇÕES</button><button id="inventory-resume" type="button">VOLTAR AO JOGO</button></div>
   <p class="inventory-hint">Controle: direcional + A para escolher · LB/RB para rolar · B para voltar.</p>
+ </div>
+</dialog>
+<dialog id="entry-dialog" class="settings-dialog entry-dialog" aria-labelledby="entry-title">
+ <div class="entry-emblem" aria-hidden="true">光 · 根</div>
+ <p class="entry-eyebrow">CARCAÇA / PRÉVIA PHASER</p>
+ <h2 id="entry-title">Catacumbas de Golzdov</h2>
+ <p class="entry-tagline">O osso ainda respira.</p>
+ <div id="entry-menu" class="settings-menu">
+  <p class="entry-lore">Sob as pedras, os mortos guardam um Nome que não deveria ser pronunciado. Três viajantes descem aos cinco estratos da Carcaça. O que sobreviverá à escuridão: a verdade, ou aqueles que a carregam?</p>
+  <button id="entry-continue" type="button" disabled>CONTINUAR EXPEDIÇÃO</button>
+  <p id="entry-save-summary" class="entry-save"></p>
+  <button id="entry-new" type="button">NOVA EXPEDIÇÃO</button>
+  <button id="entry-chronicles" type="button">CRÔNICAS</button>
+  <button id="entry-settings" type="button">CONFIGURAÇÕES</button>
+  <button type="button" data-tutorial-toggle aria-pressed="true">DICAS: ATIVAS</button>
+  <button id="entry-credits" type="button">CRÉDITOS / VERSÃO</button>
+ </div>
+ <div id="entry-page" class="settings-menu" hidden>
+  <h3 id="entry-page-title"></h3><div id="entry-page-body"></div>
+  <button id="entry-back" type="button">VOLTAR</button>
  </div>
 </dialog>
 </div><!-- play-surface -->

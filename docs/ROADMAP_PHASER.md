@@ -845,4 +845,12 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Cinco seções consultivas dentro do diálogo de pausa: ficha (PV, foco, XP, ataque/defesa, alcance, crítico/esquiva, recursos, estados, talentos e melhorias repetidas), equipamento (arte, raridade, slots, maldição e sinergias canônicas), habilidades (Q/E, custo, alcance e foco), diário (sete registros existentes, contadores), minimapa (somente células exploradas, posição do herói, visibilidade). Nenhum loot, inimigo oculto ou rota inferida.
 - [x] Menu acessível com teclado/toque e controle via mecanismo de pausa existente; B/Esc volta às configurações, Start fecha, LB/RB rolam a área consultiva. Sem alteração de regras, RNG, persistência, rodapé de combate ou inventário transacional.
 - [x] Testes unitários de pureza, catálogos e fog; evidência Chromium nos três viewports com screenshots de ficha/minimapa, axe e save inalterado. Correção do QA P6D.1: esperar evento assíncrono de restauração de foco após fechar diálogo, mantendo a asserção original.
-- [ ] CI completo do PR #64, homologação visual e controle físico; próximo P6D.3 — O Primeiro Nome.
+- [x] CI completo do PR #64: 247 testes, 500 casos, 20 screenshots, 16 scans. Homologação visual e controle físico pendentes; próximo P6D.3 — O Primeiro Nome.
+
+## P6D.3 — O Primeiro Nome
+
+- [x] Tela de título original em CSS, narrativa curta, menu com Continuar (resumo do save), Nova Expedição, Crônicas, Configurações e Créditos/Versão; navegação nativa por teclado, toque e direcional/A. Sem novo download de arte. Configurações reutilizam diálogo existente. Menu principal acessível durante a expedição.
+- [x] Seleção de classe com retratos animados dos atlas locais e movimento reduzido. Voltar cancela nova expedição sem substituir save; confirmação de classe conserva regra existente. Contexto de entrada impede comandos de jogo, música e movimento enquanto menu aberto.
+- [x] Tutorial opcional: sete dicas contextuais, preferências e histórico de dicas em chave própria, sem RNG, turnos, recompensas ou alterações de save. Dicas de ameaça dependem de visibilidade. Não constitui campanha tutorial separada.
+- [x] Testes unitários e Chromium de fluxo de entrada padrão, novo/continuar/cancelar, crônicas, créditos, configurações, tutorial e offline. Fixtures anteriores usam diagnóstico explícito entry=skip, não o fluxo padrão. Sem novas dependências.
+- [ ] CI final, homologação física, estética e áudio. Próximo P6D.4 — O Peso da Carcaça.

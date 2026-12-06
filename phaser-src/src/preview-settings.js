@@ -1,7 +1,7 @@
 import {FX_LABELS,nextFxLevel} from './preview-graphics.js';
 import {AUDIO_DEFAULT,nextVolume} from './preview-audio.js';
 /* P6B.1b: native modal, no access to save/RNG. Scene owns pause/restart. */
-export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChange=()=>{},getFxLevel=()=> 'high',getAudio=()=>AUDIO_DEFAULT,onAudioChange=()=>{},onInventoryTab=()=>{}}={}){
+export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChange=()=>{},getFxLevel=()=> 'high',getAudio=()=>AUDIO_DEFAULT,onAudioChange=()=>{},onInventoryTab=()=>{},onMainMenu=()=>{},onReturnFocus=()=>false}={}){
  const dialog=doc.getElementById('settings-dialog');
  const toggle=doc.getElementById('settings-toggle');
  const menu=doc.getElementById('settings-menu');
@@ -37,10 +37,11 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
   if(dialog.open)return;
   reset();toggle.setAttribute('aria-expanded','false');
   const dest=destination;destination=null;
-  if(dest){focus(dest);dest.scrollIntoView?.({block:'start'});}else focus(surface);
+  if(dest){focus(dest);dest.scrollIntoView?.({block:'start'});}else if(!onReturnFocus())focus(surface);
  };
  listen(toggle,'click',show);
  listen(resume,'click',close);
+ listen(doc.getElementById('settings-main-menu'),'click',()=>{close();onMainMenu();});
  listen(fx,'click',()=>{onFxChange(nextFxLevel(getFxLevel()));syncFx();});
  listen(master,'click',()=>{const p=getAudio();onAudioChange({...p,master:nextVolume(p.master)});syncAudio();});
  listen(sfx,'click',()=>{const p=getAudio();onAudioChange({...p,sfx:nextVolume(p.sfx)});syncAudio();});

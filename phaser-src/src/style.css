@@ -514,3 +514,30 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 .inventory-footer{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .inventory-view .inventory-hint{font:400 11px/1.25 var(--font-tech);margin:0;color:#bda99e}
 @media(max-height:450px){.settings-dialog.inventory-open{padding:8px}.settings-dialog.inventory-open h2{font-size:17px;margin:0 0 7px}.inventory-nav button{min-height:36px}.inventory-footer button{min-height:38px}#inventory-content{height:min(43dvh,220px);padding:6px}}
+
+/* P6D.3 — original title treatment and reusable class atlas portraits. */
+.entry-dialog{width:min(94vw,560px);max-height:calc(100dvh - 16px);padding:20px;background:radial-gradient(ellipse at 50% 4%,#54404b 0%,#241d29 42%,#14121b 90%);border:1px solid #c3a17b;text-align:center}
+.entry-dialog::backdrop{background:#0b0912ee}
+.entry-emblem{font:400 30px/1.3 var(--font-title);color:#d8b783;letter-spacing:.17em;text-shadow:0 0 18px #d9b78355}
+.entry-eyebrow{font:600 11px/1.5 var(--font-tech);letter-spacing:.14em;color:#c8ad94;margin:8px 0}
+.entry-dialog h2{font-size:clamp(22px,5vw,34px);margin:8px 0}
+.entry-tagline{font:italic 20px/1.4 var(--font-story);color:#c7a9b0;margin:4px 0 14px}
+.entry-dialog .entry-lore{font:400 16px/1.35 var(--font-story);color:#e0cbbf;margin:0 0 8px}
+.entry-dialog .entry-save{font:400 12px/1.4 var(--font-tech);color:#cfb69a;margin:0}
+.entry-dialog button:disabled{opacity:.5;cursor:default}
+.entry-dialog #entry-page-body{max-height:40dvh;overflow:auto;text-align:left}
+.entry-back{border:1px solid #806470;border-radius:5px;padding:8px;color:#f0d6af;background:#302936;cursor:pointer}
+.entry-back[hidden],#context-tutorial[hidden]{display:none!important}
+.class-portrait{display:block;width:64px;height:64px;margin:auto;background-size:400% 700%;background-position:0 0;background-repeat:no-repeat;image-rendering:pixelated;animation:class-idle .88s steps(3,end) infinite alternate}
+.portrait-vigia{background-image:url('/art/vigia.png')}
+.portrait-arcanista{background-image:url('/art/arcanista.png')}
+.portrait-errante{background-image:url('/art/errante.png')}
+@keyframes class-idle{to{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){.class-portrait{animation:none}}
+#context-tutorial{position:absolute;z-index:5;left:8px;top:8px;max-width:min(280px,65%);pointer-events:none;padding:7px 9px;border:1px solid #ad8e6d;border-radius:5px;background:#1b1623e8;color:#f3dfc3;display:grid;gap:3px}
+#context-tutorial strong{font:600 10px/1.3 var(--font-tech);letter-spacing:.05em;color:#e2bd85}
+#context-tutorial span{font:400 13px/1.3 var(--font-story)}
+@media(max-height:450px){.entry-dialog{padding:10px}.entry-emblem{font-size:20px}.entry-dialog h2{font-size:22px}.entry-tagline{font-size:16px;margin:3px 0 6px}.entry-dialog .entry-lore{font-size:13px}.entry-dialog .settings-menu{gap:4px}.entry-dialog .settings-menu button{min-height:36px;padding:5px}.class-portrait{width:40px;height:40px}}
+
+.classic-portraits .class-portrait{display:none}
+@media(max-width:540px) and (orientation:portrait){.class-portrait{width:36px;height:36px;margin:0 auto}}

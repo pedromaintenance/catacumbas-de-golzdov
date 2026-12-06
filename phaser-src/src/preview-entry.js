@@ -1,0 +1,70 @@
+/* P6D.3 — entry presentation. No run writes or RNG. */
+import {PREVIEW_CLASSES} from './preview-classes.js';
+import {readPreviewHistory} from './preview-history.js';
+export const TUTORIAL_KEY='carcaca_golzdov_phaser_tutorial_v1';
+export function entryEnabled(search=''){return new URLSearchParams(search).get('entry')!=='skip';}
+export function readTutorial(storage){
+ try{const v=JSON.parse(storage?.getItem(TUTORIAL_KEY)||'null');return {enabled:v?.enabled!==false,seen:Array.isArray(v?.seen)?v.seen.filter(k=>typeof k==='string'):[]};}catch(_){return {enabled:true,seen:[]};}
+}
+export const TIPS=Object.freeze({
+ start:'Cada ação válida avança um turno. WASD/setas, toque no mapa ou direcional para mover. 4/Start abre o menu.',
+ enemy:'Espaço ou ATACAR enfrenta um inimigo ao alcance. Q/E usam as habilidades; com alvo, confirme no mapa ou com Espaço.',
+ hurt:'Poções recuperam vida: tecla 2, botão de poção ou X no controle.',
+ loot:'Caminhe sobre o âmbar e outros objetos para coletá-los. Confira seus recursos no inventário.',
+ relic:'Relíquias ocupam espaços e podem formar sinergias. Confira os efeitos no inventário.',
+ interact:'Use 3 ou INTERAGIR perto da escada ou do altar para abrir suas opções.',
+ level:'A ascensão oferece talentos. Escolha antes de voltar ao combate.'
+});
+export function tutorialCandidates(run,visible,result=null){
+ const p=run.hero,events=result?.events||[],out=[];
+ if(run.pendingTalentChoices?.length)out.push('level');
+ if(run.pendingRelicOffer)out.push('relic');
+ if(p.hp>0&&p.hp<=p.maxhp*.5)out.push('hurt');
+ if(events.some(e=>e.type==='loot-collected'))out.push('loot');
+ if((run.enemies||[]).some(e=>e.hp>0&&e.x>=0&&e.x<35&&e.y>=0&&e.y<35&&visible?.has(e.y*35+e.x)))out.push('enemy');
+ if([run.stairs,!run.altarUsed&&run.shrine].some(e=>e&&visible?.has(e.y*35+e.x)&&Math.abs(e.x-p.x)+Math.abs(e.y-p.y)<=1))out.push('interact');
+ out.push('start');return out;
+}
+export function createTutorial(doc,storage){
+ let prefs=readTutorial(storage),until=0,pending=[];
+ const box=doc.getElementById('context-tutorial'),text=doc.getElementById('context-tutorial-text');
+ const persist=()=>{try{storage?.setItem(TUTORIAL_KEY,JSON.stringify(prefs));}catch(_){}};
+ const hide=()=>{if(box)box.hidden=true;until=0;};
+ const refresh=()=>{for(const b of doc.querySelectorAll('[data-tutorial-toggle]')){b.textContent='DICAS: '+(prefs.enabled?'ATIVAS':'DESATIVADAS');b.setAttribute('aria-pressed',String(prefs.enabled));}};
+ const toggle=()=>{prefs.enabled=!prefs.enabled;pending=[];persist();hide();refresh();};
+ const buttons=[...doc.querySelectorAll('[data-tutorial-toggle]')];for(const b of buttons)b.addEventListener('click',toggle);
+ refresh();
+ const queue=keys=>{if(prefs.enabled)for(const k of keys)if(Object.hasOwn(TIPS,k)&&!prefs.seen.includes(k)&&!pending.includes(k))pending.push(k);};
+ return {get enabled(){return prefs.enabled;},get needsHints(){return prefs.enabled&&Object.keys(TIPS).some(k=>!prefs.seen.includes(k));},hide,queue,reset(){pending=[];hide();},offer(keys,time){
+  if(!prefs.enabled||!box||!text||until>time)return;
+  queue(keys);const key=pending.shift();if(!key)return;
+  text.textContent=TIPS[key];box.hidden=false;until=time+8000;prefs.seen.push(key);persist();
+ },update(time,blocked){if(blocked||(until&&time>=until))hide();},destroy(){hide();for(const b of buttons)b.removeEventListener('click',toggle);}};
+}
+export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen}){
+ const dialog=doc.getElementById('entry-dialog'),menu=doc.getElementById('entry-menu'),page=doc.getElementById('entry-page'),body=doc.getElementById('entry-page-body'),heading=doc.getElementById('entry-page-title'),resume=doc.getElementById('entry-continue'),summary=doc.getElementById('entry-save-summary');
+ let returnButton=null;const listeners=[];
+ const listen=(el,type,fn)=>{if(el){el.addEventListener(type,fn);listeners.push([el,type,fn]);}};
+ const focus=e=>e?.focus?.({preventScroll:true});
+ const home=()=>{menu.hidden=false;page.hidden=true;focus(returnButton||(!resume.disabled?resume:doc.getElementById('entry-new')));returnButton=null;};
+ const close=()=>{if(dialog.open)dialog.close();};
+ const show=(saved)=>{resume.disabled=!saved;summary.textContent=saved?(PREVIEW_CLASSES[saved.hero.classId]?.name||saved.hero.classId)+' · Nível '+saved.hero.level+' · Estrato '+saved.floor+'/5 · Turno '+saved.turn+(saved.over?' · Desfecho registrado':''):'Nenhuma expedição salva.';if(!dialog.open)dialog.showModal();onOpen?.();home();};
+ const sub=(name,lines,trigger)=>{returnButton=trigger;menu.hidden=true;page.hidden=false;heading.textContent=name;body.replaceChildren();for(const line of lines){const p=doc.createElement('p');p.textContent=line;body.append(p);}focus(doc.getElementById('entry-back'));};
+ listen(resume,'click',()=>{if(!resume.disabled){close();onContinue?.();}});
+ listen(doc.getElementById('entry-new'),'click',()=>{close();onNew?.();});
+ listen(doc.getElementById('entry-settings'),'click',()=>onSettings?.());
+ listen(doc.getElementById('entry-chronicles'),'click',e=>{const m=readPreviewHistory(storage);sub('Crônicas das expedições',['Expedições: '+m.runs+' · Vitórias: '+m.wins+' · Derrotas: '+m.deaths+' · Melhor estrato: '+m.best+'/5',...m.records.map(v=>(PREVIEW_CLASSES[v.classId]?.name||v.classId)+' · '+v.outcome.toUpperCase()+' · Estrato '+v.floor+' · '+v.turns+' turnos')],e.currentTarget);});
+ listen(doc.getElementById('entry-credits'),'click',e=>sub('Créditos e versão',['Catacumbas de Golzdov — prévia Phaser 4, universo Carcaça.','Arte em pixel, efeitos sonoros e música procedural originais do projeto.','Iconografia: Lorc e Delapouite, Game-icons.net, CC BY 3.0.','Tipografia: Cinzel Decorative, Alegreya, Pixelify Sans e Noto Serif JP, SIL OFL 1.1.','Licenças completas e instalação estão nas instruções do jogo.'],e.currentTarget));
+ listen(doc.getElementById('entry-back'),'click',home);
+ listen(dialog,'cancel',e=>{e.preventDefault();if(!page.hidden)home();});
+ listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();});
+ return {get open(){return dialog.open;},show,focus(){home();},pad(latch){
+  if(!dialog.open)return;
+  if(latch.consume(1)){if(!page.hidden)home();return;}
+  const buttons=[...(page.hidden?menu:page).querySelectorAll('button:not([disabled])')];
+  const i=buttons.indexOf(doc.activeElement);if(!buttons.length)return;
+  if(latch.consume(12)||latch.consume(14)){focus(buttons[(Math.max(0,i)-1+buttons.length)%buttons.length]);return;}
+  if(latch.consume(13)||latch.consume(15)){focus(buttons[(i+1)%buttons.length]);return;}
+  if(latch.consume(0)&&i>=0)buttons[i].click();
+ },destroy(){close();for(const [el,type,fn] of listeners)el.removeEventListener(type,fn);}};
+}

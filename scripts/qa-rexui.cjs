@@ -36,7 +36,7 @@ async function verifyFonts(page){
   const page=await context.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   const remote=[];page.on('request',req=>{const u=new URL(req.url());if(u.origin!=='http://127.0.0.1:4173'||!['http:','blob:'].includes(u.protocol))remote.push(req.url());});
-  const url='http://127.0.0.1:4173/';
+  const url='http://127.0.0.1:4173/?entry=skip';
   await page.goto(url);
   await page.waitForSelector('#class-selection:not(.hidden)');
   await page.waitForSelector('#phaser-stage[data-lighting="webgl"]');
@@ -52,7 +52,7 @@ async function verifyFonts(page){
   assert.ok(fits,'cartas de classe ultrapassam a largura móvel');
   await page.setViewportSize({width:390,height:844});
   assert.equal(await page.locator('#phaser-stage').getAttribute('data-rexui'),null);
-  await page.goto(url+'?rexui=1&seed=77');
+  await page.goto(url+'&rexui=1&seed=77');
   await page.waitForSelector('#phaser-stage[data-rexui="ready"]');
   await page.waitForSelector('#phaser-stage[data-lighting="webgl"]');
   await page.waitForSelector('#phaser-stage[data-rexui-visible="false"]');
@@ -79,12 +79,12 @@ async function verifyFonts(page){
   const fallback=await browser.newContext({viewport:{width:390,height:844}});
   const canvasPage=await fallback.newPage();
   canvasPage.on('pageerror',e=>errors.push(String(e)));
-  await canvasPage.goto(url+'?renderer=canvas&seed=77');
+  await canvasPage.goto(url+'&renderer=canvas&seed=77');
   await canvasPage.waitForSelector('#phaser-stage[data-lighting="canvas"]');
   await canvasPage.locator('[data-preview-class="vigia"]').click();
   await canvasPage.locator('[data-preview-action="wait"]').click();
   await canvasPage.waitForFunction(()=>Number(document.getElementById('run-turn').textContent)===1);
-  await canvasPage.goto(url+'?renderer=canvas&lighting=0&seed=77');
+  await canvasPage.goto(url+'&renderer=canvas&lighting=0&seed=77');
   await canvasPage.waitForSelector('#phaser-stage[data-lighting="off"]');
   assert.equal(Number(await canvasPage.locator('#run-turn').textContent()),1);
   await canvasPage.setViewportSize({width:1280,height:720});
@@ -128,7 +128,7 @@ async function verifyFonts(page){
   await fallback.close();
   const touch=await browser.newContext({viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1});
   const mobile=await touch.newPage();mobile.on('pageerror',e=>errors.push(String(e)));
-  await mobile.goto(url+'?renderer=canvas&seed=77');
+  await mobile.goto(url+'&renderer=canvas&seed=77');
   await mobile.waitForSelector('#class-selection:not(.hidden)');
   await mobile.locator('[data-preview-class="vigia"]').click();
   assert.ok(await mobile.locator('.dpad').isVisible());
@@ -188,7 +188,7 @@ async function verifyFonts(page){
    const fx=await browser.newContext({viewport:{width:960,height:640},reducedMotion:variant.reducedMotion});
    await fx.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(fixture)});
    const fp=await fx.newPage();fp.on('pageerror',e=>errors.push(String(e)));
-   await fp.goto(url+'?seed=77'+variant.query);
+   await fp.goto(url+'&seed=77'+variant.query);
    await fp.waitForSelector('#phaser-stage[data-particles="'+variant.mode+'"][data-terrain="'+variant.terrain+'"]');
    await fp.locator('#play-surface').focus();await fp.keyboard.press('Space');
    await fp.waitForFunction(n=>Number(document.getElementById('run-turn').textContent)===n,expected.turn);
@@ -214,7 +214,7 @@ async function verifyFonts(page){
    const fx=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'no-preference'});
    await fx.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(arena)});
    const fp=await fx.newPage();fp.on('pageerror',e=>errors.push(String(e)));
-   await fp.goto(url+'?seed=77'+(which===1?'&renderer=canvas':''));
+   await fp.goto(url+'&seed=77'+(which===1?'&renderer=canvas':''));
    await fp.waitForSelector('#phaser-stage[data-arcane-count="0"]');
    await fp.locator('#play-surface').focus();await fp.keyboard.press(which===0?'q':'e');
    if(which===0||cls==='arcanista')await fp.keyboard.press('Space');
@@ -233,7 +233,7 @@ async function verifyFonts(page){
   for(const renderer of ['', '&renderer=canvas']){
    const env=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'no-preference'});
    const ep=await env.newPage();ep.on('pageerror',e=>errors.push(String(e)));
-   await ep.goto(url+'?seed=77'+renderer);
+   await ep.goto(url+'&seed=77'+renderer);
    await ep.waitForSelector('#class-selection:not(.hidden)');
    assert.equal(await ep.locator('#phaser-stage').getAttribute('data-ambient-count'),'0');
    await ep.locator('[data-preview-class="vigia"]').click();
@@ -269,7 +269,7 @@ async function verifyFonts(page){
   Object.assign(atlasRun.hero,{x:15,y:15,hp:40,maxhp:100,mana:90,maxmana:90,nextXP:99999});
   atlasRun.enemies=[{id:900,type:'rat',x:16,y:15,hp:500,maxhp:500,atk:1,def:0,stun:20,root:0,cd:0}];
   await atlasContext.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(atlasRun)});
-  await ap.goto(url+'?seed=77');
+  await ap.goto(url+'&seed=77');
   await ap.waitForSelector('#phaser-stage[data-vigia-atlas="ready"]');
   const ast=ap.locator('#phaser-stage');
   const old=await ast.getAttribute('data-vigia-frame');
@@ -285,7 +285,7 @@ async function verifyFonts(page){
   await ap.evaluate(async()=>{await navigator.serviceWorker.ready;});await ap.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await atlasContext.setOffline(true);await ap.reload();await ap.waitForSelector('#phaser-stage[data-vigia-atlas="ready"]');
   await ap.evaluate(async()=>{for(const p of ['art/vigia.png','art/vigia.json']){const r=await fetch('./'+p);if(!r.ok)throw Error(p);}});
-  await ap.goto(url+'?sprites=classic');await ap.waitForSelector('#phaser-stage[data-vigia-atlas="classic"]');
+  await ap.goto(url+'&sprites=classic');await ap.waitForSelector('#phaser-stage[data-vigia-atlas="classic"]');
   await atlasContext.close();
   console.log('VIGIA_ATLAS_BROWSER_OK: atlas, idle, ataque, martelo, bastião, caminhada, pausa, offline e fallback.');
   // Other classes use the same controller and real actions, but their own atlas/poses.
@@ -297,7 +297,7 @@ async function verifyFonts(page){
    Object.assign(run.hero,{x:15,y:15,hp:40,maxhp:100,mana:90,maxmana:90,nextXP:99999});
    run.enemies=[{id:900,type:'rat',x:16,y:15,hp:500,maxhp:500,atk:1,def:0,stun:20,root:0,cd:0}];
    await ctx.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(run)});
-   await p.goto(url+'?seed=77'+(cls==='errante'?'&renderer=canvas':''));
+   await p.goto(url+'&seed=77'+(cls==='errante'?'&renderer=canvas':''));
    await p.waitForSelector('#phaser-stage[data-hero-atlas="'+cls+'"]');
    await p.locator('#play-surface').focus();
    await p.keyboard.press('Space');await p.waitForSelector('#phaser-stage[data-hero-motion="attack"]');
@@ -320,13 +320,13 @@ async function verifyFonts(page){
   Object.assign(br.hero,{x:15,y:15,hp:100,maxhp:100,atk:100,nextXP:99999});
   br.enemies=['rat','guard','slime','archer','kappa','specter','knight'].map((type,i)=>({id:900+i,type,x:16+i%3,y:15+Math.floor(i/3),hp:i===0?1:500,maxhp:500,atk:1,def:0,stun:20,root:0,cd:0}));
   await bc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(br)});
-  await bp.goto(url+'?seed=77');await bp.waitForSelector('#phaser-stage[data-bestiary="ready"][data-monster-count="7"]');
+  await bp.goto(url+'&seed=77');await bp.waitForSelector('#phaser-stage[data-bestiary="ready"][data-monster-count="7"]');
   await bp.locator('#play-surface').focus();await bp.keyboard.press('Space');
   await bp.waitForFunction(()=>document.getElementById('phaser-stage').dataset.monsterMotions.includes('death'));
   await bp.waitForSelector('#phaser-stage[data-monster-count="6"]');
   await bp.evaluate(async()=>{await navigator.serviceWorker.ready;});await bp.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await bc.setOffline(true);await bp.reload();await bp.waitForSelector('#phaser-stage[data-bestiary="ready"][data-monster-count="6"]');
-  await bp.goto(url+'?sprites=classic');await bp.waitForSelector('#phaser-stage[data-bestiary="classic"][data-monster-count="0"]');
+  await bp.goto(url+'&sprites=classic');await bp.waitForSelector('#phaser-stage[data-bestiary="classic"][data-monster-count="0"]');
   await bc.close();console.log('BESTIARY_BROWSER_OK: sete tipos, morte, cache e fallback.');
   // Select a deterministic arena seed that actually produces the forbidden word.
   let sr=null,expectedScribe=null;
@@ -342,7 +342,7 @@ async function verifyFonts(page){
    const sc=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'no-preference'});
    const sp=await sc.newPage();sp.on('pageerror',e=>errors.push(String(e)));
    await sc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(sr)});
-   await sp.goto(url+'?seed=77'+renderer);await sp.waitForSelector('#phaser-stage[data-scribe="ready"][data-scribe-motion="idle"]');
+   await sp.goto(url+'&seed=77'+renderer);await sp.waitForSelector('#phaser-stage[data-scribe="ready"][data-scribe-motion="idle"]');
    await sp.locator('#play-surface').focus();await sp.keyboard.press('1');await sp.waitForSelector('#phaser-stage[data-scribe-motion="forbidden"]');
    const actual=await sp.evaluate(key=>JSON.parse(localStorage.getItem(key)),PREVIEW_SAVE_KEY);
    assert.equal(actual.hero.hp,expectedScribe.hero.hp);assert.equal(actual.rngState,expectedScribe.rngState);assert.equal(actual.turn,expectedScribe.turn);
@@ -350,7 +350,7 @@ async function verifyFonts(page){
    await sp.locator('#settings-resume').click();
    await sp.evaluate(async()=>{await navigator.serviceWorker.ready;});await sp.waitForFunction(()=>!!navigator.serviceWorker.controller);
    await sc.setOffline(true);await sp.reload();await sp.waitForSelector('#phaser-stage[data-scribe="ready"][data-scribe-motion="idle"]');
-   await sp.goto(url+'?sprites=classic');await sp.waitForSelector('#phaser-stage[data-scribe="classic"]');
+   await sp.goto(url+'&sprites=classic');await sp.waitForSelector('#phaser-stage[data-scribe="classic"]');
    await sc.close();
   }
   console.log('SCRIBE_BROWSER_OK: palavra proibida real, WebGL/Canvas, estado, pausa, offline e fallback.');
@@ -363,14 +363,14 @@ async function verifyFonts(page){
    run.items=['coins','potion','mana','heal','relic','weapon','armor','trap'].map((kind,i)=>({kind,value:7,x:16+i%3,y:15+Math.floor(i/3)}));run.items.push({kind:'coins',value:9,x:30,y:30});
    const expected=JSON.parse(JSON.stringify(run));previewAction(expected,{type:'MOVE',dx:1,dy:0});
    await oc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(run)});
-   await op.goto(url+'?seed=77'+renderer);await op.waitForSelector('#phaser-stage[data-object-art="ready"][data-object-count="10"]');
+   await op.goto(url+'&seed=77'+renderer);await op.waitForSelector('#phaser-stage[data-object-art="ready"][data-object-count="10"]');
    await op.locator('#play-surface').focus();await op.keyboard.press('d');
    await op.waitForSelector('#phaser-stage[data-object-count="9"]');
    const actual=await op.evaluate(key=>JSON.parse(localStorage.getItem(key)),PREVIEW_SAVE_KEY);
    assert.equal(actual.hero.coins,7);assert.equal(actual.hero.coins,expected.hero.coins);assert.equal(actual.turn,expected.turn);assert.equal(actual.rngState,expected.rngState);assert.deepEqual(actual.items,expected.items);
    await op.evaluate(async()=>{await navigator.serviceWorker.ready;});await op.waitForFunction(()=>!!navigator.serviceWorker.controller);
    await oc.setOffline(true);await op.reload();await op.waitForSelector('#phaser-stage[data-object-art="ready"][data-object-count="9"]');
-   await op.goto(url+'?sprites=classic');await op.waitForSelector('#phaser-stage[data-object-art="classic"][data-object-count="0"]');await oc.close();
+   await op.goto(url+'&sprites=classic');await op.waitForSelector('#phaser-stage[data-object-art="classic"][data-object-count="0"]');await oc.close();
   }
   console.log('OBJECT_ART_BROWSER_OK: dez tipos, coleta real, visibilidade, WebGL/Canvas, offline e fallback.');
   // Compare the same run with all three terrain paths; offline texture and save parity.
@@ -379,13 +379,13 @@ async function verifyFonts(page){
    const ap=await ac.newPage();ap.on('pageerror',e=>errors.push(String(e)));
    const run=initialPreviewRun(77,3,'vigia');
    await ac.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(run)});
-   await ap.goto(url+'?seed=77'+renderer);await ap.waitForSelector('#phaser-stage[data-architecture="ready"]');
+   await ap.goto(url+'&seed=77'+renderer);await ap.waitForSelector('#phaser-stage[data-architecture="ready"]');
    const before=await ap.evaluate(key=>localStorage.getItem(key),PREVIEW_SAVE_KEY);
    await ap.evaluate(async()=>{await navigator.serviceWorker.ready;});await ap.waitForFunction(()=>!!navigator.serviceWorker.controller);
    await ac.setOffline(true);await ap.reload();await ap.waitForSelector('#phaser-stage[data-architecture="ready"]');
    await ap.evaluate(async()=>{const r=await fetch('./art/architecture.png');if(!r.ok)throw Error('architecture cache');});
-   await ap.goto(url+'?terrain=dressed'+renderer);await ap.waitForSelector('#phaser-stage[data-architecture="dressed"]');
-   await ap.goto(url+'?terrain=classic'+renderer);await ap.waitForSelector('#phaser-stage[data-architecture="classic"]');
+   await ap.goto(url+'&terrain=dressed'+renderer);await ap.waitForSelector('#phaser-stage[data-architecture="dressed"]');
+   await ap.goto(url+'&terrain=classic'+renderer);await ap.waitForSelector('#phaser-stage[data-architecture="classic"]');
    assert.equal(await ap.evaluate(key=>localStorage.getItem(key),PREVIEW_SAVE_KEY),before);
    await ac.close();
   }
@@ -396,7 +396,7 @@ async function verifyFonts(page){
   const hr=initialPreviewRun(77,1,'vigia');hr.hero.relics=['fang'];hr.pendingRelicOffer={source:'relicario',offers:['ash','omen'],selection:null,removing:[]};
   const expectedH=JSON.parse(JSON.stringify(hr));previewAction(expectedH,{type:'RELIC_SELECT',id:'ash'});
   await hc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(hr)});
-  await hp.goto(url+'?seed=77');await hp.waitForSelector('#item-selection:not(.hidden)');
+  await hp.goto(url+'&seed=77');await hp.waitForSelector('#item-selection:not(.hidden)');
   assert.equal(await hp.locator('.item-card[data-rarity="epic"] [data-heirloom-art="ash"]').count(),1);
   assert.equal(await hp.locator('.item-card[data-rarity="cursed"] [data-heirloom-art="omen"]').count(),1);
   const bg=await hp.locator('[data-heirloom-art="ash"]').evaluate(e=>getComputedStyle(e).backgroundImage);
@@ -412,7 +412,7 @@ async function verifyFonts(page){
   await hp.evaluate(async()=>{await navigator.serviceWorker.ready;});await hp.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await hc.setOffline(true);await hp.reload();await hp.waitForSelector('#heirloom-panel-body [data-synergy="presa-das-cinzas"]',{state:'attached'});
   await hp.evaluate(async()=>{const i=new Image();i.src='./art/heirlooms.png';await i.decode();});
-  await hp.goto(url+'?sprites=classic');await hp.waitForSelector('#heirloom-panel-body [data-synergy="presa-das-cinzas"]',{state:'attached'});
+  await hp.goto(url+'&sprites=classic');await hp.waitForSelector('#heirloom-panel-body [data-synergy="presa-das-cinzas"]',{state:'attached'});
   assert.equal(await hp.locator('#heirloom-panel-body [data-heirloom-art]').count(),0);
   await hc.close();
   console.log('HEIRLOOMS_BROWSER_OK: raridade, seleção real, equipamentos, sinergia, offline e fallback.');
@@ -421,7 +421,7 @@ async function verifyFonts(page){
   const soundRun=initialPreviewRun(77,1,'vigia');soundRun.map.fill(1);soundRun.seen.fill(true);soundRun.rooms=[];soundRun.items=[{kind:'coins',value:7,x:16,y:15}];soundRun.enemies=[];soundRun.shrine=null;soundRun.stairs={x:30,y:30};
   Object.assign(soundRun.hero,{x:15,y:15,coins:0,nextXP:99999});
   await soundContext.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(soundRun)});
-  await soundPage.goto(url+'?seed=77');await soundPage.waitForSelector('#phaser-stage[data-audio-state="locked"]');
+  await soundPage.goto(url+'&seed=77');await soundPage.waitForSelector('#phaser-stage[data-audio-state="locked"]');
   await soundPage.locator('#settings-toggle').click();await soundPage.waitForSelector('#phaser-stage[data-audio-state="ready"]');
   await soundPage.locator('#settings-resume').click();await soundPage.locator('#play-surface').focus();await soundPage.keyboard.press('d');
   await soundPage.waitForFunction(()=>Number(document.getElementById('phaser-stage').dataset.audioPlays)>=2);
@@ -449,7 +449,7 @@ async function verifyFonts(page){
   Object.assign(mr.hero,{x:15,y:15,hp:100,maxhp:100,nextXP:99999});
   mr.enemies=[{id:990,type:'boss',x:17,y:15,hp:106,maxhp:106,atk:13,def:3,stun:20,root:0,cd:0}];
   await mc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);if(!localStorage.getItem('carcaca_golzdov_phaser_audio_v1'))localStorage.setItem('carcaca_golzdov_phaser_audio_v1',JSON.stringify({master:70,sfx:0,music:35,muted:false}));},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(mr)});
-  await mp.goto(url+'?seed=77');await mp.waitForSelector('#phaser-stage[data-audio-state="locked"]');
+  await mp.goto(url+'&seed=77');await mp.waitForSelector('#phaser-stage[data-audio-state="locked"]');
   const ms=await mp.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY);
   await mp.locator('#settings-toggle').click();await mp.waitForSelector('#phaser-stage[data-audio-state="ready"]');
   await mp.locator('#settings-resume').click();await mp.waitForSelector('#phaser-stage[data-music-mode="boss"][data-music-floor="5"]');
