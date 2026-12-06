@@ -1,7 +1,7 @@
 import {FX_LABELS,nextFxLevel} from './preview-graphics.js';
 import {AUDIO_DEFAULT,nextVolume} from './preview-audio.js';
 /* P6B.1b: native modal, no access to save/RNG. Scene owns pause/restart. */
-export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChange=()=>{},getFxLevel=()=> 'high',getAudio=()=>AUDIO_DEFAULT,onAudioChange=()=>{}}={}){
+export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChange=()=>{},getFxLevel=()=> 'high',getAudio=()=>AUDIO_DEFAULT,onAudioChange=()=>{},onInventoryTab=()=>{}}={}){
  const dialog=doc.getElementById('settings-dialog');
  const toggle=doc.getElementById('settings-toggle');
  const menu=doc.getElementById('settings-menu');
@@ -13,6 +13,7 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  const manual=doc.getElementById('settings-help');
  const panels=doc.getElementById('settings-panels');
  const surface=doc.getElementById('play-surface');
+ const inventory=doc.getElementById('settings-inventory-view'),inventoryButton=doc.getElementById('settings-inventory'),inventoryBack=doc.getElementById('inventory-back'),inventoryResume=doc.getElementById('inventory-resume'),title=doc.getElementById('settings-title');
  const fx=doc.getElementById('settings-fx');
  const master=doc.getElementById('settings-audio-master'),sfx=doc.getElementById('settings-audio-sfx'),mute=doc.getElementById('settings-audio-mute'),music=doc.getElementById('settings-audio-music');
  const syncAudio=()=>{const p=getAudio();if(master)master.textContent='VOLUME GERAL: '+p.master+'%';if(sfx)sfx.textContent='EFEITOS SONOROS: '+p.sfx+'%';if(music)music.textContent='MÚSICA: '+p.music+'%';if(mute){mute.textContent=p.muted?'SOM: SILENCIADO':'SOM: ATIVO';mute.setAttribute('aria-pressed',String(p.muted));}};
@@ -22,7 +23,10 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  const listeners=[];
  const listen=(el,type,fn)=>{if(el){el.addEventListener(type,fn);listeners.push([el,type,fn]);}};
  const focus=node=>node?.focus?.({preventScroll:true});
- const reset=()=>{menu.hidden=false;confirm.hidden=true;};
+ const reset=()=>{menu.hidden=false;confirm.hidden=true;if(inventory)inventory.hidden=true;dialog.classList.remove('inventory-open');if(title)title.textContent='Configurações';};
+ const selectInventory=tab=>{for(const b of inventory?.querySelectorAll('[data-inventory-tab]')||[])b.setAttribute('aria-pressed',String(b.dataset.inventoryTab===tab));onInventoryTab(tab);};
+ const openInventory=()=>{if(!inventory)return;menu.hidden=true;confirm.hidden=true;inventory.hidden=false;dialog.classList.add('inventory-open');if(title)title.textContent='O Inventário dos Mortos';selectInventory('character');focus(inventory.querySelector('[data-inventory-tab="character"]'));};
+ const backInventory=()=>{reset();focus(inventoryButton);};
  const show=()=>{
   if(dialog.open)return;
   destination=null;reset();syncFx();syncAudio();dialog.showModal();
@@ -43,6 +47,11 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  listen(music,'click',()=>{const p=getAudio();onAudioChange({...p,music:nextVolume(p.music)});syncAudio();});
  listen(mute,'click',()=>{const p=getAudio();onAudioChange({...p,muted:!p.muted});syncAudio();});
  listen(dialog,'close',onClose);
+ listen(inventoryButton,'click',openInventory);
+ listen(inventoryBack,'click',backInventory);
+ listen(inventoryResume,'click',close);
+ for(const b of inventory?.querySelectorAll('[data-inventory-tab]')||[])listen(b,'click',()=>selectInventory(b.dataset.inventoryTab));
+ listen(dialog,'cancel',e=>{if(inventory&&!inventory.hidden){e.preventDefault();backInventory();}});
  listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();});
  listen(restart,'click',()=>{menu.hidden=true;confirm.hidden=false;focus(back);});
  listen(back,'click',()=>{reset();focus(restart);});
@@ -51,8 +60,11 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  listen(panels,'click',()=>{destination=doc.getElementById('expedition-details');close();});
  const pad=(latch)=>{
   if(!dialog.open)return;
-  if(latch.consume(1)||latch.consume(9)){close();return;}
-  const buttons=[...(confirm.hidden?menu:confirm).querySelectorAll('button:not([disabled]),a[href]')];
+  if(latch.consume(9)){close();return;}
+  const inInventory=inventory&&!inventory.hidden;
+  if(latch.consume(1)){if(inInventory)backInventory();else close();return;}
+  if(inInventory){const body=doc.getElementById('inventory-content');if(latch.consume(4)){body?.scrollBy({top:-150});return;}if(latch.consume(5)){body?.scrollBy({top:150});return;}}
+  const buttons=[...(inInventory?inventory:confirm.hidden?menu:confirm).querySelectorAll('button:not([disabled]),a[href]')];
   if(!buttons.length)return;
   const i=buttons.indexOf(doc.activeElement);
   if(latch.consume(12)||latch.consume(14)){focus(buttons[(Math.max(0,i)-1+buttons.length)%buttons.length]);return;}

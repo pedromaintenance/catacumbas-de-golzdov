@@ -48,7 +48,18 @@ function monitor(p){p.on('pageerror',e=>report.errors.push(String(e)));p.on('req
    const focused=await p.evaluate(()=>document.activeElement?.id);assert.equal(focused,'settings-resume');
    if(!touch){await p.keyboard.press('Tab');assert.ok(await p.evaluate(()=>document.getElementById('settings-dialog').contains(document.activeElement)));}
    await p.locator('#settings-resume')[touch?'tap':'click']();
-   assert.equal(await p.evaluate(()=>document.activeElement?.id),'play-surface');
+   await p.waitForFunction(()=>document.activeElement?.id==='play-surface');
+   const inventorySave=await p.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY);
+   await p.locator('#settings-toggle')[touch?'tap':'click']();await p.locator('#settings-inventory')[touch?'tap':'click']();
+   await p.waitForSelector('#inventory-content[data-inventory-tab="character"]');
+   await snapshot(p,name+'-ficha');await audit(p,name+'-ficha');
+   for(const tab of ['equipment','skills','journal','map']){
+    await p.locator('[data-inventory-tab="'+tab+'"]')[touch?'tap':'click']();
+    await p.waitForSelector('#inventory-content[data-inventory-tab="'+tab+'"]');
+    if(tab==='map'){assert.equal(await p.locator('canvas.inventory-map').count(),1);await snapshot(p,name+'-minimapa');}
+   }
+   await p.locator('#inventory-resume')[touch?'tap':'click']();await p.waitForFunction(()=>document.activeElement?.id==='play-surface');
+   assert.equal(await p.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY),inventorySave);
    if(!touch){
     await p.locator('#settings-toggle').click();await p.locator('#settings-panels').click();
     await p.locator('#heirloom-panel').evaluate(e=>{e.open=true;});await p.locator('#heirloom-panel').scrollIntoViewIfNeeded();
