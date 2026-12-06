@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 test('P6C.1a: separate persistent audio preferences, valid ranges',async()=>{
  const m=await import('../phaser-src/src/preview-audio.js'),data=new Map(),s={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
- assert.deepEqual(m.readAudio(s),m.AUDIO_DEFAULT);m.writeAudio(s,{master:200,sfx:-1,muted:true});assert.deepEqual(m.readAudio(s),{master:100,sfx:0,muted:true});assert.deepEqual([...data.keys()],[m.AUDIO_KEY]);assert.equal(m.nextVolume(100),0);
+ assert.deepEqual(m.readAudio(s),m.AUDIO_DEFAULT);m.writeAudio(s,{master:200,sfx:-1,muted:true});assert.deepEqual(m.readAudio(s),{master:100,sfx:0,music:35,muted:true});assert.deepEqual([...data.keys()],[m.AUDIO_KEY]);assert.equal(m.nextVolume(100),0);
  assert.deepEqual(m.normalizeAudio({master:NaN,sfx:'50'}),m.AUDIO_DEFAULT);
 });
 test('P6C.1a: sound plan uses actual visible events, no RNG or state mutation',async()=>{

@@ -1,12 +1,13 @@
 /* P6C.1a — original short synthesized SFX. Presentation only; no gameplay RNG.
  * Direct Web Audio avoids binary sound assets and an additional library.
  * One context, bounded voices, no automatic playback before trusted input. */
+import {createMusicLayer} from './preview-music.js';
 export const AUDIO_KEY='carcaca_golzdov_phaser_audio_v1';
-export const AUDIO_DEFAULT=Object.freeze({master:70,sfx:65,muted:false});
+export const AUDIO_DEFAULT=Object.freeze({master:70,sfx:65,music:35,muted:false});
 export const AUDIO_LEVELS=Object.freeze([0,25,50,65,70,75,100]);
 export function normalizeAudio(value){
  const v=value||{},clamp=(n,d)=>typeof n==='number'&&Number.isFinite(n)?Math.max(0,Math.min(100,Math.round(n))):d;
- return {master:clamp(v.master,70),sfx:clamp(v.sfx,65),muted:v.muted===true};
+ return {master:clamp(v.master,70),sfx:clamp(v.sfx,65),music:clamp(v.music,35),muted:v.muted===true};
 }
 export function readAudio(storage){try{return normalizeAudio(JSON.parse(storage?.getItem(AUDIO_KEY)||'null'));}catch(_){return {...AUDIO_DEFAULT};}}
 export function writeAudio(storage,value){try{storage?.setItem(AUDIO_KEY,JSON.stringify(normalizeAudio(value)));}catch(_){}}
@@ -65,15 +66,15 @@ export function audioCues(before,run,action,result,visible,w=35,h=35){
  return out.sort((a,b)=>b.priority-a.priority).slice(0,MAX_CUES).map(x=>x.cue);
 }
 export function createPreviewAudio(win,doc,stage,storage){
- let prefs=readAudio(storage),ctx=null,bus=null,noise=null,closed=false,voices=new Set(),last=0,mode='locked';
- const mark=()=>{if(stage){stage.dataset.audioState=mode;stage.dataset.audioVoices=String(voices.size);stage.dataset.audioPlays=String(last);}};
+ let prefs=readAudio(storage),ctx=null,bus=null,noise=null,music=null,closed=false,voices=new Set(),last=0,mode='locked';
+ const mark=()=>{if(stage&&!closed){stage.dataset.audioState=mode;stage.dataset.audioVoices=String(voices.size);stage.dataset.audioPlays=String(last);}};
  const clear=()=>{for(const v of voices){try{v.stop();v.disconnect();}catch(_){}}voices.clear();mark();};
- const gain=()=>{if(bus&&ctx)bus.gain.setValueAtTime(prefs.muted?0:prefs.master*prefs.sfx/10000,ctx.currentTime);};
+ const gain=()=>{if(bus&&ctx)bus.gain.setValueAtTime(prefs.muted?0:prefs.master*prefs.sfx/10000,ctx.currentTime);music?.volume(prefs.muted?0:prefs.master*prefs.music/10000);};
  const unlock=()=>{
-  if(closed||doc.hidden||prefs.muted||!prefs.master||!prefs.sfx)return Promise.resolve(false);
+  if(closed||doc.hidden||prefs.muted||!prefs.master||(!prefs.sfx&&!prefs.music))return Promise.resolve(false);
   try{
    if(!ctx){const C=win.AudioContext||win.webkitAudioContext;if(!C){mode='unavailable';mark();return Promise.resolve(false);}
-    ctx=new C();bus=ctx.createGain();bus.connect(ctx.destination);gain();
+    ctx=new C();bus=ctx.createGain();bus.connect(ctx.destination);music=createMusicLayer(ctx,stage);gain();
     noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.7),ctx.sampleRate);
     const data=noise.getChannelData(0);let seed=0x5721b3d7;
     for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=seed/2147483648-1;}
@@ -83,7 +84,7 @@ export function createPreviewAudio(win,doc,stage,storage){
  };
  const gesture=e=>{if(e.isTrusted)void unlock();};
  doc.addEventListener('pointerdown',gesture,true);doc.addEventListener('keydown',gesture,true);
- const visibility=()=>{if(doc.hidden)clear();};
+ const visibility=()=>{if(doc.hidden){clear();music?.stop();}};
  doc.addEventListener('visibilitychange',visibility);
  mark();
  const play=(cues)=>{
@@ -106,6 +107,6 @@ export function createPreviewAudio(win,doc,stage,storage){
   }
   mark();return count;
  };
- return {get prefs(){return {...prefs};},unlock,play,clear,setPrefs(value){prefs=normalizeAudio(value);writeAudio(storage,prefs);gain();if(prefs.muted||!prefs.master||!prefs.sfx)clear();},
-  destroy(){closed=true;clear();doc.removeEventListener('pointerdown',gesture,true);doc.removeEventListener('keydown',gesture,true);doc.removeEventListener('visibilitychange',visibility);if(ctx)void Promise.resolve(ctx.close()).catch(()=>{});if(stage)for(const k of ['audioState','audioVoices','audioPlays','audioLast'])delete stage.dataset[k];}};
+ return {get prefs(){return {...prefs};},unlock,play,clear,stopMusic(){music?.stop();},updateMusic(floor,mood,blocked){music?.update(floor,mood,!blocked&&!doc.hidden&&!prefs.muted&&prefs.master>0&&prefs.music>0);},setPrefs(value){prefs=normalizeAudio(value);writeAudio(storage,prefs);gain();if(prefs.muted||!prefs.master||!prefs.sfx)clear();if(prefs.muted||!prefs.master||!prefs.music)music?.stop();},
+  destroy(){closed=true;clear();music?.destroy();doc.removeEventListener('pointerdown',gesture,true);doc.removeEventListener('keydown',gesture,true);doc.removeEventListener('visibilitychange',visibility);if(ctx)void Promise.resolve(ctx.close()).catch(()=>{});if(stage)for(const k of ['audioState','audioVoices','audioPlays','audioLast'])delete stage.dataset[k];}};
 }

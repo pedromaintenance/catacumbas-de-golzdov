@@ -29,6 +29,7 @@ import {objectSheet} from '../preview-objects.js';
 import {architectureSheet,architectureEnabled} from '../preview-architecture.js';
 import {syncEquipmentPanel,heirloomEnabled} from '../preview-heirlooms.js';
 import {createPreviewAudio,audioCues} from '../preview-audio.js';
+import {musicMood,combatMusicEvent} from '../preview-music.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -77,6 +78,7 @@ export class DungeonScene extends Phaser.Scene{
   this.atmosphere=installAtmosphereFilter(this.cameras.main,this.game.renderer.type===Phaser.WEBGL,this.atmosphereEnabled);
   const stage=el('phaser-stage');
   this.audio=createPreviewAudio(window,document,stage,storage());
+  this.musicCombatUntil=0;this.musicNextCheck=0;
   if(stage)stage.dataset.lighting=this.atmosphere.mode;
   this.dressedTerrain=dressedTerrainEnabled(location.search);
   this.architecture=architectureSheet(this,architectureEnabled(location.search));
@@ -96,7 +98,7 @@ export class DungeonScene extends Phaser.Scene{
   const resize=()=>this.cameras.main.setZoom(Math.max(.85,Math.min(1.6,this.scale.width/650)));
   resize();this.scale.on('resize',resize);
   this.settings=initPreviewSettings(document,{
-   onOpen:()=>{this.audio.clear();this.cancelAutoRoute();this.aim=null;this.syncAim();this.clearCombatFeedback();this.ambient.clear();this.heroPilot.reset();},
+   onOpen:()=>{this.audio.clear();this.audio.stopMusic();this.cancelAutoRoute();this.aim=null;this.syncAim();this.clearCombatFeedback();this.ambient.clear();this.heroPilot.reset();},
    onRestart:()=>this.restart(),
    getAudio:()=>this.audio.prefs,
    onAudioChange:prefs=>{this.audio.setPrefs(prefs);void this.audio.unlock().then(ok=>{if(ok)this.audio?.play(['select']);});},
@@ -306,6 +308,7 @@ export class DungeonScene extends Phaser.Scene{
  }
  chooseClass(classId){
   if(!PREVIEW_CLASSES[classId])return;
+  this.audio?.stopMusic();this.musicCombatUntil=0;
   this.clearCombatFeedback();
   if(el('combat-status'))el('combat-status').textContent='Nenhum confronto registrado nesta expedição.';
   clearPreview(storage());
@@ -319,7 +322,7 @@ export class DungeonScene extends Phaser.Scene{
   this.draw();this.sync();this.audio?.play(['confirm']);
  }
  restart(){
-  this.audio?.clear();
+  this.audio?.clear();this.audio?.stopMusic();this.musicCombatUntil=0;
   this.clearCombatFeedback();
   // Abrir a seleção não apaga a campanha; só escolher uma classe o faz.
   this.cancelAutoRoute();this.aim=null;this.classPickerIndex=0;
@@ -395,6 +398,9 @@ export class DungeonScene extends Phaser.Scene{
   this.draw(result.events);this.sync();
   this.heroPilot?.react(priorHero,this.run,action,result,this.currentFxLevel()!=='off');
   this.showCombatFeedback(result.events);
+  if(priorHero.floor!==this.run.floor)this.musicCombatUntil=0;
+  if(combatMusicEvent(result.events,this.visible,WIDTH,HEIGHT))this.musicCombatUntil=this.time.now+4500;
+  this.musicNextCheck=0;
   this.audio?.play(audioCues(priorHero,this.run,action,result,this.visible,WIDTH,HEIGHT));
   return result;
  }
@@ -692,6 +698,11 @@ export class DungeonScene extends Phaser.Scene{
   list.querySelector('button')?.focus({preventScroll:true});
  }
  update(time){
+  if(time>=this.musicNextCheck){
+   this.musicNextCheck=time+200;
+   const paused=document.hidden||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active();
+   this.audio?.updateMusic(this.run.floor,musicMood(this.run,this.visible,time<this.musicCombatUntil,WIDTH,HEIGHT),paused);
+  }
   this.bestiary?.update(time,document.hidden||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active(),this.currentFxLevel()!=='off');
   this.heroPilot?.update(time,document.hidden||this.settings?.open||this.classSelectionOpen||(!this.run.over&&(!!this.run.pendingTalentChoices?.length||this.itemUI.active())),this.currentFxLevel()!=='off');
   this.ambient?.update(time,document.hidden||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active());

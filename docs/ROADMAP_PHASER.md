@@ -820,7 +820,14 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 
 ## P6C.1a — Os Ecos da Medula
 
-- [x] Biblioteca de 26 SFX sintetizados originais (formas de onda, ruído filtrado, envelopes), sem arquivos externos, sem CDN nem dependência. Escolha Web Audio nativa diretamente, em vez de Phaser Sound/Howler, para sintetizar os sons sem downloads. Música/ambiência ficam para P6C.1b.
+- [x] Biblioteca de 27 SFX sintetizados originais (formas de onda, ruído filtrado, envelopes), sem arquivos externos, sem CDN nem dependência. Escolha Web Audio nativa diretamente, em vez de Phaser Sound/Howler, para sintetizar os sons sem downloads. Música/ambiência ficam para P6C.1b.
 - [x] Eventos reais de ataque, conjuração, impacto, esquiva, morte, passos, coleta, poção, relíquia, altar/escada, ascensão, mercador e confirmação. Evento aditivo loot-collected; sem mudança nas regras, RNG ou saves. Até 4 cues por ação e 12 vozes simultâneas; eventos de inimigos fora da visão não geram sons posicionais. Desbloqueio por gesto exigido pelo navegador (Xbox pode exigir primeiro toque/tecla). Limpa vozes ao ocultar página, silenciar, pausar/reiniciar e destruir.
 - [x] Volume geral 70%, efeitos 65%, mute, persistência independente; botões acessíveis no menu. Sem música ainda. Testes de projeção, preferências, coleta e smoke de áudio real/offline. Corrige QA do PR #62: esperar modal oculto anexado, não visível.
-- [ ] CI completo, escuta/homologação física e mixagem. Próximo P6C.1b — música/ambiência adaptativa.
+- [x] CI completo: 240 testes e Chromium (PR #62). Escuta/homologação física e mixagem pendentes. Próximo P6C.1b — música/ambiência adaptativa.
+
+## P6C.1b — A Sinfonia dos Sepultados
+
+- [x] Cinco paisagens sonoras originais sintetizadas em Web Audio (drones, intervalos, timbres e pulsação), cinco estados de tensão: exploração, ameaça visível, combate recente (4,5s), vida crítica (≤25%) e chefe visível. Prioridade chefe > crítico > combate > ameaça > exploração. Sem narrativas faladas, samples, gravações de água ou corais reais: timbres abstratos, primeira versão musical.
+- [x] Mesmo AudioContext dos SFX; três osciladores audíveis e um LFO por banco, até dois bancos em crossfade de 1,25s (8 osciladores, 6 audíveis), sem RNG nem alteração da run. Pausa/ocultação/seleção/encerramento/mute interrompem música; controle independente (35% inicial) e migração da preferência anterior. SFX zero não impede música. Sem dependência/arquivo externo.
+- [x] Testes de catálogo, projeção, limites, descarte e preferências; smoke de desbloqueio, exploração, chefe visível, música sem SFX, pausa e offline. Sem alterar o save.
+- [ ] CI final, escuta e mixagem em hardware real. Próximo: P6D.1 — qualidade, desempenho e consolidação de testes (Playwright já integrado parcialmente).
