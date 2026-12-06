@@ -25,7 +25,7 @@ function drawFloor(c,floor,cx,cy,tile,x,y,theme,seenNow){const q=seeded(x,y,floo
 function drawWall(c,floor,cx,cy,tile,x,y,theme,seenNow){const u=tile,q=seeded(x,y,floor);c.fillStyle='#16171c';c.fillRect(cx,cy,u+1,u+1);c.fillStyle=theme.wall;c.fillRect(cx+u*.04,cy+u*.04,u*.92,u*.73);c.fillStyle=theme.light;c.fillRect(cx+u*.08,cy+u*.07,u*.85,u*.105);c.fillStyle='#11131b';c.fillRect(cx+u*.04,cy+u*.76,u*.92,u*.2);c.strokeStyle='#161719a0';c.lineWidth=1;c.beginPath();c.moveTo(cx+u*(q>.5?.5:.35),cy+u*.15);c.lineTo(cx+u*(q>.5?.5:.35),cy+u*.76);c.stroke();if(q>.79){c.fillStyle='#9f8b7a50';c.fillRect(cx+u*.6,cy+u*.36,u*.11,u*.2);}if(!seenNow){c.fillStyle='#050608bb';c.fillRect(cx,cy,u,u);}}
 
 const cell=(x,y,w)=>y*w+x;
-export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=false){
+export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=false,animatedTypes=null){
   const width=35,height=35,theme=THEMES[run.floor-1]||THEMES[0];
   c.clearRect(0,0,width*tile,height*tile);
   c.fillStyle='#090b10';c.fillRect(0,0,width*tile,height*tile);
@@ -54,7 +54,7 @@ export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=fals
   }
   for(const e of run.enemies)if(e.hp>0&&visible.has(cell(e.x,e.y,width))){
     const x=(e.x+.5)*tile,y=(e.y+.5)*tile;
-    drawSprite(c,run.hero,e.type,x,y,0,tile);
+    if(!animatedTypes?.has(e.type))drawSprite(c,run.hero,e.type,x,y,0,tile);
     if(e.hp<e.maxhp||e.type==='boss'){
       c.fillStyle='#140e16';c.fillRect(x-tile*.38,y-tile*.48,tile*.76,3);
       c.fillStyle=e.type==='boss'?'#e05d76':'#bb777d';

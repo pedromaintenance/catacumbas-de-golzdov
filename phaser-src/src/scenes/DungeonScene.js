@@ -24,6 +24,7 @@ import {createArcaneEffects} from '../preview-arcane-effects.js';
 import {readFxLevel,writeFxLevel,effectiveFxLevel,FX_BUDGETS} from '../preview-graphics.js';
 import {ambientPlan,createAmbientLayer} from '../preview-ambient.js';
 import {createHeroPilot,vigiaEnabled,snapshotHero} from '../preview-vigia.js';
+import {createBestiary} from '../preview-bestiary.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -80,6 +81,7 @@ export class DungeonScene extends Phaser.Scene{
   this.motionPreference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   this.ambient=createAmbientLayer(this,stage,TILE);
   this.heroPilot=createHeroPilot(this,this.hero,stage,TILE,vigiaEnabled(location.search));
+  this.bestiary=createBestiary(this,stage,TILE,vigiaEnabled(location.search));
   const motionChanged=()=>{this.clearCombatFeedback();this.refreshAmbient();};
   this.motionPreference?.addEventListener?.('change',motionChanged);
   const resize=()=>this.cameras.main.setZoom(Math.max(.85,Math.min(1.6,this.scale.width/650)));
@@ -236,6 +238,7 @@ export class DungeonScene extends Phaser.Scene{
    this.motionPreference?.removeEventListener?.('change',motionChanged);
    this.ambient?.destroy();
    this.heroPilot?.destroy();
+   this.bestiary?.destroy();
    talentList?.removeEventListener('click',onTalentClick);
    chronicleToggle?.removeEventListener('click',onChronicleToggle);
    threatToggle?.removeEventListener('click',onThreatToggle);
@@ -375,7 +378,7 @@ export class DungeonScene extends Phaser.Scene{
   ].includes(result.status))savePreview(storage(),this.run);
   if(result.status==='blocked')this.report('Uma parede de ossos impede a passagem.');
   if(result.status==='out-of-range')this.report('O inimigo está fora do alcance.');
-  this.draw();this.sync();
+  this.draw(result.events);this.sync();
   this.heroPilot?.react(priorHero,this.run,action,result,this.currentFxLevel()!=='off');
   this.showCombatFeedback(result.events);
   return result;
@@ -452,8 +455,9 @@ export class DungeonScene extends Phaser.Scene{
   const level=this.currentFxLevel();
   this.ambient?.setPlan(ambientPlan(this.run,this.visible,WIDTH,HEIGHT,level,this.dressedTerrain,this.atmosphereEnabled),level);
  }
- draw(){
-  drawClassicMap(this.worldCtx,this.run,this.visible,TILE,this.atmosphereEnabled,this.dressedTerrain);
+ draw(events=[]){
+  this.bestiary?.sync(this.run,this.visible,WIDTH,HEIGHT,events,this.currentFxLevel()!=='off');
+  drawClassicMap(this.worldCtx,this.run,this.visible,TILE,this.atmosphereEnabled,this.dressedTerrain,this.bestiary?.available);
   this.textures.get('classic-world-p3').refresh();
   drawClassicHero(this.heroCtx,this.run.hero);
   this.textures.get('classic-hero-p3').refresh();
@@ -671,6 +675,7 @@ export class DungeonScene extends Phaser.Scene{
   list.querySelector('button')?.focus({preventScroll:true});
  }
  update(time){
+  this.bestiary?.update(time,document.hidden||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active(),this.currentFxLevel()!=='off');
   this.heroPilot?.update(time,document.hidden||this.settings?.open||this.classSelectionOpen||(!this.run.over&&(!!this.run.pendingTalentChoices?.length||this.itemUI.active())),this.currentFxLevel()!=='off');
   this.ambient?.update(time,document.hidden||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active());
   const gamepad=navigator.getGamepads?.()?.find(p=>p&&p.connected);

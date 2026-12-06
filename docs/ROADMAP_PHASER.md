@@ -782,3 +782,9 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Controlador compartilhado de apresentação, sem alterações de lógica; fallback por classe se atlas indisponível, opção sprites=classic, movimento reduzido e pausa. Cache de todos os atlas. Mantida API piloto para testes anteriores.
 - [x] Correção da validação anterior: URLs blob: da mesma origem (geradas localmente pelo loader Phaser) não são conexões externas; demais origens continuam proibidas. O smoke anterior confirmou VIGIA_ATLAS_BROWSER_OK, mas falhou na asserção de rede. Integrar ambos os ciclos no PR #58 somente após CI completo.
 - [ ] CI final, homologação estética/física. Próximo: P6B.3b.2 — criaturas e monstros.
+
+## P6B.3b.2 — O Bestiário dos Sepultados
+
+- [x] Atlas original de 140 quadros, sete criaturas, cinco animações; gerador reproduzível.
+- [x] Renderização nativa Phaser de monstros visíveis, eventos de movimento/ataque/dano/morte, fallback clássico por espécie, sem alteração de IA, RNG ou atributos. Chefe permanece clássico. Cache offline.
+- [ ] CI final e homologação estética/física. Próximo: Escrivão Sem Nome.

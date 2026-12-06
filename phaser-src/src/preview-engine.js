@@ -87,7 +87,7 @@ function relicEvent(run,event,details,events){
 function applyDamage(run,enemy,damage,label,events,source='effect',critical=false){
  if(!enemy||enemy.hp<=0)return;
  const beforeHp=enemy.hp;
- const foe={id:enemy.id,x:enemy.x,y:enemy.y,name:ENEMIES[enemy.type]?.name||enemy.type};
+ const foe={id:enemy.id,enemyType:enemy.type,x:enemy.x,y:enemy.y,name:ENEMIES[enemy.type]?.name||enemy.type};
  const impacts=host.GolzdovCombat.damageEnemy(run,enemy,damage,label,ENEMIES,source);
  const dealt=Math.max(0,beforeHp-enemy.hp);
  if(dealt>0&&source==='burn')events.push({type:'arcane-state',state:'smolder',x:foe.x,y:foe.y});
@@ -181,11 +181,13 @@ function damageHero(run,value,message,events){
  }
 }
 function enemyStep(run,e,events){
- return host.GolzdovEnemies.step(run,e,ENEMIES,{
+ const before={x:e.x,y:e.y};
+ const result=host.GolzdovEnemies.step(run,e,ENEMIES,{
   walkable:(x,y)=>cell(run,x,y),
   lineClear:(x0,y0,x1,y1)=>host.GolzdovNavigation.lineClear(run.map,WIDTH,HEIGHT,x0,y0,x1,y1),
   enemyAt:(x,y)=>run.enemies.find(q=>q.hp>0&&q.x===x&&q.y===y),
   onMelee:(foe)=>{
+   events.push({type:'monster-motion',id:foe.id,clip:'attack',x:foe.x,y:foe.y});
    const roll=host.GolzdovCombat.enemyMelee(run,foe);
    if(roll.dodge){
     note(run,'Você esquiva de '+ENEMIES[foe.type].name+'.',events);
@@ -193,8 +195,10 @@ function enemyStep(run,e,events){
     relicEvent(run,'onDodge',{enemy:foe},events);
    }else damageHero(run,roll.damage,ENEMIES[foe.type].name+' atinge você.',events);
   },
-  onReceiveDamage:(damage,message)=>damageHero(run,damage,message,events)
+  onReceiveDamage:(damage,message)=>{events.push({type:'monster-motion',id:e.id,clip:'attack',x:e.x,y:e.y});damageHero(run,damage,message,events);}
  });
+ if(before.x!==e.x||before.y!==e.y)events.push({type:'monster-motion',id:e.id,clip:'walk',x:e.x,y:e.y});
+ return result;
 }
 function stepWorld(run,events){
  host.GolzdovTurns.advance(run,{
