@@ -27,6 +27,8 @@ import {createHeroPilot,vigiaEnabled,snapshotHero} from '../preview-vigia.js';
 import {createBestiary} from '../preview-bestiary.js';
 import {objectSheet} from '../preview-objects.js';
 import {architectureSheet,architectureEnabled} from '../preview-architecture.js';
+import {syncEquipmentPanel,heirloomEnabled} from '../preview-heirlooms.js';
+import {createPreviewAudio,audioCues} from '../preview-audio.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -74,6 +76,7 @@ export class DungeonScene extends Phaser.Scene{
   this.atmosphereEnabled=lightingEnabled(location.search);
   this.atmosphere=installAtmosphereFilter(this.cameras.main,this.game.renderer.type===Phaser.WEBGL,this.atmosphereEnabled);
   const stage=el('phaser-stage');
+  this.audio=createPreviewAudio(window,document,stage,storage());
   if(stage)stage.dataset.lighting=this.atmosphere.mode;
   this.dressedTerrain=dressedTerrainEnabled(location.search);
   this.architecture=architectureSheet(this,architectureEnabled(location.search));
@@ -93,8 +96,10 @@ export class DungeonScene extends Phaser.Scene{
   const resize=()=>this.cameras.main.setZoom(Math.max(.85,Math.min(1.6,this.scale.width/650)));
   resize();this.scale.on('resize',resize);
   this.settings=initPreviewSettings(document,{
-   onOpen:()=>{this.cancelAutoRoute();this.aim=null;this.syncAim();this.clearCombatFeedback();this.ambient.clear();this.heroPilot.reset();},
+   onOpen:()=>{this.audio.clear();this.cancelAutoRoute();this.aim=null;this.syncAim();this.clearCombatFeedback();this.ambient.clear();this.heroPilot.reset();},
    onRestart:()=>this.restart(),
+   getAudio:()=>this.audio.prefs,
+   onAudioChange:prefs=>{this.audio.setPrefs(prefs);void this.audio.unlock().then(ok=>{if(ok)this.audio?.play(['select']);});},
    getFxLevel:()=>this.fxLevel,
    onFxChange:level=>{this.fxLevel=level;writeFxLevel(storage(),level);this.clearCombatFeedback();this.refreshAmbient();}
   });
@@ -231,6 +236,7 @@ export class DungeonScene extends Phaser.Scene{
   finalChoices?.addEventListener('click',onEndingClick);
   this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{
    this.settings?.destroy();
+   this.audio?.destroy();
    document.removeEventListener('keydown',onKey);
    for(const [button,listener] of buttons)button.removeEventListener('click',listener);
    for(const [button,listener] of classButtons)button.removeEventListener('click',listener);
@@ -310,9 +316,10 @@ export class DungeonScene extends Phaser.Scene{
   this.talentSelectedIndex=0;this.lastTalentKey='';this.finalSelectedIndex=0;
   this.syncClassPicker();
   savePreview(storage(),this.run);
-  this.draw();this.sync();
+  this.draw();this.sync();this.audio?.play(['confirm']);
  }
  restart(){
+  this.audio?.clear();
   this.clearCombatFeedback();
   // Abrir a seleção não apaga a campanha; só escolher uma classe o faz.
   this.cancelAutoRoute();this.aim=null;this.classPickerIndex=0;
@@ -388,6 +395,7 @@ export class DungeonScene extends Phaser.Scene{
   this.draw(result.events);this.sync();
   this.heroPilot?.react(priorHero,this.run,action,result,this.currentFxLevel()!=='off');
   this.showCombatFeedback(result.events);
+  this.audio?.play(audioCues(priorHero,this.run,action,result,this.visible,WIDTH,HEIGHT));
   return result;
  }
  beginAutoRoute(path,x,y){
@@ -532,6 +540,7 @@ export class DungeonScene extends Phaser.Scene{
   const klass=PREVIEW_CLASSES[p.classId]||PREVIEW_CLASSES.vigia;
   if(el('hero-class'))el('hero-class').textContent=klass.name;
   if(el('hero-weapon'))el('hero-weapon').textContent=klass.weapon;
+  syncEquipmentPanel(document,p,heirloomEnabled(location.search));
   for(let which=0;which<2;which++){
    const skill=klass.skills[which],btn=el('skill'+which+'-button');
    if(btn){setBoneLabel(btn,skillBoneIcon(p.classId,which),skill.short+' · '+skill.cost+'✧');btn.disabled=g.over||!!g.pendingTalentChoices?.length||p.mana<skill.cost;}

@@ -469,3 +469,27 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
  .play-surface .aim-hint{min-width:0;overflow-wrap:anywhere;font-size:9px;padding:5px 4px}
  .play-surface .actions{padding-bottom:3px}
 }
+
+/* P6B.3b.6: local, noninteractive pixel illustrations. Keep text and SVG fallback. */
+.heirloom-art{display:inline-block;flex:none!important;width:48px;height:48px;vertical-align:middle;
+ background-image:url('/art/heirlooms.png');background-size:500% 400%;background-repeat:no-repeat;
+ image-rendering:pixelated;border-radius:6px;background-color:#17141c;box-shadow:inset 0 0 0 1px #75616c66}
+.item-card strong .heirloom-art{margin-inline-end:8px}
+.item-card .heirloom-rarity{font:600 10px/1.4 var(--font-tech);letter-spacing:.05em;color:var(--heirloom-color,#d9b081)}
+[data-rarity="common"]{--heirloom-color:#c5bcb0}
+[data-rarity="rare"]{--heirloom-color:#8fbdad}
+[data-rarity="epic"]{--heirloom-color:#cba2e3}
+[data-rarity="cursed"]{--heirloom-color:#e18b8c}
+[data-rarity="ancestral"]{--heirloom-color:#e6c27e}
+.item-card[data-rarity]{border-color:var(--heirloom-color);box-shadow:inset 3px 0 0 var(--heirloom-color)}
+.heirloom-panel{padding:12px;border:1px solid #695461;background:#211b25;border-radius:7px;color:#ead5b7}
+.heirloom-panel summary{cursor:pointer;font:600 12px/1.5 var(--font-tech);color:#e1bf91}
+#heirloom-panel-body{display:grid;gap:7px;padding-top:8px}
+.heirloom-subheading{font:600 11px/1.4 var(--font-tech);color:#d9b081;margin:6px 0 0}
+.heirloom-entry{display:flex;gap:10px;align-items:center;padding:8px;border:1px solid #695461;border-left:3px solid var(--heirloom-color,#695461);border-radius:5px;background:#302936}
+.heirloom-copy{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.heirloom-copy strong,.heirloom-synergy strong{font:700 15px/1.3 var(--font-story);color:#ecd4b4}
+.heirloom-meta{font:600 10px/1.3 var(--font-tech);color:var(--heirloom-color,#c8b29b)}
+.heirloom-copy p,.heirloom-synergy p,.heirloom-empty{font:400 14px/1.35 var(--font-story);margin:0;color:#c6b6b7}
+.heirloom-synergy{padding:8px;border:1px solid #8fbdad70;border-radius:5px;background:#26352e}
+@media (max-width:650px), (pointer:coarse) and (orientation:landscape){.item-card strong .heirloom-art{width:36px;height:36px;margin-inline-end:6px}}

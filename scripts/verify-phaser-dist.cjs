@@ -70,3 +70,7 @@ console.log('OBJECT_ART_DIST_OK: 10 frames, '+objectPng.length+' bytes; cache co
 assert.ok(artwork.includes('./art/architecture.png'));assert.ok(worker.includes('./art/architecture.png'));
 const archPng=fs.readFileSync(path.join(dist,'art/architecture.png'));assert.equal(archPng.readUInt32BE(16),96);assert.equal(archPng.readUInt32BE(20),960);
 console.log('ARCHITECTURE_DIST_OK: 10 continuous textures, '+archPng.length+' bytes; cache completo.');
+
+assert.ok(artwork.includes('./art/heirlooms.png'));assert.ok(worker.includes('./art/heirlooms.png'));
+const heirloomPng=fs.readFileSync(path.join(dist,'art/heirlooms.png'));assert.equal(heirloomPng.readUInt32BE(16),160);assert.equal(heirloomPng.readUInt32BE(20),128);
+console.log('HEIRLOOMS_DIST_OK: 20 frames; cache completo.');

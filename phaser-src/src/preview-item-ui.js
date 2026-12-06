@@ -5,6 +5,7 @@ import {availablePreviewRelics,relicById} from './preview-relics.js';
 import {PREVIEW_SHOP_GOODS} from './preview-shop.js';
 import {previewBackChoiceIndex} from './preview-pad-latch.js';
 import {setBoneLabel,itemBoneIcon} from './preview-bone-icons.js';
+import {choiceHeirloom,makeHeirloomArt,heirloomEnabled} from './preview-heirlooms.js';
 const el=id=>document.getElementById(id);
 export class PreviewItemUI{
  constructor(scene){
@@ -107,6 +108,17 @@ export class PreviewItemUI{
    setBoneLabel(strong,itemBoneIcon(item),item.title.replace(/^[✚♥✧⚔◆✥×←↓◈] /u,''));
    const summary=document.createElement('span');summary.textContent=item.desc;
    const number=document.createElement('b');number.textContent=(i+1)+' · ESCOLHER';
+   const visual=choiceHeirloom(item,run);
+   if(visual){
+    const art=makeHeirloomArt(document,visual.id,heirloomEnabled(window.location.search));
+    if(art)strong.prepend(art);
+    if(visual.info){
+     button.dataset.rarity=visual.info.rarity;
+     const rarity=document.createElement('small');rarity.className='heirloom-rarity';
+     rarity.textContent=visual.info.name+' · '+visual.info.slots+' espaço(s)';
+     button.append(rarity);
+    }
+   }
    button.append(strong,summary,number);this.list.append(button);
   }
   this.highlight();
