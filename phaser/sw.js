@@ -2,7 +2,7 @@
  * Gerado com assets da build. Não administra o cache do Golzdov clássico.
  */
 const PREFIX='golzdov-phaser-offline-';
-const CACHE=PREFIX+'32cc4430266e';
+const CACHE=PREFIX+'19905a5cf0ff';
 const PRECACHE=[
   "./",
   "./index.html",
@@ -10,7 +10,7 @@ const PRECACHE=[
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./assets/index-BBbO6Hbc.css",
-  "./assets/index-El2SdKVn.js",
+  "./assets/index-DI8VCMZN.js",
   "./assets/alegreya-latin-400-italic-BXpar-rJ.woff2",
   "./assets/alegreya-latin-400-normal-BLlBRtDv.woff2",
   "./assets/alegreya-latin-700-normal-Vpz_43wJ.woff2",
@@ -23,7 +23,13 @@ const PRECACHE=[
   "./font-licenses/alegreya.txt",
   "./font-licenses/cinzel-decorative.txt",
   "./font-licenses/noto-serif-jp.txt",
-  "./font-licenses/pixelify-sans.txt"
+  "./font-licenses/pixelify-sans.txt",
+  "./art/arcanista.json",
+  "./art/arcanista.png",
+  "./art/errante.json",
+  "./art/errante.png",
+  "./art/vigia.json",
+  "./art/vigia.png"
 ];
 
 self.addEventListener('install',event=>{
