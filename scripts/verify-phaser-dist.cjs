@@ -66,3 +66,7 @@ console.log('SCRIBE_DIST_OK: 24 frames; cache completo.');
 assert.ok(artwork.includes('./art/objects.png'));assert.ok(worker.includes('./art/objects.png'));
 const objectPng=fs.readFileSync(path.join(dist,'art/objects.png'));assert.equal(objectPng.readUInt32BE(16),160);assert.equal(objectPng.readUInt32BE(20),64);
 console.log('OBJECT_ART_DIST_OK: 10 frames, '+objectPng.length+' bytes; cache completo.');
+
+assert.ok(artwork.includes('./art/architecture.png'));assert.ok(worker.includes('./art/architecture.png'));
+const archPng=fs.readFileSync(path.join(dist,'art/architecture.png'));assert.equal(archPng.readUInt32BE(16),96);assert.equal(archPng.readUInt32BE(20),960);
+console.log('ARCHITECTURE_DIST_OK: 10 continuous textures, '+archPng.length+' bytes; cache completo.');
