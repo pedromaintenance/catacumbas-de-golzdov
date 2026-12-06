@@ -85,10 +85,10 @@ export function createArcaneEffects(scene,stage,tile,enabled){
  const mark=(plan=[])=>{if(stage){stage.dataset.arcaneCount=String(plan.length);stage.dataset.arcaneKinds=[...new Set(plan.map(p=>p.kind))].join(',');}};
  const clear=()=>{if(tween){tween.stop();tween=null;}if(graphic){graphic.destroy();graphic=null;}mark();};
  mark();
- return {clear,show(events,visible,map,w,h,reducedMotion=false){
+ return {clear,show(events,visible,map,w,h,reducedMotion=false,budget=GLYPH_CAP){
   clear();
   if(!enabled||reducedMotion)return;
-  const plan=arcanePlan(events,visible,map,w,h);if(!plan.length)return;
+  const plan=arcanePlan(events,visible,map,w,h).slice(0,Math.max(0,Math.min(GLYPH_CAP,budget)));if(!plan.length)return;
   graphic=scene.add.graphics().setDepth(22);
   for(const p of plan)paint(graphic,p,tile);
   mark(plan);

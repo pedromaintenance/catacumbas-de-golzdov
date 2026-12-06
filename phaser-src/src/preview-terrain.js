@@ -57,6 +57,46 @@ export function drawDressedWall(c,run,x,y,tile,theme,seenNow,w,h){
  if(edge.east){c.fillStyle='#12131a80';c.fillRect(cx+u*.935,cy,u*.065,u);}
  c.fillStyle='#17171c32';c.fillRect(cx,cy+u*.32,u,1);c.fillRect(cx+u*(y%2?.28:.71),cy+u*.04,1,u*.28);
  if(q>.74){c.fillStyle='#bca69225';c.fillRect(cx+u*.16,cy+u*.42,u*.23,u*.07);}
+ const prop=wallProp(run,x,y,w,h);if(prop)paintWallProp(c,prop,x,y,tile);
  if(!seenNow){c.fillStyle='#050608bb';c.fillRect(cx,cy,u,u);}
 }
 export function dressedTerrainEnabled(search=''){return new URLSearchParams(search).get('terrain')!=='classic';}
+
+// P6B.2c: reliefs and funerary objects recessed into wall tiles, not obstacles.
+const WALL_PROPS=[
+ ['sarcophagus','candle','urn'],
+ ['chain','urn','candle'],
+ ['roots','sarcophagus','candle'],
+ ['statue','chain','urn'],
+ ['inscription','statue','candle']
+];
+export function wallProp(run,x,y,w,h){
+ const i=y*w+x;
+ if(!run.seen?.[i]||run.map[i]===1)return null;
+ const edge=terrainEdges(run.map,w,h,x,y,run.seen);
+ if(!edge.south)return null;
+ const q=terrainHash(x,y,run.floor,run.seed||0,61);
+ if(q<.59)return null;
+ const pool=WALL_PROPS[run.floor-1]||WALL_PROPS[0];
+ return pool[Math.min(2,Math.floor(terrainHash(x,y,run.floor,run.seed||0,73)*3))];
+}
+export function paintWallProp(c,kind,x,y,tile){
+ const u=tile,cx=x*u,cy=y*u;
+ const r=(a,b,w,h,color)=>{c.fillStyle=color;c.fillRect(cx+u*a,cy+u*b,u*w,u*h);};
+ switch(kind){
+ case 'sarcophagus':
+  r(.16,.13,.68,.50,'#201e25');r(.21,.12,.58,.46,'#77716b');r(.27,.17,.46,.37,'#514d50');r(.31,.20,.38,.065,'#a19583');r(.47,.30,.06,.18,'#95836d');r(.38,.35,.24,.055,'#95836d');break;
+ case 'candle':
+  r(.22,.52,.56,.09,'#2b2328');r(.29,.32,.09,.22,'#b7a68a');r(.49,.24,.10,.30,'#d3c0a1');r(.67,.37,.07,.17,'#a9987d');r(.31,.25,.05,.07,'#eab66b');r(.52,.15,.05,.09,'#ffe0a0');r(.68,.30,.05,.07,'#e3ab65');break;
+ case 'urn':
+  r(.31,.19,.38,.08,'#96806b');r(.35,.27,.30,.10,'#695249');r(.26,.37,.48,.21,'#765b50');r(.32,.58,.36,.06,'#9a7c64');r(.29,.41,.42,.06,'#b49a79');break;
+ case 'chain':
+  for(let i=0;i<5;i++){r(.38+(i%2)*.08,.09+i*.10,.16,.08,'#958b80');r(.42+(i%2)*.08,.11+i*.10,.08,.04,'#302c32');}r(.38,.59,.22,.06,'#666063');break;
+ case 'statue':
+  r(.22,.54,.56,.09,'#888079');r(.29,.45,.42,.09,'#635d61');r(.36,.22,.28,.23,'#88817d');r(.41,.10,.17,.14,'#a49b90');r(.39,.21,.25,.04,'#29272e');r(.31,.29,.07,.16,'#a1998c');break;
+ case 'roots':
+  r(.21,.04,.08,.32,'#625e48');r(.28,.26,.26,.06,'#7e7354');r(.51,.29,.07,.30,'#635943');r(.57,.43,.18,.06,'#897d5a');break;
+ case 'inscription':
+  r(.23,.13,.54,.47,'#34303c');r(.29,.18,.42,.04,'#a47c91');r(.47,.18,.06,.34,'#b18ca2');r(.32,.30,.36,.045,'#98718b');r(.33,.43,.34,.045,'#b18ca2');break;
+ }
+}

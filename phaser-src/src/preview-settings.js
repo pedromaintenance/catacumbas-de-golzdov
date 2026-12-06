@@ -1,5 +1,6 @@
+import {FX_LABELS,nextFxLevel} from './preview-graphics.js';
 /* P6B.1b: native modal, no access to save/RNG. Scene owns pause/restart. */
-export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{}}={}){
+export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChange=()=>{},getFxLevel=()=> 'high'}={}){
  const dialog=doc.getElementById('settings-dialog');
  const toggle=doc.getElementById('settings-toggle');
  const menu=doc.getElementById('settings-menu');
@@ -11,6 +12,8 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{}}={}){
  const manual=doc.getElementById('settings-help');
  const panels=doc.getElementById('settings-panels');
  const surface=doc.getElementById('play-surface');
+ const fx=doc.getElementById('settings-fx');
+ const syncFx=()=>{if(fx)fx.textContent='EFEITOS VISUAIS: '+FX_LABELS[getFxLevel()];};
  if(!dialog||!toggle||!menu||!confirm)return {open:false,show(){},close(){},destroy(){},pad(){}};
  let destination=null;
  const listeners=[];
@@ -19,7 +22,7 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{}}={}){
  const reset=()=>{menu.hidden=false;confirm.hidden=true;};
  const show=()=>{
   if(dialog.open)return;
-  destination=null;reset();dialog.showModal();
+  destination=null;reset();syncFx();dialog.showModal();
   toggle.setAttribute('aria-expanded','true');onOpen();focus(resume);
  };
  const close=()=>{if(dialog.open)dialog.close();};
@@ -31,6 +34,7 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{}}={}){
  };
  listen(toggle,'click',show);
  listen(resume,'click',close);
+ listen(fx,'click',()=>{onFxChange(nextFxLevel(getFxLevel()));syncFx();});
  listen(dialog,'close',onClose);
  listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();});
  listen(restart,'click',()=>{menu.hidden=true;confirm.hidden=false;focus(back);});

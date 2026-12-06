@@ -760,3 +760,11 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Seis assinaturas geométricas nativas Phaser: martelo, escudo, luz, sonho, flecha, raízes; estados stun/root/smolder/exposed e losango de relíquia. Traços de projétil por células visíveis e caminháveis, não animação de voo física. Máximo 32 glifos, uma Graphics, fade de 520 ms, limpeza ao agir/pausar/reiniciar/descer/destruir. `?particles=0` e movimento reduzido suprimem efeitos; feedback textual permanece.
 - [x] Testes Node de eventos aceitos/rejeitados, estados, limite, visibilidade, descarte; Chromium com seis casts reais em arenas instrumentadas. Sem nova dependência ou asset externo.
 - [ ] CI final, homologação estética e hardware. Próximo P6B.2c — ambiente, configurações de intensidade e elementos cenográficos adicionais.
+
+## P6B.2c — A Respiração da Carcaça
+
+- [x] Sete detalhes funerários procedurais em nichos de parede explorados: sarcófagos, velas, urnas, correntes, estátuas, raízes e inscrições. Sem colisões novas, loot ou alterações de geração. Decorados por estrato/seed.
+- [x] Poeira, motes frios, brasas e esporos; pulsos suaves de velas e altar ativo. Graphics nativa reutilizada, até 20 pontos (baixo: 8), atualização 100/180 ms, confinada a células visíveis; sem redesenhar textura do mapa a cada frame. Pausa em menus/ocultação/fim e movimento reduzido. Luz ambiente respeita lighting=0; partículas=0 (query particles=0) desativa animações.
+- [x] Botão de efeitos no menu, selecionável por Xbox/teclado/toque, preferência local separada do save. Alto: 72 partículas, 32 glifos, 20 pontos; baixo: 36/16/8; desligado: 0/0/0, feedback textual e iluminação estática preservados. Tremor de câmera não implementado (não havia tremor no jogo); não incluir controle inerte.
+- [x] Testes de preferências, nichos, visibilidade, orçamento, pausa, persistência e movimento reduzido; smoke Chromium WebGL/Canvas. Sem novas dependências.
+- [ ] CI final, homologação estética e medição de FPS/frame time em hardware físico. Próximo P6B.3a — atlas piloto do Vigia.
