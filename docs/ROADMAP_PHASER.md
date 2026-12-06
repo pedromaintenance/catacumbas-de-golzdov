@@ -768,3 +768,17 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Botão de efeitos no menu, selecionável por Xbox/teclado/toque, preferência local separada do save. Alto: 72 partículas, 32 glifos, 20 pontos; baixo: 36/16/8; desligado: 0/0/0, feedback textual e iluminação estática preservados. Tremor de câmera não implementado (não havia tremor no jogo); não incluir controle inerte.
 - [x] Testes de preferências, nichos, visibilidade, orçamento, pausa, persistência e movimento reduzido; smoke Chromium WebGL/Canvas. Sem novas dependências.
 - [ ] CI final, homologação estética e medição de FPS/frame time em hardware físico. Próximo P6B.3a — atlas piloto do Vigia.
+
+## P6B.3a — Os Corpos da Carcaça: Vigia piloto
+
+- [x] Atlas PNG original indexado com transparência, 160×280, 28 quadros de 40×40 (quatro por repouso, caminhada, ataque, Martelo Rúnico, Bastião, dano e morte). Fonte reproduzível em `scripts/generate-vigia-atlas.cjs`; sem asset de terceiros. Direção: armadura de ferro, capa vinho e martelo de guerra. Apenas Vigia.
+- [x] Loader atlas nativo Phaser, animação visual por quadros em relógio da cena; posição lógica instantânea, sem tween de deslocamento nem espera por animação. Espelhamento horizontal; sem direções completas. Eventos válidos de ataque/conjuração, dano, deslocamento e morte; prioridade morte > magia > ataque > dano > caminhada. Pose final de morte persistente, indicador de Bastião preservado. Pausa e movimento reduzido; preferência desligado mantém arte estática. Fallback desenho anterior em outras classes, falha de atlas ou `?sprites=classic`.
+- [x] PNG e JSON locais no cache PWA versionado, verificação de integridade e quadros; smoke Chromium de animações, controles, recarga offline e fallback. Sem novos pacotes npm.
+- [ ] CI final, aprovação estética do piloto e hardware físico; próxima expansão P6B.3b só após aprovação da direção visual.
+
+## P6B.3b.1 — Os Corpos da Carcaça: Arcanista e Errante
+
+- [x] Dois atlas originais (28 quadros cada, 40×40, PNG indexado transparente) e gerador reproduzível. Arcanista Yokai: manto azul, máscara marfim e cajado entalhado, Glifo de Luz ciano e Sonho Afundado violeta. Errante: capuz verde, couro, aljava e arco de teixo, Tiro Fantasma e Círculo de Espinhos. Total de 84 quadros nas três classes.
+- [x] Controlador compartilhado de apresentação, sem alterações de lógica; fallback por classe se atlas indisponível, opção sprites=classic, movimento reduzido e pausa. Cache de todos os atlas. Mantida API piloto para testes anteriores.
+- [x] Correção da validação anterior: URLs blob: da mesma origem (geradas localmente pelo loader Phaser) não são conexões externas; demais origens continuam proibidas. O smoke anterior confirmou VIGIA_ATLAS_BROWSER_OK, mas falhou na asserção de rede. Integrar ambos os ciclos no PR #58 somente após CI completo.
+- [ ] CI final, homologação estética/física. Próximo: P6B.3b.2 — criaturas e monstros.
