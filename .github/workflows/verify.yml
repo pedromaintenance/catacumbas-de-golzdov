@@ -41,6 +41,8 @@ jobs:
           node --check phaser-src/src/preview-rex-hud.js
           node --check phaser-src/src/scenes/RexHudScene.js
           node --check scripts/qa-rexui.cjs
+          node --check scripts/qa-properties.cjs
+          node --check scripts/qa-evidence.cjs
           node --check phaser-src/src/preview-bone-icons.js
           node --check phaser-src/src/preview-atmosphere.js
           node --check phaser-src/src/preview-keyboard.js
@@ -74,14 +76,27 @@ jobs:
         run: npm run --prefix phaser-src build
       - name: Verificar bundle sem CDN e com base relativa
         run: node scripts/verify-phaser-dist.cjs
+      - name: Instalar ferramentas isoladas de QA
+        run: npm install --prefix "$RUNNER_TEMP/golzdov-browser" --no-save --no-audit --no-fund playwright@1.56.1 fast-check@4.11.0 axe-core@4.14.1
+      - name: Propriedades e replays gerados
+        run: |
+          FAST_CHECK_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/fast-check" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-properties.cjs
       - name: Teste real da preview Phaser no Chromium
         timeout-minutes: 10
         run: |
-          npm install --prefix "$RUNNER_TEMP/golzdov-browser" --no-save --no-audit --no-fund playwright@1.56.1
           "$RUNNER_TEMP/golzdov-browser/node_modules/.bin/playwright" install --with-deps chromium
           npm run --prefix phaser-src preview -- --port 4173 --strictPort &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" node scripts/qa-rexui.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" AXE_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/axe-core/axe.min.js" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-evidence.cjs
+      - name: Arquivar evidências do Crivo dos Ossos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golzdov-qa-evidence
+          path: ${{ runner.temp }}/golzdov-qa/
+          if-no-files-found: warn
+          retention-days: 14
       - name: Arquivar bundle técnico para inspeção (sem publicar Pages)
         uses: actions/upload-artifact@v4
         with:
