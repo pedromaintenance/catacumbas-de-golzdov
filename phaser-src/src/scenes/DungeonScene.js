@@ -20,6 +20,7 @@ import {keyboardAction,ignoreGameKey} from '../preview-keyboard.js';
 import {initPreviewSettings} from '../preview-settings.js';
 import {createCombatParticles,particlesEnabled,visibleCombatCues} from '../preview-particles.js';
 import {dressedTerrainEnabled} from '../preview-terrain.js';
+import {createArcaneEffects} from '../preview-arcane-effects.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -71,6 +72,7 @@ export class DungeonScene extends Phaser.Scene{
   this.dressedTerrain=dressedTerrainEnabled(location.search);
   if(stage)stage.dataset.terrain=this.dressedTerrain?'dressed':'classic';
   this.combatParticles=createCombatParticles(this,document,stage,TILE,particlesEnabled(location.search));
+  this.arcaneEffects=createArcaneEffects(this,stage,TILE,particlesEnabled(location.search));
   const resize=()=>this.cameras.main.setZoom(Math.max(.85,Math.min(1.6,this.scale.width/650)));
   resize();this.scale.on('resize',resize);
   this.settings=initPreviewSettings(document,{
@@ -219,6 +221,7 @@ export class DungeonScene extends Phaser.Scene{
    if(stage){delete stage.dataset.lighting;delete stage.dataset.terrain;}
    this.clearCombatFeedback();
    this.combatParticles?.destroy();
+   this.arcaneEffects?.destroy();
    talentList?.removeEventListener('click',onTalentClick);
    chronicleToggle?.removeEventListener('click',onChronicleToggle);
    threatToggle?.removeEventListener('click',onThreatToggle);
@@ -396,6 +399,7 @@ export class DungeonScene extends Phaser.Scene{
  }
  clearCombatFeedback(){
   this.combatParticles?.clear();
+  this.arcaneEffects?.clear();
   for(const object of this.combatObjects){
    this.tweens.killTweensOf(object);
    object.destroy();
@@ -403,11 +407,12 @@ export class DungeonScene extends Phaser.Scene{
   this.combatObjects.clear();
  }
  showCombatFeedback(events){
+  const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
+  this.arcaneEffects?.show(events,this.visible,this.run.map,WIDTH,HEIGHT,reducedMotion);
   const cues=visibleCombatCues(combatCues(events),this.visible,WIDTH,HEIGHT);
   if(!cues.length)return;
   const status=el('combat-status');
   if(status)status.textContent=combatAnnouncement(cues);
-  const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches??false;
   this.combatParticles?.emit(cues,this.visible,WIDTH,HEIGHT,reducedMotion);
   for(const [i,cue] of cues.entries()){
    const text=this.add.text((cue.x+.5)*TILE,(cue.y+.23)*TILE-i%3*3,

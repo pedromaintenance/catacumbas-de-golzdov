@@ -202,6 +202,33 @@ async function verifyFonts(page){
    await fx.close();
   }
   console.log('BONE_BURSTS_BROWSER_OK: ataque real, partículas WebGL/Canvas, opt-out, movimento reduzido, estado e limpeza.');
+  // Real keyboard casts on controlled arena saves for all six skills.
+  for(const [cls,which,kind] of [['vigia',0,'hammer'],['vigia',1,'shield'],['arcanista',0,'light'],['arcanista',1,'dream'],['errante',0,'arrow'],['errante',1,'roots']]){
+   const arena=initialPreviewRun(77,1,cls);arena.map.fill(1);arena.seen.fill(true);
+   arena.rooms=[];arena.items=[];arena.shrine=null;arena.stairs={x:30,y:30};
+   Object.assign(arena.hero,{x:15,y:15,hp:20,maxhp:100,mana:90,maxmana:90,nextXP:99999});
+   arena.enemies=[{id:900,type:'rat',x:16,y:15,hp:500,maxhp:500,atk:1,def:0,stun:5,root:0,cd:0}];
+   const expected=JSON.parse(JSON.stringify(arena));
+   const cast=previewAction(expected,{type:'SKILL',which,x:16,y:15});
+   assert.equal(cast.status,'applied');
+   const fx=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'no-preference'});
+   await fx.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(arena)});
+   const fp=await fx.newPage();fp.on('pageerror',e=>errors.push(String(e)));
+   await fp.goto(url+'?seed=77'+(which===1?'&renderer=canvas':''));
+   await fp.waitForSelector('#phaser-stage[data-arcane-count="0"]');
+   await fp.locator('#play-surface').focus();await fp.keyboard.press(which===0?'q':'e');
+   if(which===0||cls==='arcanista')await fp.keyboard.press('Space');
+   await fp.waitForFunction(n=>Number(document.getElementById('run-turn').textContent)===n,expected.turn);
+   const stage=fp.locator('#phaser-stage');
+   assert.ok((await stage.getAttribute('data-arcane-kinds')).split(',').includes(kind),cls+'/'+which);
+   const actual=await fp.evaluate(key=>JSON.parse(localStorage.getItem(key)),PREVIEW_SAVE_KEY);
+   assert.equal(actual.turn,expected.turn);assert.equal(actual.rngState,expected.rngState);
+   assert.equal(actual.hero.mana,expected.hero.mana);assert.equal(actual.hero.hp,expected.hero.hp);
+   assert.deepEqual(actual.enemies,expected.enemies);
+   await fp.locator('#settings-toggle').click();assert.equal(await stage.getAttribute('data-arcane-count'),'0');
+   await fx.close();
+  }
+  console.log('ARCANE_BROWSER_OK: seis habilidades reais, WebGL/Canvas, estado e limpeza.');
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');

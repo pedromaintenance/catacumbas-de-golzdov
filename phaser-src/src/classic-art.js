@@ -67,6 +67,7 @@ export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=fals
     if(e.stun>0)marks.push(['✧','#eac9a0']);
     if(e.root>0)marks.push(['根','#91d9b8']);
     if(e.smolder>0)marks.push(['✹','#eb8560']);
+    if(e.exposed>0)marks.push(['◈','#e2b6e5']);
     if((e.type==='archer'||e.type==='boss')&&e.cd>0)marks.push(['⌛','#b0c7de']);
     if(marks.length){
       c.save();c.textAlign='center';c.textBaseline='middle';

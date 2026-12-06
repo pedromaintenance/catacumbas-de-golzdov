@@ -753,3 +753,10 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Pedido do jogador: chão com placas irregulares, juntas esparsas e desgaste; paredes conectadas sem contorno individual; seis categorias de elementos decorativos (ossos, entulho, raízes, cinzas, estilhaços e alvenaria) com distribuição por estrato/seed e sem entidade de gameplay. Somente células exploradas, penumbra preservada; `?terrain=classic` compara render anterior. Mapa, colisão, chances de loot e economia intactos. Revisar distribuição de loot jogável separadamente no ciclo de salas/encontros.
 - [x] Testes de pureza, recorte, orçamento, descarte e replay de ataque real com fixture de posição em Chromium WebGL/Canvas, opt-out e movimento reduzido. Sem dependências novas.
 - [ ] CI final, playtest visual e FPS em hardware físico. Próximo: P6B.2b, assinaturas das seis habilidades e estados.
+
+## P6B.2b — As Assinaturas dos Nomes
+
+- [x] Eventos aditivos de conjuração aplicada, estados aumentados, queimadura efetiva e ativação de relíquia por mudança observada de atributo/estado ou equipamento; não analisar texto nem alterar core. Ativação genérica não identifica relíquia individual quando efeitos se sobrepõem.
+- [x] Seis assinaturas geométricas nativas Phaser: martelo, escudo, luz, sonho, flecha, raízes; estados stun/root/smolder/exposed e losango de relíquia. Traços de projétil por células visíveis e caminháveis, não animação de voo física. Máximo 32 glifos, uma Graphics, fade de 520 ms, limpeza ao agir/pausar/reiniciar/descer/destruir. `?particles=0` e movimento reduzido suprimem efeitos; feedback textual permanece.
+- [x] Testes Node de eventos aceitos/rejeitados, estados, limite, visibilidade, descarte; Chromium com seis casts reais em arenas instrumentadas. Sem nova dependência ou asset externo.
+- [ ] CI final, homologação estética e hardware. Próximo P6B.2c — ambiente, configurações de intensidade e elementos cenográficos adicionais.
