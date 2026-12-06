@@ -313,6 +313,20 @@ async function verifyFonts(page){
    await ctx.close();
   }
   console.log('HERO_ATLASES_BROWSER_OK: Arcanista e Errante, ataque, Q/E, caminhada, movimento reduzido e offline.');
+  const bc=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'no-preference'});
+  const bp=await bc.newPage();bp.on('pageerror',e=>errors.push(String(e)));
+  const br=initialPreviewRun(77,1,'vigia');br.map.fill(1);br.seen.fill(true);br.items=[];br.rooms=[];br.shrine=null;br.stairs={x:30,y:30};
+  Object.assign(br.hero,{x:15,y:15,hp:100,maxhp:100,atk:100,nextXP:99999});
+  br.enemies=['rat','guard','slime','archer','kappa','specter','knight'].map((type,i)=>({id:900+i,type,x:16+i%3,y:15+Math.floor(i/3),hp:i===0?1:500,maxhp:500,atk:1,def:0,stun:20,root:0,cd:0}));
+  await bc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(br)});
+  await bp.goto(url+'?seed=77');await bp.waitForSelector('#phaser-stage[data-bestiary="ready"][data-monster-count="7"]');
+  await bp.locator('#play-surface').focus();await bp.keyboard.press('Space');
+  await bp.waitForFunction(()=>document.getElementById('phaser-stage').dataset.monsterMotions.includes('death'));
+  await bp.waitForSelector('#phaser-stage[data-monster-count="6"]');
+  await bp.evaluate(async()=>{await navigator.serviceWorker.ready;});await bp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await bc.setOffline(true);await bp.reload();await bp.waitForSelector('#phaser-stage[data-bestiary="ready"][data-monster-count="6"]');
+  await bp.goto(url+'?sprites=classic');await bp.waitForSelector('#phaser-stage[data-bestiary="classic"][data-monster-count="0"]');
+  await bc.close();console.log('BESTIARY_BROWSER_OK: sete tipos, morte, cache e fallback.');
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');

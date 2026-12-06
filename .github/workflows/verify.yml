@@ -51,6 +51,8 @@ jobs:
           node --check phaser-src/src/preview-graphics.js
           node --check phaser-src/src/preview-ambient.js
           node --check phaser-src/src/preview-vigia.js
+          node --check phaser-src/src/preview-bestiary.js
+          node --check scripts/generate-bestiary-atlas.cjs
           node --check scripts/generate-vigia-atlas.cjs
           node --check scripts/generate-class-atlases.cjs
           node --check phaser-src/src/preview-terrain.js
