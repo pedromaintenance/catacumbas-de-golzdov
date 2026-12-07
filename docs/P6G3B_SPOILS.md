@@ -7,3 +7,5 @@ Segundo commit: compatibilidade de equipamento calculada sem bônus de relíquia
 Ajuste mobile: convite de instalação e fullscreen por gesto, ativados no playtest publicado por data-mobile-launch=1, ou em desenvolvimento por ?mobileLaunch=1. Manifesto fullscreen é transformação isolada da publicação; fonte geral mantém standalone. Testes focados incluídos; sem alterações de save.
 
 Feedback mobile: HUD de viewport fixo, controles laterais 2×3, acesso direto a mapa/diário/mochila, navegação explícita por páginas nos painéis, sem scroll do documento. Ativado no playtest dedicado ou ?mobileLaunch=1 em dispositivo touch. QA específico em scripts/qa-mobile-hud.cjs. Sem mudanças de estado de jogo.
+
+Correção mobile: direcional adaptado à largura efetiva da zona lateral; cinco viewports de teste, acesso por botões de página, sem scroll do documento. Publicação isolada condicionada ao gate. Nenhuma alteração no motor.
