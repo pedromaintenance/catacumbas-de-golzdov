@@ -1,3 +1,4 @@
+import {SPOILS,spoilsById,spoilsEnabled,ownsSpoil} from './preview-spoils.js';
 /* P3B.2 — mercador da escada.
  * Catálogo copiado do shopModal do HTML. Ações puras, sem DOM/storage/RNG.
  * Mercado e oferta permanecem nas propriedades já existentes do save preview.
@@ -13,6 +14,12 @@ export const PREVIEW_SHOP_GOODS=Object.freeze([
 ]);
 export const shopGood=id=>PREVIEW_SHOP_GOODS.find(g=>g.id===id)||null;
 export function buyPreviewShopGood(run,id){
+ const d=spoilsById(id);
+ if(d){
+  const p=run?.hero;if(!run?.pendingShop||!spoilsEnabled(p)||ownsSpoil(p,id))return {status:'invalid-shop-item'};
+  if(!packCanGain(p))return {status:'pack-full',good:d};if(p.coins<d.cost)return {status:'insufficient-coins',good:d};
+  p.spoils.carried.push(id);p.coins-=d.cost;return {status:'shop-bought',good:d};
+ }
  const good=shopGood(id);
  if(!run?.pendingShop||!good||good.id==='relic')return {status:'invalid-shop-item'};
  const p=run.hero;

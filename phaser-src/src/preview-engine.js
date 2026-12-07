@@ -1,3 +1,4 @@
+import {initSpoils,spoilsEnabled,spoilsById,changeGear,useSpoil} from './preview-spoils.js';
 /* P2B vertical slice: movimentação, ataque, espera, poção e turno inimigo.
  * Reutiliza o dispatcher/IA/RNG/combate da build principal.
  * Sem navegador, Phaser, timers, áudio ou storage; nunca avança no render.
@@ -37,6 +38,7 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
+ if(options.spoils===true)options={...options,pack:true};
  if(options.pack===true)options={...options,contracts:true};
  if(options.contracts===true)options={...options,loadouts:true};
  if(options.loadouts===true)options={...options,legacy:true};
@@ -67,6 +69,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.legacy===true)run.legacyVersion=1;
  if(options.loadouts===true)applyStartingLoadout(run,options.loadout??'standard',options.legacyMeta??{});
  if(options.pack===true)run.hero.packVersion=1;
+ if(options.spoils===true)initSpoils(run.hero);
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -345,11 +348,20 @@ export function previewAction(run,action){
   return {status:'ending-chosen',consumesTurn:false,events};
  }
  if(normalizePreviewOutcome(run)||run.over)return {status:'inactive',consumesTurn:false,events};
+ if(['SPOIL_EQUIP','SPOIL_UNEQUIP','SPOIL_USE'].includes(type)){
+  if(!canDiscardPack(run)||!spoilsEnabled(run.hero))return {status:'spoil-unavailable',consumesTurn:false,events};
+  const p=run.hero,d=spoilsById(action.id);let ok=false;
+  if(type==='SPOIL_EQUIP'&&d&&['weapon','armor'].includes(d.kind))ok=changeGear(p,d.kind,d);
+  if(type==='SPOIL_UNEQUIP'&&p.spoils.equipped[action.id]&&packCanGain(p))ok=changeGear(p,action.id,null);
+  if(type==='SPOIL_USE')ok=useSpoil(p,action.id);
+  if(!ok)return {status:'spoil-unavailable',consumesTurn:false,events};
+  note(run,type==='SPOIL_UNEQUIP'?'Equipamento de partida restaurado.':d.name+(type==='SPOIL_EQUIP'?' equipado.':' utilizado.'),events);stepWorld(run,events);return {status:'applied',consumesTurn:true,events};
+ }
  if(type==='PACK_DISCARD'){
   if(!canDiscardPack(run))return {status:'pack-discard-unavailable',consumesTurn:false,events};
   const p=run.hero,id=action.id;
-  if(id==='potion'&&p.potions>0)p.potions--;else if(!discardPreviewRelic(p,id))return {status:'pack-invalid-item',consumesTurn:false,events};
-  note(run,(id==='potion'?'Uma poção':relicById(id).name)+' descartada permanentemente.',events);return {status:'pack-discarded',consumesTurn:false,events};
+  if(id==='potion'&&p.potions>0)p.potions--;else if(spoilsEnabled(p)&&p.spoils.carried.includes(id))p.spoils.carried=p.spoils.carried.filter(x=>x!==id);else if(!discardPreviewRelic(p,id))return {status:'pack-invalid-item',consumesTurn:false,events};
+  note(run,(id==='potion'?'Uma poção':(relicById(id)||spoilsById(id)).name)+' descartada permanentemente.',events);return {status:'pack-discarded',consumesTurn:false,events};
  }
  if(run.pendingRoomEvent&&type!=='ROOM_EVENT_CHOOSE'&&type!=='ROOM_EVENT_SKIP')return {status:'room-event-choice-required',consumesTurn:false,events};
  if(type==='CHOOSE_TALENT'){
@@ -365,7 +377,7 @@ export function previewAction(run,action){
   if(out.status==='relic-equipped'){
    events.push({type:'arcane-relic',trigger:'equip',x:run.hero.x,y:run.hero.y});
    note(run,out.relic.name+' equipada.'+(out.cost?' ◈ '+out.cost+' pagos.':'')+
-    (out.removed.length?' Substituídas: '+out.removed.join(', ')+'.':'')+(out.removedPotions?' Poções descartadas: '+out.removedPotions+'.':''),events);
+    (out.removed.length?' Substituídas: '+out.removed.join(', ')+'.':'')+(out.removedPotions?' Poções descartadas: '+out.removedPotions+'.':'')+(out.removedCargo?.length?' Espólios descartados: '+out.removedCargo.map(id=>spoilsById(id).name).join(', ')+'.':''),events);
    for(const synergy of out.synergies)note(run,'Sinergia: '+synergy.name+'.',events);
   }else if(out.status==='relic-skipped')note(run,'Você abandona o relicário.',events);
   return {status:out.status,consumesTurn:false,events};

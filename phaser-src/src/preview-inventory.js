@@ -1,3 +1,4 @@
+import {spoilsById,spoilsEnabled,spoilActions} from './preview-spoils.js';
 /* P6D.2: read-only character journal. No simulation, storage or RNG writes. */
 import {PREVIEW_CLASSES} from './preview-classes.js';
 import {talentById} from './preview-talents.js';
@@ -28,12 +29,12 @@ export function inventoryProjection(run,visible){
   conditions:heroPreviewConditions(p).map(c=>({...c,desc:statusCopy[c.kind]})),
   talents:[...counts].map(([id,count])=>{const t=talentById(id,p.classId);return {id,title:t?.title||id,desc:t?.desc||'Talento de um save anterior.',count};}),
   skills:cls.skills.map((s,i)=>({name:s.name,desc:s.desc,key:i===0?'Q':'E',cost:s.cost,target:s.target,range:s.target?s.range:p.classId==='errante'?2:null,affordable:p.mana>=s.cost})),
-  equipment:equipmentProjection(p),pack:packSlots(p),canDiscard:canDiscardPack(run),
+  equipment:equipmentProjection(p),pack:packSlots(p),canDiscard:canDiscardPack(run),spoils:spoilsEnabled(p)?spoilActions(p).map(d=>({...d,available:d.available&&(d.action!=='SPOIL_UNEQUIP'||packSlots(p).used<packSlots(p).capacity)})):null,
   journal:{entries:[...(run.previewLog||[])].slice(-7).reverse(),kills:run.kills,steps:run.steps,treasure:run.treasure,...(run.memoryVersion===1?{memory:memoryProjection(run)}:{}),...(run.politicsVersion===1?{politics:politicsProjection(run)}:{}),...(run.contractVersion===1?{contract:contractProjection(run)}:{})},
   map:exploredMap(run,visible)};
 }
 function node(doc,tag,text,cls){const n=doc.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
-export function renderInventory(doc,data,tab,artEnabled=true,onDiscard=null){
+export function renderInventory(doc,data,tab,artEnabled=true,onDiscard=null,onSpoil=null){
  const root=doc.getElementById('inventory-content');if(!root||!data||!INVENTORY_TABS.includes(tab))return;
  root.replaceChildren();root.dataset.inventoryTab=tab;root.scrollTop=0;
  const heading=t=>root.append(node(doc,'h3',t));
@@ -61,13 +62,14 @@ export function renderInventory(doc,data,tab,artEnabled=true,onDiscard=null){
    const grid=node(doc,'div',null,'pack-grid');grid.setAttribute('aria-label','Oito espaços da mochila');
    for(const [i,s] of data.pack.slots.entries()){
     const slot=node(doc,'div',null,'pack-slot');slot.dataset.packKind=s.kind;slot.dataset.packIndex=String(i);
-    const relic=e.relics.find(r=>r.id===s.id),label=s.kind==='relic'?relic?.name||s.id:s.kind==='potion'?'Poção de seiva':'Vazio';
+    const relic=e.relics.find(r=>r.id===s.id),label=s.kind==='relic'?relic?.name||s.id:s.kind==='potion'?'Poção de seiva':s.kind==='cargo'?s.name:'Vazio';
     const sprite=s.kind==='relic'?makeHeirloomArt(doc,s.id,artEnabled):null;if(sprite)slot.append(sprite);
     slot.append(node(doc,'strong',String(i+1)+' · '+label));if(s.size>1)slot.append(node(doc,'small',s.part+'/'+s.size));grid.append(slot);
    }root.append(grid);
+   if(data.spoils){heading('Espólios e equipamento alternativo');for(const d of data.spoils){card(d.name,d.desc,d.action==='SPOIL_UNEQUIP'?'Equipado':'Na mochila');if(data.canDiscard&&onSpoil){const b=node(doc,'button',d.label+' · 1 turno','spoil-action');b.type='button';b.disabled=!d.available;b.dataset.spoilAction=d.action;b.dataset.spoilId=d.id;b.addEventListener('click',()=>onSpoil(d.action,d.id));root.append(b);}}}
    if(data.canDiscard&&onDiscard){
     para('Descartar é permanente. Selecione o item e confirme antes de perder o conteúdo.');
-    const actions=node(doc,'div',null,'pack-actions'),ids=[...e.relics.map(r=>[r.id,r.name]),...(data.pack.slots.some(s=>s.kind==='potion')?[['potion','uma poção']]:[])];
+    const actions=node(doc,'div',null,'pack-actions'),ids=[...e.relics.map(r=>[r.id,r.name]),...data.pack.slots.filter(s=>s.kind==='cargo').map(s=>[s.id,s.name]),...(data.pack.slots.some(s=>s.kind==='potion')?[['potion','uma poção']]:[])];
     for(const [id,name] of ids){const b=node(doc,'button','Descartar '+name);b.type='button';b.dataset.packDiscard=id;b.addEventListener('click',()=>{if(b.dataset.confirm==='true'){onDiscard(id);return;}for(const other of actions.querySelectorAll('button')){other.dataset.confirm='false';other.textContent=other.dataset.label;}b.dataset.label='Descartar '+name;b.dataset.confirm='true';b.textContent='CONFIRMAR descarte: '+name;});b.dataset.label=b.textContent;actions.append(b);}root.append(actions);
    }else if(!data.canDiscard)para('Consulta durante decisão: descarte manual disponível na exploração livre.');
   }
