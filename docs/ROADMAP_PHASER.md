@@ -917,3 +917,10 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [ ] CI desta candidata, leitura dos resultados, campanhas naturais, Tiled GUI, hardware, acessibilidade e decisão de integração/publicação. Ver [P6E_QA_BONE_JUDGMENT.md](P6E_QA_BONE_JUDGMENT.md).
 
 - [x] Baseline #74 recuperada do CI 47750591241: 290/290 testes, Chromium aprovado; 971 salas/1.000 estratos, 1.856 inimigos reposicionados, zero removidos, 800 elites, 237 arenas/600 estratos elegíveis, 216/216 vitórias controladas. Valores da versão anterior às correções P6E.QA, não homologação de equilíbrio.
+
+## P6F.1 — As Inscrições que Falam (piloto candidato)
+- [x] Fonte Ink de O Nome Riscado, 7 caminhos terminais, escolhas tipadas, estado versionado por replay de IDs, consequência textual em encontro posterior; opt-in `?authored=8`.
+- [x] Compilador apenas em build, runtime Story, licença local, testes de 21 combinações classe/caminho. JSON declarativo preservado para eventos simples.
+- [ ] CI e checksum oficial do lock, custo de bundle, smoke específico offline, validação humana e decisão de adoção. Não promover automaticamente. Ver [P6F1_INK_PILOT.md](P6F1_INK_PILOT.md).
+
+- [x] Base #75 concluiu CI 47751343181, 291 testes e smoke Catacumbas Vivas. Smoke Ink específico e verificação de licença/cache e bytes implementados; CI da candidata ainda a confirmar.

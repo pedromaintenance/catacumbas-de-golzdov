@@ -5,6 +5,7 @@ import {tacticsOptIn} from '../preview-tactics.js';
 import {elitesOptIn} from '../preview-elites.js';
 import {guardianOptIn} from '../preview-guardian.js';
 import {directorOptIn} from '../preview-director.js';
+import {narrativeOptIn} from '../preview-narrative.js';
 import {authoredOptIn,livingOptIn} from '../preview-authored.js';
 import {loadPreview} from '../preview-save.js';
 import {recoverInterruptedRestore,saveWithRecovery} from '../preview-backup.js';
@@ -336,7 +337,7 @@ export class DungeonScene extends Phaser.Scene{
  }
  chooseClass(classId){
   if(this.entry?.open||!PREVIEW_CLASSES[classId])return;
-  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
+  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
   if(!saveWithRecovery(storage(),next,{replace:true})){const warning=document.querySelector('.class-warning');if(warning)warning.textContent='Não foi possível gravar a nova expedição. O save anterior foi preservado; verifique o armazenamento.';return;}
   this.entryClassSelection=false;
   this.tutorial?.reset();this.nextTutorialCheck=0;
