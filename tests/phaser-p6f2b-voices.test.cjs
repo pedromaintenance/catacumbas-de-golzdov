@@ -52,3 +52,23 @@ test('P6F.2b: memory from prior choices, saves, insufficient/nonlethal costs and
  Object.assign(r.hero,r.stairs);r.pendingStairs=true;assert.equal(m.previewAction(r,{type:'STAIRS_DESCEND'}).status,'descended');assert.ok(m.validatePreviewRun(r));
  const legacy=m.initialPreviewRun(42,2,'vigia',{memory:true});assert.equal(legacy.voicesVersion,undefined);assert.ok(m.validatePreviewRun(legacy));assert.equal(m.voicesOptIn('?authored=10'),true);assert.equal(m.voicesOptIn('?authored=9'),false);
 });
+
+test('P6F.2b: actual earlier Ink choice survives descent and changes a later voice',async()=>{
+ const m=await load();let pair=null;
+ for(let seed=1;seed<=300&&!pair;seed++){
+  const r=m.initialPreviewRun(seed,1,'vigia',{voices:true}),archive=r.rooms.find(q=>q.authored==='funerary-archive');if(!archive)continue;
+  r.enemies=[];r.items=[];r.hero.x=archive.cx;r.hero.y=archive.cy;
+  if(r.map[archive.cy*35+archive.cx]!==1)continue;
+  Object.assign(r.hero,{coins:50,potions:3,maxhp:40,hp:20,maxmana:30,mana:15});
+  if(m.previewAction(r,{type:'INTERACT'}).status!=='room-event-opened')continue;
+  const erased=structuredClone(r);assert.equal(m.previewAction(r,action('restore')).status,'room-event-resolved');assert.equal(m.previewAction(erased,action('erase')).status,'room-event-resolved');
+  for(const x of [r,erased]){Object.assign(x.hero,x.stairs);x.pendingStairs=true;assert.equal(m.previewAction(x,{type:'STAIRS_DESCEND'}).status,'descended');}
+  const room=r.rooms.find(q=>q.authored&&m.VOICE_IDS.some(id=>m.ROOM_EVENTS[id].room===q.authored));
+  if(!room||r.map[room.cy*35+room.cx]!==1)continue;
+  for(const x of [r,erased]){x.enemies=[];x.items=[];x.hero.x=room.cx;x.hero.y=room.cy;assert.equal(m.previewAction(x,{type:'INTERACT'}).status,'room-event-opened');assert.ok(m.validatePreviewRun(x));}
+  pair=[r,erased];
+ }
+ assert.ok(pair,'two eligible generated rooms');assert.equal(m.voiceMemory(pair[0]),1);assert.equal(m.voiceMemory(pair[1]),2);
+ assert.notEqual(m.activeRoomEvent(pair[0]).text,m.activeRoomEvent(pair[1]).text);
+ assert.deepEqual(m.roomEventChoices(pair[0]).map(c=>c.id),m.roomEventChoices(pair[1]).map(c=>c.id));
+});
