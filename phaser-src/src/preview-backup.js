@@ -52,7 +52,7 @@ function migrateRun(run,classic=false){
  if(classic){
   r.previewVersion=1;r.previewLog=(r.logs||[]).slice(0,7).reverse().map(v=>typeof v?.msg==='string'?v.msg:'Registro clássico');
   r.previewOutcome=null;r.pendingTalentChoices=null;r.pendingShrineChoice=false;r.pendingStairs=false;r.pendingShop=false;r.pendingFinalChoice=false;
-  delete r.previewSessionId;delete r.previewArchivedId;delete r.livingRoomsVersion;delete r.roomEventsVersion;delete r.roomEventHistory;delete r.pendingRoomEvent;delete r.tacticsVersion;delete r.elitesVersion;delete r.guardianVersion;delete r.guardianOutcome;
+  delete r.previewSessionId;delete r.previewArchivedId;delete r.livingRoomsVersion;delete r.roomEventsVersion;delete r.roomEventHistory;delete r.pendingRoomEvent;delete r.tacticsVersion;delete r.elitesVersion;delete r.guardianVersion;delete r.guardianOutcome;delete r.directorVersion;delete r.directorHistory;
   if(Array.isArray(r.enemies))for(const e of r.enemies)if(obj(e)){delete e.tacticalReadyTurn;delete e.eliteAffix;delete e.eliteWard;delete e.guardian;delete e.guardianReadyTurn;delete e.guardianWarning;}
   if(Array.isArray(r.rooms))for(const room of r.rooms)if(obj(room))delete room.authored;
   if(r.pendingRelicOffer?.source==='mercador')r.pendingShop=true;

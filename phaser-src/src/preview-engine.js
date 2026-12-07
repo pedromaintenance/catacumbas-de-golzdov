@@ -4,6 +4,7 @@
  * P3B.3 traz o confronto final Luz/Raiz e encerramentos canônicos.
  */
 import './world.js';
+import {directFloor} from './preview-director.js';
 import {isGuardian,guardianStep,guardianDefinitions,finishGuardian,abandonGuardian,GUARDIAN_NAME} from './preview-guardian.js';
 import {assignFloorElite,eliteIncoming,eliteOutgoing,eliteDeath,eliteRewardDefinitions} from './preview-elites.js';
 import {executeTacticalAction} from './preview-tactics.js';
@@ -29,12 +30,16 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
+ const directed=options.director===true;
+ if(directed)options={...options,guardian:true};
  const withEvents=options.roomEvents===true||options.tactics===true||options.elites===true||options.guardian===true;
- const {run}=createPreviewWorld(seed,floor,classId,withEvents?{...options,living:true}:options);
+ const {run}=createPreviewWorld(seed,floor,classId,directed?{...options,living:false,authored:false}:withEvents?{...options,living:true}:options);
+ if(directed)run.livingRoomsVersion=1;
  if(withEvents){run.roomEventsVersion=1;run.roomEventHistory=[];run.pendingRoomEvent=null;}
  if(options.tactics===true||options.elites===true||options.guardian===true)run.tacticsVersion=1;
- if(options.elites===true||options.guardian===true){run.elitesVersion=1;assignFloorElite(run);}
+ if(options.elites===true||options.guardian===true){run.elitesVersion=1;if(!directed)assignFloorElite(run);}
  if(options.guardian===true){run.guardianVersion=1;run.guardianOutcome=null;}
+ if(directed){run.directorVersion=1;run.directorHistory=[];directFloor(run);run.seen.fill(false);previewVisible(run);}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -385,8 +390,11 @@ export function previewAction(run,action){
   abandonGuardian(run);
   run.floor++;run.pendingStairs=false;run.pendingShrineChoice=false;
   host.GolzdovDungeon.generateFloor(run,ENEMIES,WIDTH,HEIGHT);
-  if(run.livingRoomsVersion===1)tryLivingRoom(run,WIDTH,HEIGHT);
-  if(run.elitesVersion===1)assignFloorElite(run);
+  if(run.directorVersion===1)directFloor(run);
+  else{
+   if(run.livingRoomsVersion===1)tryLivingRoom(run,WIDTH,HEIGHT);
+   if(run.elitesVersion===1)assignFloorElite(run);
+  }
   run.hero.hp=Math.min(run.hero.maxhp,run.hero.hp+5);
   run.hero.mana=Math.min(run.hero.maxmana,run.hero.mana+3);
   previewVisible(run);

@@ -179,7 +179,7 @@ Esta entrega é **independente das versões de conteúdo 1.2/1.3**, e não alter
 - [ ] 3 papéis táticos de inimigos existentes (P6E.2c: implementação experimental em revisão; não publicada).
 - [ ] 4 afixos de elite (P6E.2d: implementação experimental em revisão; não publicada).
 - [ ] 1 chefe intermediário opcional (P6E.2e: implementação experimental em revisão; não publicada).
-- [ ] Diretor de salas e encontros com limites de equilíbrio.
+- [ ] Diretor de salas e encontros com limites de equilíbrio (P6E.2f: implementação experimental em revisão; não publicada).
 - [ ] Teste automático de conectividade em 1.000 mapas.
 
 ## 2.0 — O Nome Desperta (pendente)
