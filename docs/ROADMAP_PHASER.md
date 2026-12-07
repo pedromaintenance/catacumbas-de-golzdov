@@ -876,5 +876,10 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 ## P6E.1 — A Arquitetura dos Ossos (candidata experimental)
 - [x] Comparar Tiled/LDtk; Tiled apenas como editor de dados JSON próprios, sem biblioteca de runtime.
 - [x] Sala piloto Câmara dos Ecos Sepultados, opt-in `?authored=1` em nova expedição, fallback seguro, sem alterar gerador clássico, RNG ou chaves de save.
-- [x] Implementar testes de 1.000 casos seed/estrato e round-trip de backup; execução CI ainda a confirmar.
+- [x] Implementar testes de 1.000 casos seed/estrato e round-trip de backup; CI completo PR #68 aprovado (run 47745593925).
 - [ ] Revisar CI, reexportação Tiled, smoke offline específico e playtest; não promover automaticamente. Base P6D.5 ainda em PR #67. Ver [P6E1_ARCHITECTURE.md](P6E1_ARCHITECTURE.md).
+
+## P6E.2a — Catacumbas Vivas: seis salas (candidata)
+- [x] Catálogo de seis templates Tiled, decoração distinta, descoberta pelo log e opção experimental `?authored=2` persistida em novos saves; uma sala no máximo por estrato, fallback procedural seguro.
+- [x] Testes implementados: 1.000 mapas por template, determinismo, posições, visibilidade, compatibilidade e descida; CI pendente.
+- [ ] Validar reexportação GUI, smoke offline específico, playtest e equilíbrio; sem adoção automática. Próximo P6E.2b: cinco eventos com escolhas; papéis táticos, elites, chefe e diretor em PRs separados. Ver [P6E2A_LIVING_ROOMS.md](P6E2A_LIVING_ROOMS.md).

@@ -5,6 +5,7 @@ import {PREVIEW_CLASSES} from './preview-classes.js';
 import {relicById} from './preview-relics.js';
 import {talentById} from './preview-talents.js';
 import {ENEMIES} from './world.js';
+import {AUTHORED_IDS} from './preview-authored.js';
 export const BACKUP_FORMAT='CATACUMBAS_DE_GOLZDOV_PHASER',BACKUP_VERSION=1,MAX_BACKUP_BYTES=512*1024;
 export const RECOVERY_KEY='carcaca_golzdov_phaser_recovery_v1',TX_KEY='carcaca_golzdov_phaser_restore_transaction_v1';
 const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -32,6 +33,7 @@ function strictRun(r){
  if(!arr(r.enemies,1225,e=>obj(e)&&walk(e)&&integer(e.id,1)&&Object.hasOwn(ENEMIES,e.type)&&['maxhp','atk','def','stun','root','cd'].every(k=>integer(e[k]))&&integer(e.hp,-1000000)&&e.hp<=e.maxhp&&['smolder','exposed'].every(k=>optional(e[k],integer)))||new Set(r.enemies.map(e=>e.id)).size!==r.enemies.length)fail('Criaturas inválidas.');
  if(!arr(r.items,1225,e=>walk(e)&&['coins','potion','mana','heal','relic','weapon','armor','trap'].includes(e.kind)&&integer(e.value)))fail('Itens inválidos.');
  if(!arr(r.rooms,1225,q=>point(q)&&integer(q.w,1,35)&&integer(q.h,1,35)&&q.x+q.w<=35&&q.y+q.h<=35&&point({x:q.cx,y:q.cy}))||!arr(r.visitedRooms,1225,i=>integer(i,0,1224)))fail('Salas inválidas.');
+ if(!optional(r.livingRoomsVersion,v=>v===1)||r.rooms.some(q=>!optional(q.authored,v=>AUTHORED_IDS.includes(v)))||r.rooms.filter(q=>q.authored).length>1)fail('Versão ou sala autoral inválida.');
  if(!arr(r.previewLog,7,v=>str(v,2000))||!Array.isArray(r.logs)||r.logs.length>70)fail('Diário inválido.');
  if(!optional(r.pendingTalentChoices,v=>arr(v,3,t))||!['pendingShrineChoice','pendingStairs','pendingShop','pendingFinalChoice'].every(k=>bool(r[k]))||!optional(r.previewOutcome,v=>['death','decision','luz','raiz'].includes(v)))fail('Escolha pendente inválida.');
  const o=r.pendingRelicOffer;
@@ -50,7 +52,8 @@ function migrateRun(run,classic=false){
  if(classic){
   r.previewVersion=1;r.previewLog=(r.logs||[]).slice(0,7).reverse().map(v=>typeof v?.msg==='string'?v.msg:'Registro clássico');
   r.previewOutcome=null;r.pendingTalentChoices=null;r.pendingShrineChoice=false;r.pendingStairs=false;r.pendingShop=false;r.pendingFinalChoice=false;
-  delete r.previewSessionId;delete r.previewArchivedId;
+  delete r.previewSessionId;delete r.previewArchivedId;delete r.livingRoomsVersion;
+  if(Array.isArray(r.rooms))for(const room of r.rooms)if(obj(room))delete room.authored;
   if(r.pendingRelicOffer?.source==='mercador')r.pendingShop=true;
  }
  r.previewLog??=[];r.previewOutcome??=null;r.pendingTalentChoices??=null;
