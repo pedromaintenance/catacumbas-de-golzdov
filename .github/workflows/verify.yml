@@ -90,6 +90,7 @@ jobs:
           node --check phaser-src/src/preview-politics.js
           node --check phaser-src/src/preview-scribe.js
           node --check phaser-src/src/preview-conditional-endings.js
+          node --check phaser-src/src/preview-legacy.js
           node --check phaser-src/scripts/compile-ink.cjs
           node --check phaser-src/scripts/verify-ink-lock.cjs
           node --check scripts/qa-ink-pilot.cjs

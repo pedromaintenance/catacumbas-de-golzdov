@@ -550,3 +550,13 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 /* P6F.2e: unavailable endings are readable, but visibly non-interactive. */
 .ending-choices button:disabled{opacity:.64;cursor:not-allowed;filter:none;border-style:dashed}
 .ending-choices button:disabled:hover{filter:none}
+
+/* P6G.1: read-only expandable lore dossiers, no new modal. */
+.chronicle-legacy{margin:0 0 14px;display:grid;gap:6px;color:#ddc9b0}
+.chronicle-legacy h3{font:700 12px var(--font-story);margin:0;color:#e8b989}
+.chronicle-legacy p{font:11px/1.6 var(--font-tech);margin:0;overflow-wrap:anywhere}
+.chronicle-legacy details{border:1px solid #483c4a;border-radius:4px;padding:8px}
+.chronicle-legacy summary{cursor:pointer;font:700 11px/1.6 var(--font-story);color:#ddc9b0}
+.chronicle-legacy details[data-unlocked="true"] summary{color:#eac293}
+.chronicle-legacy summary:focus-visible{outline:2px solid #f6ce95;outline-offset:2px}
+.chronicle-legacy details p{margin-top:6px}
