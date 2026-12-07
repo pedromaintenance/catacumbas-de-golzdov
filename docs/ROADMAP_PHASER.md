@@ -943,3 +943,7 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 ## P6F.2d — O Nome Proibido (candidata)
 - [x] Escrivão reativo com duas fases, Palavra Proibida e quatro padrões condicionais, diálogo contextual e contra-jogo anunciado; atributos/recompensas/finais originais preservados. Opt-in `?authored=12`.
 - [x] Testes de 1.000 mapas, três classes, perfil, geometria, save/backup e finais. CI e homologação pendentes. Ver [P6F2D_SCRIBE.md](P6F2D_SCRIBE.md). Próximo P6F.2e — Os Nomes que Restam.
+
+## P6F.2e — Os Nomes que Restam (candidata)
+- [x] Três finais condicionais e epílogos derivados; Luz/Raiz preservados; opções bloqueadas explícitas, navegação teclado/toque/controle. Opt-in `?authored=13`.
+- [x] Crônicas e backups compatíveis retroativamente, testes de condições e ações reais. CI, QA narrativa 2.0 e homologação humana pendentes. Ver [P6F2E_ENDINGS.md](P6F2E_ENDINGS.md).

@@ -3,6 +3,7 @@
  * showDeathEnding). Domínio puro: sem DOM, Phaser, storage ou RNG.
  */
 import '../../core/endings.js';
+import {EXTRA_ENDING_COPY,endingEligible} from './preview-conditional-endings.js';
 const host=typeof window!=='undefined'?window:globalThis;
 
 export const PREVIEW_ENDING_COPY=Object.freeze({
@@ -28,6 +29,7 @@ export const PREVIEW_ENDING_COPY=Object.freeze({
   title:'Golzdov se lembra.',
   story:'Você retira a inscrição do altar e a esconde entre os clãs livres. O poder de nomear permanece protegido, até que a própria terra escolha sua voz.'
  }),
+ ...EXTRA_ENDING_COPY,
  sharedVictory:'Você retorna à superfície. A luta contra a Rainha da Noite não terminou — mas algo que ela julgava possuir já não lhe pertence.',
  death:Object.freeze({
   kicker:'SUA HISTÓRIA FOI INTERROMPIDA',
@@ -46,7 +48,7 @@ export function beginPreviewFinalDecision(run){
 }
 export function choosePreviewEnding(run,id){
  if(!run||!run.pendingFinalChoice||!run.over||
-  run.previewOutcome!=='decision'||!['luz','raiz'].includes(id))
+  run.previewOutcome!=='decision'||!endingEligible(run,id))
   return false;
  // A mesma transição da engine clássica, sem jamais repetir a mutação
  // metadados/clear-save do adaptador HTML. O save experimental retém o epílogo.
