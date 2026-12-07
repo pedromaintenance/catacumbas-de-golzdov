@@ -4,6 +4,7 @@
  * P3B.3 traz o confronto final Luz/Raiz e encerramentos canônicos.
  */
 import './world.js';
+import {authoredRoomInfo,tryLivingRoom} from './preview-authored.js';
 import '../../core/combat.js';
 import '../../core/skills.js';
 import '../../core/enemies.js';
@@ -348,6 +349,7 @@ export function previewAction(run,action){
   }
   run.floor++;run.pendingStairs=false;run.pendingShrineChoice=false;
   host.GolzdovDungeon.generateFloor(run,ENEMIES,WIDTH,HEIGHT);
+  if(run.livingRoomsVersion===1)tryLivingRoom(run,WIDTH,HEIGHT);
   run.hero.hp=Math.min(run.hero.maxhp,run.hero.hp+5);
   run.hero.mana=Math.min(run.hero.maxmana,run.hero.mana+3);
   previewVisible(run);
@@ -384,7 +386,11 @@ export function previewAction(run,action){
  let consumed=result.consumesTurn;
  for(const e of result.events){
   if(e.type==='log')note(run,e.text,events);
-  else if(e.type==='enter-room')relicEvent(run,'onEnterRoom',{roomIndex:e.roomIndex},events);
+  else if(e.type==='enter-room'){
+   relicEvent(run,'onEnterRoom',{roomIndex:e.roomIndex},events);
+   const info=authoredRoomInfo(run.rooms[e.roomIndex]?.authored);
+   if(info)note(run,info.name+' — '+info.desc,events);
+  }
   else if(e.type==='attack'){
    const enemy=run.enemies.find(x=>x.id===e.enemyId&&x.hp>0);
    consumed=doAttack(run,enemy,true,events);

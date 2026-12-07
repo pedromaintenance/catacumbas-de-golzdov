@@ -174,7 +174,7 @@ Esta entrega é **independente das versões de conteúdo 1.2/1.3**, e não alter
 
 ## 1.3 — Catacumbas Vivas (pendente)
 
-- [ ] 6 tipos de salas especiais.
+- [ ] 6 tipos de salas especiais (P6E.2a: implementação experimental em revisão; não publicada).
 - [ ] 5 eventos com escolhas e consequências.
 - [ ] 3 papéis táticos de inimigos existentes.
 - [ ] 4 afixos de elite.

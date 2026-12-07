@@ -6,7 +6,7 @@ import '../../core/rng.js';
 import '../../core/dungeon.js';
 import '../../core/navigation.js';
 import {PREVIEW_CLASSES} from './preview-classes.js';
-import {tryAuthoredRoom} from './preview-authored.js';
+import {tryAuthoredRoom,tryLivingRoom} from './preview-authored.js';
 
 export const WIDTH=35;
 export const HEIGHT=35;
@@ -40,7 +40,8 @@ export function createPreviewWorld(seed=FIXED_SEED,floor=1,classId='vigia',optio
     altarUsed:false,enemyId:0,logs:[],kills:0,steps:0,treasure:0,
     chainUsed:false,visitedRooms:[],pendingRelicOffer:null,shopOffers:null,hero};
   host.GolzdovDungeon.generateFloor(run,ENEMIES,WIDTH,HEIGHT);
-  if(options.authored===true)tryAuthoredRoom(run,WIDTH,HEIGHT);
+  if(options.living===true){run.livingRoomsVersion=1;tryLivingRoom(run,WIDTH,HEIGHT);}
+  else if(options.authored===true)tryAuthoredRoom(run,WIDTH,HEIGHT);
   const visible=host.GolzdovNavigation.visibleCells(run.map,WIDTH,HEIGHT,run.hero);
   for(const i of visible)run.seen[i]=true;
   return {run,visible};
