@@ -888,3 +888,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Cinco encontros, duas trocas explícitas ou recusa, interação voluntária em segurança, sem turno extra/RNG; um encontro por estrato; custos não letais, limites de recursos e registro persistente. Opt-in `?authored=3` em nova expedição.
 - [x] Reutilizar painel acessível de escolhas, teclado, toque e controle; estado opcional validado no save e backup.
 - [ ] CI, smoke offline específico, homologação física e equilíbrio. As cinco histórias e valores são provisórios; P6F.1 InkJS continua independente. Próximo P6E.2c: papéis táticos. Ver [P6E2B_ROOM_EVENTS.md](P6E2B_ROOM_EVENTS.md).
+
+## P6E.2c — A Inteligência dos Ossos (candidata)
+- [x] Três papéis em cinco tipos de inimigo, opt-in persistente `?authored=4`; Bastião ocupa rotas, Escaramuçador recua, Perturbador drena 1 foco. Alternativa à ação normal, cooldown, respeita controle de grupo, colisão e visão; sem RNG adicional ou aumento de atributos.
+- [x] Painel de ameaças mostra papel apenas de inimigos visíveis; save e backup validados. Sem mudanças no core clássico.
+- [ ] CI final, teste específico de interação no Chromium/offline, playtest e equilíbrio de três builds por classe; não promover. Base #70: CI completo aprovado (47747636228). Próximo P6E.2d: afixos. Ver [P6E2C_TACTICS.md](P6E2C_TACTICS.md).
