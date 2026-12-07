@@ -825,7 +825,8 @@ export class DungeonScene extends Phaser.Scene{
    if(input.type==='move')this.moveClassPicker(input.delta);
    if(input.type==='confirm'&&this.padLatch.consume(0)){
     this.waitClassARelease=true;
-    this.chooseClassCard(document.querySelectorAll('[data-preview-class]')[this.classPickerIndex]);
+    if(loadoutsOptIn(location.search))this.chooseClassCard(document.querySelectorAll('[data-preview-class]')[this.classPickerIndex]);
+    else this.chooseClass(PREVIEW_CLASS_IDS[this.classPickerIndex]);
    }
    return;
   }

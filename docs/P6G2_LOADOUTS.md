@@ -15,3 +15,5 @@ Legado já validado fornece elegibilidade no início; opções bloqueadas mostra
 900 mapas (9 configurações ×20 seeds ×5 estratos), equivalência de mapa/inimigos/itens/RNG, atributos exatos, bloqueio de combinações, persistência na descida, arquivamento e backup, ausência de reaplicação. CI e smoke específico pendentes. Não comprova balanceamento humano; sem merge/publicação. Próximo P6G.3 Contratos da Resistência.
 
 Segundo commit: smoke Chromium com histórico controlado (testemunho), quatro cartas disponíveis e cinco bloqueadas, rejeição da tecla de configuração indisponível, seleção de Leitor de Sonhos e retomada offline sem reaplicar atributos. CI a confirmar.
+
+Terceiro commit: CI inicial encontrou uma asserção estática do P5B.1 sobre o caminho de confirmação do controle. Preservado explicitamente o caminho original nos modos anteriores a 15, sem alterar o teste ou a proteção contra A segurado. Revalidação pendente.
