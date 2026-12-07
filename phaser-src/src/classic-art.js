@@ -1,4 +1,5 @@
 import {drawObject} from './preview-objects.js';
+import {eliteInfo} from './preview-elites.js';
 import {paintAuthoredDecor} from './preview-authored.js';
 /* P3 visual: fórmulas de pixels e paletas diretamente adaptadas do
  * renderer Canvas legado (index.html / build 1.3.6). Não altera regras,
@@ -61,15 +62,17 @@ export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=fals
   for(const e of run.enemies)if(e.hp>0&&visible.has(cell(e.x,e.y,width))){
     const x=(e.x+.5)*tile,y=(e.y+.5)*tile;
     if(!animatedTypes?.has(e.type))drawSprite(c,run.hero,e.type,x,y,0,tile);
-    if(e.hp<e.maxhp||e.type==='boss'){
+    const elite=eliteInfo(run,e);
+    if(e.hp<e.maxhp||e.type==='boss'||elite){
       c.fillStyle='#140e16';c.fillRect(x-tile*.38,y-tile*.48,tile*.76,3);
-      c.fillStyle=e.type==='boss'?'#e05d76':'#bb777d';
+      c.fillStyle=elite?.color||(e.type==='boss'?'#e05d76':'#bb777d');
       c.fillRect(x-tile*.38,y-tile*.48,tile*.76*(Math.max(0,e.hp)/e.maxhp),3);
     }
     // As posições fracionárias do marcador antigo eram enviadas ao
     // lookup inteiro de visibilidade, que nunca as desenhava. O inimigo
     // já passou pelo filtro visible: desenhar os sinais aqui é seguro.
     const marks=[];
+    if(elite)marks.push([elite.symbol,elite.color]);
     if(e.stun>0)marks.push(['✧','#eac9a0']);
     if(e.root>0)marks.push(['根','#91d9b8']);
     if(e.smolder>0)marks.push(['✹','#eb8560']);
