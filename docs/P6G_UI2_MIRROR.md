@@ -6,3 +6,5 @@ Sem alteração de motor, loot, dependências, schema ou namespace de saves. Pub
 Publicação anterior 47947203717: 8/8 viewports aprovados, gamepad falhou no retorno vertical ao cartão 0. Ajuste: exclui falsos vizinhos da mesma linha/coluna com tamanhos diferentes; repetição de direção após 400ms, depois 170ms, com bloqueio de direção mantida ao mudar contexto. Smoke registra geometria/seleção em falha. Causa exata ainda requer revalidação.
 
 Smoke de leitura: cena real e texto longo de estresse em 1366×768, 568×260 e 360×640; concatena páginas e compara texto integral, verifica dimensões de cada página, Y/B simulados, save idêntico; comparação real em 640×280 com duas poções marcadas e ocupação prevista. Revalidação pendente.
+
+CI intermediário 47948274562: falhou apenas a asserção textual legada da assinatura pad(pad,latch), alterada para receber relógio de repetição. Atualizada a asserção para exigir consumeMenuDirection(time), e incluído LB no conjunto de botões únicos exigido. Os testes comportamentais permanecem; nova execução necessária.

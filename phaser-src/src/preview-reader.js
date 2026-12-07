@@ -43,7 +43,7 @@ export function createPreviewReader(doc,win=doc.defaultView){
  };
  const show=kind=>{const data=readerSource(doc,kind);return data?showText(data.title,data.text):false;};
  listen(prev,'click',()=>move(-1));listen(next,'click',()=>move(1));listen(closeButton,'click',close);
- listen(dialog,'close',()=>{if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});returnFocus=null;});
+ listen(dialog,'close',()=>{if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});else doc.querySelector('#item-options .pad-selected:not(.game-offpage),#ending-choices .pad-selected:not(.game-offpage)')?.focus({preventScroll:true});returnFocus=null;});
  listen(dialog,'keydown',e=>{const key=e.key.toLowerCase();if(['arrowleft','arrowup','pageup'].includes(key)){e.preventDefault();move(-1);}else if(['arrowright','arrowdown','pagedown'].includes(key)){e.preventDefault();move(1);}else if(key==='escape'){e.preventDefault();close();}});
  for(const b of doc.querySelectorAll('[data-reader-kind]'))listen(b,'click',()=>show(b.dataset.readerKind));
  listen(doc,'golzdov-read',e=>showText(e.detail?.title,e.detail?.text,e.detail?.source));

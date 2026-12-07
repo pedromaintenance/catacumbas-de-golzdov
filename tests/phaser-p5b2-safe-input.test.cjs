@@ -94,8 +94,9 @@ test('UI da P5B.2 usa latch nos botões únicos mas D-pad mantém repetição',(
  const item=read('phaser-src/src/preview-item-ui.js');
  const html=read('phaser-src/index.html');
  assert.match(scene,/this\.padLatch\.sample\(gamepad,previewInputContext\(this\)\)/);
- for(const b of [0,1,2,3,5])assert.match(scene,new RegExp('this\\.padLatch\\.consume\\('+b+'\\)'));
- assert.match(item,/pad\(pad,latch\)/);
+ for(const b of [0,1,2,3,4,5])assert.match(scene,new RegExp('this\\.padLatch\\.consume\\('+b+'\\)'));
+ assert.match(item,/pad\(pad,latch,time\)/);
+ assert.match(item,/latch\.consumeMenuDirection\(time\)/);
  assert.match(item,/previewBackChoiceIndex\(this\.items\)/);
  assert.match(item,/scrollIntoView\?\./);
  assert.match(scene,/closest\('button,a,input,textarea,select,\[contenteditable="true"\]'\)/);
