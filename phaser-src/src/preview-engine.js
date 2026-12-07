@@ -4,6 +4,7 @@
  * P3B.3 traz o confronto final Luz/Raiz e encerramentos canônicos.
  */
 import './world.js';
+import {isGuardian,guardianStep,guardianDefinitions,finishGuardian,abandonGuardian,GUARDIAN_NAME} from './preview-guardian.js';
 import {assignFloorElite,eliteIncoming,eliteOutgoing,eliteDeath,eliteRewardDefinitions} from './preview-elites.js';
 import {executeTacticalAction} from './preview-tactics.js';
 import {roomEventAvailable,tryOpenRoomEvent,resolveRoomEvent} from './preview-room-events.js';
@@ -28,11 +29,12 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
- const withEvents=options.roomEvents===true||options.tactics===true||options.elites===true;
+ const withEvents=options.roomEvents===true||options.tactics===true||options.elites===true||options.guardian===true;
  const {run}=createPreviewWorld(seed,floor,classId,withEvents?{...options,living:true}:options);
  if(withEvents){run.roomEventsVersion=1;run.roomEventHistory=[];run.pendingRoomEvent=null;}
- if(options.tactics===true||options.elites===true)run.tacticsVersion=1;
- if(options.elites===true){run.elitesVersion=1;assignFloorElite(run);}
+ if(options.tactics===true||options.elites===true||options.guardian===true)run.tacticsVersion=1;
+ if(options.elites===true||options.guardian===true){run.elitesVersion=1;assignFloorElite(run);}
+ if(options.guardian===true){run.guardianVersion=1;run.guardianOutcome=null;}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -95,10 +97,10 @@ function relicEvent(run,event,details,events){
 function applyDamage(run,enemy,damage,label,events,source='effect',critical=false){
  if(!enemy||enemy.hp<=0)return;
  const beforeHp=enemy.hp;
- const foe={id:enemy.id,enemyType:enemy.type,x:enemy.x,y:enemy.y,name:ENEMIES[enemy.type]?.name||enemy.type};
+ const foe={id:enemy.id,enemyType:enemy.type,x:enemy.x,y:enemy.y,name:isGuardian(run,enemy)?GUARDIAN_NAME:(ENEMIES[enemy.type]?.name||enemy.type)};
  const modified=eliteIncoming(run,enemy,damage,source);
  if(modified.wardBroken&&host.GolzdovNavigation.visibleCells(run.map,WIDTH,HEIGHT,run.hero).has(idx(enemy.x,enemy.y)))note(run,'O véu espectral se rompe.',events);
- const impacts=host.GolzdovCombat.damageEnemy(run,enemy,modified.damage,label,ENEMIES,source);
+ const impacts=host.GolzdovCombat.damageEnemy(run,enemy,modified.damage,label,guardianDefinitions(run,enemy,ENEMIES),source);
  const dealt=Math.max(0,beforeHp-enemy.hp);
  if(dealt>0&&source==='burn')events.push({type:'arcane-state',state:'smolder',x:foe.x,y:foe.y});
  if(dealt>0)events.push({type:'combat-feedback',kind:'enemy-hit',
@@ -107,7 +109,8 @@ function applyDamage(run,enemy,damage,label,events,source='effect',critical=fals
  for(const impact of impacts){
   if(impact.type==='log')note(run,impact.text,events);
   if(impact.type==='defeat-enemy'){
-   const rewardDefs=eliteRewardDefinitions(run,enemy,ENEMIES);
+   finishGuardian(run,enemy);
+   const rewardDefs=guardianDefinitions(run,enemy,eliteRewardDefinitions(run,enemy,ENEMIES));
    for(const reward of host.GolzdovRewards.defeat(run,enemy,rewardDefs,source)){
     if(reward.type==='log')note(run,reward.text,events);
     else if(reward.type==='relic-event')
@@ -129,7 +132,7 @@ function applyHeroHit(run,enemy,damage,label,events,source='basic',critical=fals
 function doAttack(run,enemy,melee,events){
  if(!enemy||enemy.hp<=0)return false;
  const hit=host.GolzdovActions.dispatch(run,{
-  type:'ATTACK',enemyId:enemy.id,enemyName:ENEMIES[enemy.type]?.name||enemy.type,
+  type:'ATTACK',enemyId:enemy.id,enemyName:isGuardian(run,enemy)?GUARDIAN_NAME:(ENEMIES[enemy.type]?.name||enemy.type),
   melee,lineOfSight:host.GolzdovNavigation.lineClear(run.map,WIDTH,HEIGHT,run.hero.x,run.hero.y,enemy.x,enemy.y),
   predator:run.hero.talents.includes('e_predador'),muralha:run.hero.talents.includes('v_muralha')
  });
@@ -211,7 +214,16 @@ function enemyStep(run,e,events){
   onReceiveDamage:(damage,message,metadata)=>{events.push({type:'monster-motion',id:e.id,clip:e.type==='boss'&&metadata?.forbiddenWord?'forbidden':'attack',x:e.x,y:e.y});damageHero(run,eliteOutgoing(run,e,damage),message,events);}
  };
  if(run.tacticsVersion===1&&(e.hp<=0||run.hero.hp<=0))return 'inactive';
- const tactic=executeTacticalAction(run,e,ctx);
+ const guardian=guardianStep(run,e,ctx);
+ if(guardian){
+  const visible=host.GolzdovNavigation.visibleCells(run.map,WIDTH,HEIGHT,run.hero).has(idx(e.x,e.y));
+  if(guardian.kind==='charge'&&visible)note(run,GUARDIAN_NAME+' prepara '+(guardian.phase===2?'a Ruptura do Juramento':'o Golpe do Juramento')+'! Saia das células marcadas ou interrompa-o.',events);
+  if(guardian.kind==='strike'){events.push({type:'monster-motion',id:e.id,clip:'attack',x:e.x,y:e.y});damageHero(run,guardian.damage,GUARDIAN_NAME+' rompe o juramento.',events);}
+  if(guardian.kind==='evaded'&&visible)note(run,'O golpe do Custódio atinge o vazio.',events);
+  if(guardian.kind==='interrupted'&&visible)note(run,'O ritual do Custódio foi interrompido.',events);
+  return guardian.kind;
+ }
+ const tactic=isGuardian(run,e)?null:executeTacticalAction(run,e,ctx);
  let result;
  if(tactic){
   result=tactic.kind;
@@ -370,6 +382,7 @@ export function previewAction(run,action){
    note(run,'O selo final exige derrotar o Escrivão Sem Nome.',events);
    return {status:'sealed',consumesTurn:false,events};
   }
+  abandonGuardian(run);
   run.floor++;run.pendingStairs=false;run.pendingShrineChoice=false;
   host.GolzdovDungeon.generateFloor(run,ENEMIES,WIDTH,HEIGHT);
   if(run.livingRoomsVersion===1)tryLivingRoom(run,WIDTH,HEIGHT);

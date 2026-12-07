@@ -898,3 +898,9 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Quatro afixos, máximo de um elite por estrato 2–5, sem chefes ou spawn próximo; seleção por hash seed/estrato, RNG original intocado. Opt-in persistente `?authored=5`.
 - [x] Encouraçado (+4 PV/+2 DEF), Sanguinário (+2 dano bruto a meia vida), Espectral (primeiro golpe direto/habilidade reduzido), Profanado (dreno adjacente na morte); recompensa +4 âmbar. Sinais no mapa e painel visível; saves validados.
 - [ ] CI, teste específico offline/visual, equilíbrio e homologação física. Base #71 com CI completo aprovado (47748279569). Próximo P6E.2e: chefe opcional. Ver [P6E2D_ELITES.md](P6E2D_ELITES.md).
+
+## P6E.2e — O Guardião Intermediário (candidata)
+- [x] Custódio dos Juramentos Mortos: desafio voluntário na Arena dos Juramentos Partidos nos estratos 2–4, uma tentativa por expedição, opt-in persistente `?authored=6`.
+- [x] Golpe telegrafado e Ruptura a meia vida; células fixas marcadas, esquiva por movimento, interrupção por controle, turno de recuperação, recompensa e abandono sem bloquear escada. Reusa sprite de Cavaleiro Vazio; sem novo asset/dependência.
+- [x] Testes de 1.000 mapas e ações reais, persistência/backup, visibilidade, recompensa e final intacto.
+- [ ] CI, playtest, arte própria, balanceamento e validação offline específica. Base #72 em verificação; próximo P6E.2f diretor e equilíbrio. Ver [P6E2E_GUARDIAN.md](P6E2E_GUARDIAN.md).
