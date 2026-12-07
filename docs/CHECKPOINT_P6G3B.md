@@ -3,3 +3,6 @@ Fonte congelada: 06163e050956458769e61815ab872f5bcb1d4e75. CI 47773792487 aprova
 
 ## Ajuste mobile
 Convite de instalação na entrada, prompt nativo somente após toque, instruções Chrome/Safari se indisponível. Manifesto da rota publicada usa fullscreen com fallback standalone e paisagem. Nova/Continuar solicitam fullscreen por gesto, sem travar o usuário se negado. Saves e cache namespace preservados. Testes focados bloqueiam publicação em caso de falha. A versão física permanece a homologar.
+
+## HUD mobile fixo
+Tela de jogo limitada ao viewport visual (inclusive fora do PWA), sem scroll do documento, HUD compacto, controles 2×3, acesso direto a mochila/mapa/diário/menu. Detalhes e manual abrem no menu pausado; painéis longos têm paginação explícita interna. Teste de geometria e navegação no bundle publicado em 806×360, 640×280 e 360×640. Publicação depende desse smoke. Nenhuma mudança em saves/RNG; desktop permanece inalterado. A interface ainda precisa de teste físico.
