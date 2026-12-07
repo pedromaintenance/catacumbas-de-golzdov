@@ -1,0 +1,5 @@
+# Checkpoint jogável — P6G.3
+Fonte congelada: 8c27a5f0f05717010fe5b9408cdf3a7eb020227f (PR #85 corrigida). Esta branch contém somente a infraestrutura de publicação da candidata e não receberá P6G.4.
+Destino: https://pedromaintenance.github.io/catacumbas-de-golzdov/playtest-p6g3/?authored=16
+Modo 16 cumulativo, nova expedição. A versão clássica e /phaser/ permanecem intactas. Prefixo próprio de localStorage e cache SW; nenhuma migração automática. Backups podem ser importados explicitamente. O manifesto instala a candidata separadamente. Não é release oficial. 
+Publicação somente após smoke verde: checkout da fonte congelada, transformações restritas à build, build verificada, commit na main apenas em playtest-p6g3/. Registre a confirmação pública separadamente. Testes físicos e campanhas naturais pendentes.
