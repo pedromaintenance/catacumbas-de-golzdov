@@ -330,18 +330,18 @@ export class DungeonScene extends Phaser.Scene{
  }
  chooseClass(classId){
   if(this.entry?.open||!PREVIEW_CLASSES[classId])return;
+  const next=initialPreviewRun(fixedSeed(),startFloor(),classId);next.previewSessionId=newPreviewSessionId();
+  if(!saveWithRecovery(storage(),next,{replace:true})){const warning=document.querySelector('.class-warning');if(warning)warning.textContent='Não foi possível gravar a nova expedição. O save anterior foi preservado; verifique o armazenamento.';return;}
   this.entryClassSelection=false;
   this.tutorial?.reset();this.nextTutorialCheck=0;
   this.audio?.stopMusic();this.musicCombatUntil=0;
   this.clearCombatFeedback();
   if(el('combat-status'))el('combat-status').textContent='Nenhum confronto registrado nesta expedição.';
-  this.run=initialPreviewRun(fixedSeed(),startFloor(),classId);
-  this.run.previewSessionId=newPreviewSessionId();
+  this.run=next;
   this.previewRun=this.run;this.visible=previewVisible(this.run);
   this.aim=null;this.classSelectionOpen=false;this.cancelAutoRoute();
   this.talentSelectedIndex=0;this.lastTalentKey='';this.finalSelectedIndex=0;
   this.syncClassPicker();
-  saveWithRecovery(storage(),this.run,{replace:true});
   this.draw();this.sync();this.audio?.play(['confirm']);
  }
  restart(){
@@ -416,7 +416,7 @@ export class DungeonScene extends Phaser.Scene{
   if(result.consumesTurn||result.events.length||[
    'relic-swap-required','relic-swap-pending','relic-back','relic-equipped',
    'relic-skipped','stairs-cancelled','descended','shrine-used','ending-chosen'
-  ].includes(result.status))saveWithRecovery(storage(),this.run);
+  ].includes(result.status)){if(!saveWithRecovery(storage(),this.run))this.report('Não foi possível salvar. Exporte o progresso anterior antes de fechar.');}
   if(result.status==='blocked')this.report('Uma parede de ossos impede a passagem.');
   if(result.status==='out-of-range')this.report('O inimigo está fora do alcance.');
   this.draw(result.events);this.sync();

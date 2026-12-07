@@ -100,9 +100,9 @@ export function restoreBackup(s,payload){
 }
 export function saveWithRecovery(s,run,{replace=false}={}){
  try{if(!s||read(s,TX_KEY)!==null)return false;
-  if(replace&&read(s,PREVIEW_SAVE_KEY)!==null)checkpoint(s);
+  if(replace&&read(s,PREVIEW_SAVE_KEY)!==null){let old=null;try{old=captureBackup(s);}catch(_){}if(old)s.setItem(RECOVERY_KEY,old);}
   if(!savePreview(s,run))return false;
-  if(!replace&&run.turn>0&&run.turn%5===0)checkpoint(s);
+  if(!replace&&run.turn>0&&run.turn%5===0){const prior=readRecovery(s);if(prior?.run?.previewSessionId!==run.previewSessionId||prior?.run?.turn!==run.turn)checkpoint(s);}
   return true;
  }catch(_){return false;}
 }

@@ -53,10 +53,13 @@ export function initPreviewPwa(win=window,doc=document){
  nav.serviceWorker.register(script.href,{scope:scope.href,updateViaCache:'none'})
   .then(async reg=>{
    registration=reg;
+   const waiting=()=>{if(reg.waiting&&nav.serviceWorker.controller)setStatus('Atualização pronta. Exporte seu save se desejar, feche todas as abas da prévia e abra novamente para atualizar.');};
+   reg.addEventListener?.('updatefound',()=>{const worker=reg.installing;worker?.addEventListener?.('statechange',waiting);});
    await nav.serviceWorker.ready;
    setStatus(nav.serviceWorker.controller?
     'Arquivos da preview disponíveis offline. Teste desligando a internet e recarregando.':
     'Cache preparado. Recarregue esta página online para ativar o modo offline.');
+   waiting();
   })
   .catch(()=>setStatus('Não foi possível preparar o offline. Jogue online e tente recarregar.'));
  nav.serviceWorker.addEventListener?.('controllerchange',()=>{

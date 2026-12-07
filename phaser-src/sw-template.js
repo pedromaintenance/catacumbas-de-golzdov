@@ -7,8 +7,8 @@ const PRECACHE=__ASSETS__;
 
 self.addEventListener('install',event=>{
   // Falha na instalação caso um asset obrigatório não seja armazenado.
-  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(PRECACHE))
-    .then(()=>self.skipWaiting()));
+  // Updates wait until clients of the previous build close; never force activation.
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(PRECACHE)));
 });
 
 self.addEventListener('activate',event=>{
@@ -32,14 +32,11 @@ self.addEventListener('fetch',event=>{
     const index=new URL('./index.html',scope).pathname;
     if(url.pathname!==home&&url.pathname!==index)return;
     event.respondWith((async()=>{
-      // Online: versão nova na rede. Offline: HTML desta build atômica.
-      // Não substituir o HTML em cache antes de instalar todos os assets novos.
-      try{return await fetch(request);}
-      catch(_){
-        const cache=await caches.open(CACHE);
-        return await cache.match(new URL('./index.html',scope))||
-          new Response('A prévia ainda precisa ser carregada online.',{status:503});
-      }
+      // HTML and hashed assets always belong to the active build, online or offline.
+      const cache=await caches.open(CACHE);
+      const found=await cache.match(new URL('./index.html',scope));
+      if(found)return found;
+      try{return await fetch(request);}catch(_){return new Response('A prévia ainda precisa ser carregada online.',{status:503});}
     })());
     return;
   }
