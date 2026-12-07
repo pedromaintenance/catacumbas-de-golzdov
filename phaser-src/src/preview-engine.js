@@ -7,6 +7,7 @@ import './world.js';
 import {directFloor} from './preview-director.js';
 import {recordDiscovery} from './preview-memory.js';
 import {debtSkillDamage,debtEnemyDamage,purifyDebt} from './preview-politics.js';
+import {scribeStep,finishScribe,SCRIBE_PATTERNS} from './preview-scribe.js';
 import {isGuardian,guardianStep,guardianDefinitions,finishGuardian,abandonGuardian,GUARDIAN_NAME} from './preview-guardian.js';
 import {assignFloorElite,eliteIncoming,eliteOutgoing,eliteDeath,eliteRewardDefinitions} from './preview-elites.js';
 import {executeTacticalAction} from './preview-tactics.js';
@@ -32,6 +33,7 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
+ if(options.scribe===true)options={...options,politics:true};
  if(options.politics===true)options={...options,voices:true};
  if(options.voices===true)options={...options,memory:true};
  if(options.memory===true)options={...options,narrative:true};
@@ -50,6 +52,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.memory===true){run.memoryVersion=1;run.memoryDiscoveries=[];}
  if(options.voices===true){run.voicesVersion=1;run.voiceState={pending:null,history:[]};}
  if(options.politics===true){run.politicsVersion=1;run.purifications=[];}
+ if(options.scribe===true){run.scribeVersion=1;run.scribeState=null;}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -124,7 +127,7 @@ function applyDamage(run,enemy,damage,label,events,source='effect',critical=fals
  for(const impact of impacts){
   if(impact.type==='log')note(run,impact.text,events);
   if(impact.type==='defeat-enemy'){
-   finishGuardian(run,enemy);
+   finishGuardian(run,enemy);finishScribe(run,enemy);
    const rewardDefs=guardianDefinitions(run,enemy,eliteRewardDefinitions(run,enemy,ENEMIES));
    for(const reward of host.GolzdovRewards.defeat(run,enemy,rewardDefs,source)){
     if(reward.type==='log')note(run,reward.text,events);
@@ -229,6 +232,16 @@ function enemyStep(run,e,events){
   onReceiveDamage:(damage,message,metadata)=>{events.push({type:'monster-motion',id:e.id,clip:e.type==='boss'&&metadata?.forbiddenWord?'forbidden':'attack',x:e.x,y:e.y});damageHero(run,debtEnemyDamage(run,e,eliteOutgoing(run,e,damage)),message,events);}
  };
  if(run.tacticsVersion===1&&(e.hp<=0||run.hero.hp<=0))return 'inactive';
+ const scribe=scribeStep(run,e,ctx);
+ if(scribe){
+  const visible=host.GolzdovNavigation.visibleCells(run.map,WIDTH,HEIGHT,run.hero).has(idx(e.x,e.y));
+  const name=scribe.pattern?SCRIBE_PATTERNS[scribe.pattern].name:'';
+  if(scribe.kind==='charge'&&visible){for(const line of scribe.lines)note(run,'Escrivão: '+line,events);note(run,name+' anunciado! Saia das células marcadas ou interrompa o ritual.',events);}
+  if(scribe.kind==='strike'){events.push({type:'monster-motion',id:e.id,clip:'forbidden',x:e.x,y:e.y});damageHero(run,scribe.damage,'O Escrivão profere '+name+'.',events);}
+  if(scribe.kind==='evaded'&&visible)note(run,name+' se desfaz no vazio.',events);
+  if(scribe.kind==='interrupted'&&visible)note(run,'O ritual do Escrivão foi interrompido.',events);
+  return scribe.kind;
+ }
  const guardian=guardianStep(run,e,ctx);
  if(guardian){
   const visible=host.GolzdovNavigation.visibleCells(run.map,WIDTH,HEIGHT,run.hero).has(idx(e.x,e.y));

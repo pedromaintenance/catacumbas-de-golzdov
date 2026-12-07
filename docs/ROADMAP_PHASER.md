@@ -939,3 +939,7 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Três relações independentes −3 a +3, compromissos derivados de escolhas, apoio explícito de +2 âmbar; Dívida 0–6, bônus de habilidade/riscos de ataques arcanos, purificação custosa no altar e diário. Opt-in `?authored=11`.
 - [x] Persistência derivada, validação e testes de ações reais. Base #78 CI aprovado (47755256497).
 - [ ] CI, smoke específico, balanceamento e revisão humana. Contratos da Resistência permanecem P6G; chefe reativo P6F.2d. Ver [P6F2C_DEBT.md](P6F2C_DEBT.md).
+
+## P6F.2d — O Nome Proibido (candidata)
+- [x] Escrivão reativo com duas fases, Palavra Proibida e quatro padrões condicionais, diálogo contextual e contra-jogo anunciado; atributos/recompensas/finais originais preservados. Opt-in `?authored=12`.
+- [x] Testes de 1.000 mapas, três classes, perfil, geometria, save/backup e finais. CI e homologação pendentes. Ver [P6F2D_SCRIBE.md](P6F2D_SCRIBE.md). Próximo P6F.2e — Os Nomes que Restam.

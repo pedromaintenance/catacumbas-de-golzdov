@@ -88,6 +88,7 @@ jobs:
           node --check phaser-src/src/preview-memory.js
           node --check phaser-src/src/preview-voices.js
           node --check phaser-src/src/preview-politics.js
+          node --check phaser-src/src/preview-scribe.js
           node --check phaser-src/scripts/compile-ink.cjs
           node --check phaser-src/scripts/verify-ink-lock.cjs
           node --check scripts/qa-ink-pilot.cjs
