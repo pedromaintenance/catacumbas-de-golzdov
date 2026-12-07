@@ -67,6 +67,20 @@ function changeStats(hero,relic,direction){
    break;
  }
 }
+// Pure preview of exactly the same stat transaction used by confirmation.
+export function relicComparison(run){
+ const p=run?.hero,pending=run?.pendingRelicOffer,wanted=relicById(pending?.selection);
+ if(!p||!wanted)return null;
+ const removing=(pending.removing||[]).filter(id=>p.relics.includes(id)),next=structuredClone(p);
+ for(const id of removing){const old=relicById(id);if(old){next.relics=next.relics.filter(x=>x!==id);changeStats(next,old,-1);}}
+ if(!next.relics.includes(wanted.id)){next.relics.push(wanted.id);changeStats(next,wanted,1);}
+ const before=host.GolzdovRelicEffects.synergiesFor(p),after=host.GolzdovRelicEffects.synergiesFor(next);
+ const stats=[['PV máximo','maxhp'],['Foco máximo','maxmana'],['Ataque','atk'],['Defesa','def'],['Esquiva','dodge'],['Crítico','crit']];
+ return {wanted:{...wanted,info:rules().info(wanted.id)},used:rules().occupied(p),projected:rules().occupied(next),capacity:rules().capacity(p),fits:rules().canFit(p,wanted.id,removing),
+  stats:stats.filter(([,k])=>p[k]!==next[k]).map(([label,k])=>({label,before:p[k],after:next[k]})),
+  lost:before.filter(x=>!after.some(y=>y.id===x.id)).map(({name,desc})=>({name,desc})),
+  gained:after.filter(x=>!before.some(y=>y.id===x.id)).map(({name,desc})=>({name,desc}))};
+}
 export function resolvePreviewRelicChoice(run,action){
  const pending=run?.pendingRelicOffer;
  if(!pending)return {status:'no-relic-offer'};

@@ -3,7 +3,7 @@
  */
 import {activeRoomEvent,roomEventChoices} from './preview-room-events.js';
 import {purificationChoice} from './preview-politics.js';
-import {availablePreviewRelics,relicById} from './preview-relics.js';
+import {availablePreviewRelics,relicById,relicComparison} from './preview-relics.js';
 import {PREVIEW_SHOP_GOODS} from './preview-shop.js';
 import {previewBackChoiceIndex} from './preview-pad-latch.js';
 import {setBoneLabel,itemBoneIcon} from './preview-bone-icons.js';
@@ -19,7 +19,7 @@ export class PreviewItemUI{
     this.choose(Number(button.dataset.previewInteraction));
   };
   this.onFocus=event=>{
-   if(!this.scene.run?.pendingRoomEvent)return;
+   if(!this.scene.run?.pendingRoomEvent&&!this.scene.run?.pendingRelicOffer)return;
    const button=event.target.closest('button[data-preview-interaction]');
    if(button&&this.list?.contains(button)&&!button.disabled){this.selection=Number(button.dataset.previewInteraction);this.highlight();}
   };
@@ -46,7 +46,7 @@ export class PreviewItemUI{
    const options=hero.relics.map(id=>{
     const relic=relicById(id),checked=removing.includes(id);
     return {type:'RELIC_TOGGLE',id,title:(checked?'☑ ':'□ ')+(relic?.name||id),
-      desc:'Libera '+(rules.info(id)?.slots||1)+' espaço(s) ao confirmar. '+(checked?'Selecionada para troca.':'Toque para marcar.')};
+      desc:(relic?.desc||'Descrição indisponível.')+' · Libera '+(rules.info(id)?.slots||1)+' espaço(s) ao confirmar. '+(checked?'Marcada para remoção.':'Toque para marcar.')};
    });
    if(wanted&&rules.canFit(hero,wanted.id,removing))
     options.push({type:'RELIC_CONFIRM',title:'✥ CONFIRMAR EQUIPAMENTO',
@@ -105,7 +105,16 @@ export class PreviewItemUI{
    'Decida se deseja prosseguir ou continuar explorando.';
   const items=this.choices(run),key=JSON.stringify([title,desc,items]);
   if(key===this.cache)return;
-  this.cache=key;this.items=items;this.selection=0;
+  const previous=this.items[this.selection];this.cache=key;this.items=items;this.selection=0;
+  const comparison=el('relic-comparison'),preview=relicComparison(run);
+  if(comparison){comparison.hidden=!preview;comparison.replaceChildren();if(preview){
+   const add=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;comparison.append(n);};
+   add('h3','NOVA RELÍQUIA · '+preview.wanted.name);add('p',preview.wanted.desc+' · '+preview.wanted.info.slots+' espaço(s)');
+   add('p','Ocupação: '+preview.used+'/'+preview.capacity+' → '+preview.projected+'/'+preview.capacity+(preview.fits?' · cabe na bolsa':' · marque mais itens para remover'));
+   for(const s of preview.stats)add('p',s.label+': '+s.before+' → '+s.after);
+   for(const s of preview.lost)add('p','PERDE SINERGIA: '+s.name+' — '+s.desc);
+   for(const s of preview.gained)add('p','GANHA SINERGIA: '+s.name+' — '+s.desc);
+  }}
   el('item-title').textContent=title;el('item-desc').textContent=desc;
   el('item-kicker').textContent=encounter?'OS ECOS DOS MORTOS':pending?'INSCRIÇÕES GRAVADAS NO OSSO':
    run.pendingShrineChoice?'O OSSO CONCEDE UMA BÊNÇÃO':
@@ -134,6 +143,7 @@ export class PreviewItemUI{
    button.append(strong,summary,number);this.list.append(button);
   }
   if(encounter)this.selection=Math.max(0,items.findIndex(item=>item.available!==false));
+  if(pending?.selection&&previous?.type==='RELIC_TOGGLE'){const i=items.findIndex(x=>x.type===previous.type&&x.id===previous.id);if(i>=0)this.selection=i;}
   this.highlight();
   this.list.children[this.selection]?.focus({preventScroll:true});
  }
@@ -153,13 +163,13 @@ export class PreviewItemUI{
    if(this.items[this.selection].available!==false)break;
   }
   this.highlight();
-  if(this.scene.run?.pendingRoomEvent&&!fromGamepad)this.list.children[this.selection]?.focus({preventScroll:true});
+  if((this.scene.run?.pendingRoomEvent||this.scene.run?.pendingRelicOffer)&&!fromGamepad)this.list.children[this.selection]?.focus({preventScroll:true});
   this.gamepadNavigation=false;
  }
  choose(index){
   const item=this.items[index];if(!item||item.available===false)return;
   this.scene.cancelAutoRoute();
-  this.cache='';this.selection=0;
+  this.cache='';if(item.type!=='RELIC_TOGGLE')this.selection=0;
   this.scene.perform({type:item.type,id:item.id});
  }
  key(key){
@@ -168,6 +178,7 @@ export class PreviewItemUI{
   if(['arrowdown','arrowright','s','d'].includes(key))this.move(1);
   if(key==='enter')this.choose(this.selection);
   if(key==='escape'){
+   const back=this.items.findIndex(item=>item.type==='RELIC_BACK');if(back>=0){this.choose(back);return;}
    const i=this.items.findIndex(item=>item.type==='RELIC_SKIP'||item.type==='SHOP_CLOSE'||item.type==='STAIRS_CANCEL'||item.type==='ROOM_EVENT_SKIP');
    if(i>=0)this.choose(i);
   }

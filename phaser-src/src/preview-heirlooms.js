@@ -33,7 +33,7 @@ export function makeHeirloomArt(doc,id,enabled=true){
 export function equipmentProjection(hero){
  const cls=Object.hasOwn(PREVIEW_CLASSES,hero.classId)?hero.classId:'vigia',klass=PREVIEW_CLASSES[cls];
  const rules=host.GolzdovRelicOffers;
- return {equipment:[{id:cls+'-weapon',name:hero.startingLoadout&&hero.startingLoadout!=='standard'?hero.weapon:klass.weapon,label:'ARMA · ATAQUE '+hero.atk},{id:cls+'-armor',name:hero.startingLoadout&&hero.startingLoadout!=='standard'?hero.armor:klass.armor,label:'ARMADURA · DEFESA '+hero.def}],
+ return {equipment:[{id:cls+'-weapon',name:hero.weapon||klass.weapon,label:'ARMA · ATAQUE '+hero.atk},{id:cls+'-armor',name:hero.armor||klass.armor,label:'ARMADURA · DEFESA '+hero.def}],
   slots:rules.occupied(hero)+' / '+rules.capacity(hero),
   relics:[...new Set(hero.relics||[])].map(id=>{const r=relicById(id);return {id,name:r?.name||id,desc:r?.desc||'Relíquia de um save anterior.',info:rules.info(id)};}),
   synergies:(host.GolzdovRelicEffects?.synergiesFor(hero)||[]).map(({id,name,desc})=>({id,name,desc}))};

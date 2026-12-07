@@ -15,7 +15,8 @@ export function exploredMap(run,visible){
   return run.map[i]===1?(visible?.has(i)?3:2):1;
  });
  const x=run.hero.x,y=run.hero.y,hero=Number.isInteger(x)&&Number.isInteger(y)&&x>=0&&y>=0&&x<WIDTH&&y<HEIGHT&&cells[y*WIDTH+x]!==0?y*WIDTH+x:null;
- return {width:WIDTH,height:HEIGHT,cells,hero,explored:cells.filter(v=>v!==0).length};
+ const markers=[['stairs',run.stairs],['shrine',run.shrine]].filter(([,p])=>p&&Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.x<WIDTH&&p.y>=0&&p.y<HEIGHT&&cells[p.y*WIDTH+p.x]>=2).map(([kind,p])=>({kind,index:p.y*WIDTH+p.x}));
+ return {width:WIDTH,height:HEIGHT,cells,hero,markers,explored:cells.filter(v=>v!==0).length};
 }
 export function inventoryProjection(run,visible){
  const p=run.hero,cls=PREVIEW_CLASSES[p.classId]||PREVIEW_CLASSES.vigia;
@@ -89,7 +90,8 @@ export function renderInventory(doc,data,tab,artEnabled=true){
   canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Minimapa: '+data.map.explored+' células descobertas; posição do herói marcada em dourado.');
   const c=canvas.getContext('2d'),colors=['#14121b','#5c5058','#8d8379','#c2b29b'];
   if(c){for(let i=0;i<data.map.cells.length;i++){c.fillStyle=i===data.map.hero?'#ffe095':colors[data.map.cells[i]];c.fillRect(i%data.map.width*6,Math.floor(i/data.map.width)*6,6,6);}}
-  root.append(canvas);para('Dourado: herói · claro: visível · cinza: explorado · escuro: desconhecido. Nenhum inimigo ou item é marcado.');
+  if(c){for(const m of data.map.markers||[]){if(m.index===data.map.hero)continue;c.fillStyle=m.kind==='stairs'?'#7dc5df':'#8bc6a3';c.fillRect(m.index%data.map.width*6+1,Math.floor(m.index/data.map.width)*6+1,4,4);}}
+  root.append(canvas);para('Dourado: herói · azul: escada descoberta · verde: altar descoberto · claro: visível · cinza: explorado · escuro: desconhecido. Nenhum inimigo ou item é marcado.');
   para(data.map.explored+' de '+data.map.cells.length+' células descobertas (inclui paredes).');
  }
 }

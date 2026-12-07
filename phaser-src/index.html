@@ -13,7 +13,7 @@
 <div id="play-surface" class="play-surface" tabindex="-1">
 <div class="panel-heading"><div><span class="marker">EXPEDIÇÃO EXPERIMENTAL</span>
 <h2 id="scene-heading">Costelas do Silêncio</h2><p class="class-status">⚔ <strong id="hero-class">Vigia de Thargrid</strong> · <span id="hero-weapon">Martelo das Montanhas</span></p></div>
-<div class="view-tools"><button id="settings-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false" aria-keyshortcuts="4">⚙ CONFIGURAÇÕES</button></div></div>
+<div class="view-tools"><button id="inventory-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-keyshortcuts="I">▤ FICHA E INVENTÁRIO</button><button id="settings-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false" aria-keyshortcuts="4">⚙ CONFIGURAÇÕES</button></div></div>
 <p class="orientation-hint">↻ Gire o aparelho para jogar em paisagem. <span>Use Configurações → Tela cheia para tentar travar a orientação.</span></p>
 <p id="fullscreen-status" role="status"></p>
 <div class="hud" aria-label="Estado da expedição">
@@ -40,6 +40,8 @@
   <span id="item-kicker" class="marker">A CARCAÇA OFERECE UMA ESCOLHA</span>
   <h2 id="item-title">As inscrições despertam.</h2>
   <p id="item-desc" class="class-copy">Selecione uma opção para prosseguir.</p>
+  <section id="relic-comparison" class="relic-comparison" aria-label="Comparação de relíquias" hidden></section>
+  <button id="item-inventory-toggle" type="button" class="item-inventory-toggle" aria-haspopup="dialog" aria-controls="settings-dialog">CONSULTAR FICHA E RELÍQUIAS · I</button>
   <div id="item-options" class="item-options" aria-label="Opções de interação"></div>
   <p class="class-warning">Teclado: 1–9, setas e Enter · Controle: direcional e A · Toque: escolha uma carta.</p>
  </div>

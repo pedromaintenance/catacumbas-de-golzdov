@@ -127,7 +127,7 @@ export class DungeonScene extends Phaser.Scene{
    onOpen:()=>{this.audio.clear();this.audio.stopMusic();this.cancelAutoRoute();this.aim=null;this.syncAim();this.clearCombatFeedback();this.ambient.clear();this.heroPilot.reset();},
    onRestart:()=>this.restart(),
    onMainMenu:()=>this.showEntry(),
-   onReturnFocus:()=>{if(this.entry?.open){this.entry.focus();return true;}return false;},
+   onReturnFocus:()=>{if(this.entry?.open){this.entry.focus();return true;}if(this.itemUI?.active()){el('item-options')?.children[this.itemUI.selection]?.focus({preventScroll:true});return true;}return false;},
    onInventoryTab:tab=>renderInventory(document,inventoryProjection(this.run,this.visible),tab,heirloomEnabled(location.search)),
    getAudio:()=>this.audio.prefs,
    onAudioChange:prefs=>{this.audio.setPrefs(prefs);void this.audio.unlock().then(ok=>{if(ok)this.audio?.play(['select']);});},
@@ -144,6 +144,7 @@ export class DungeonScene extends Phaser.Scene{
    const key=e.key.toLowerCase();
    const target=e.target instanceof Element?e.target:null;
    if(target?.closest('input,textarea,select,[contenteditable="true"],#fullscreen-toggle,#details-link,.game-manual,.expedition-details'))return;
+   if(!this.classSelectionOpen&&!e.repeat&&['i','j','m'].includes(key)){e.preventDefault();this.settings?.showInventory({i:'character',j:'journal',m:'map'}[key]);return;}
    const modal=this.classSelectionOpen||this.run.pendingFinalChoice||this.run.pendingTalentChoices?.length||this.itemUI.active();
    if(e.repeat&&(modal||!keyboardAction(key,true))){if(key!=='tab')e.preventDefault();return;}
    // Native keyboard activation for a genuinely keyboard-focused button; mouse/touch focus does not swallow Space.
@@ -843,6 +844,7 @@ export class DungeonScene extends Phaser.Scene{
   if(this.entry?.open){this.entry.pad(this.padLatch);return;}
   if(this.classSelectionOpen&&this.entryClassSelection&&this.padLatch.consume(1)){this.entryClassSelection=false;this.classSelectionOpen=false;this.syncClassPicker();this.showEntry();return;}
   if(this.padLatch.consume(9)){this.settings?.show();return;}
+  if(!this.classSelectionOpen&&this.padLatch.consume(8)){this.settings?.showInventory('character');return;}
   if(this.classSelectionOpen){
    if(!gamepad||time-this.lastPadAt<175)return;
    if(contractsOptIn(location.search)){
