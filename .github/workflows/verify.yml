@@ -178,3 +178,49 @@ jobs:
           else
             echo "Preview compilado já coincide com os arquivos publicados."
           fi
+
+  publicar-playtest-p6g3b:
+    name: Publicar checkpoint P6G.3b em rota isolada
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/checkpoint-p6g3b-playtest'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compilar candidata isolada
+        run: |
+          node scripts/prepare-p6g3b-playtest.cjs
+          npm ci --prefix phaser-src --no-audit --no-fund
+          npm run --prefix phaser-src build
+          node scripts/verify-phaser-dist.cjs
+          grep -q 'golzdov-playtest-p6g3b-offline-' phaser-src/dist/sw.js
+          grep -q 'carcaca_golzdov_playtest_p6g3b_preview_run_v1' phaser-src/dist/assets/*.js
+          printf '%s\n' '{"source":"06163e050956458769e61815ab872f5bcb1d4e75","mode":18,"channel":"playtest","checkpoint":"P6G.3b"}' > phaser-src/dist/build-info.json
+      - name: Guardar bundle do checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: golzdov-playtest-p6g3b
+          path: phaser-src/dist/
+          retention-days: 30
+      - name: Checkout separado da main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: publish-main
+          fetch-depth: 0
+      - name: Publicar somente a rota isolada
+        run: |
+          mkdir -p publish-main/playtest-p6g3b
+          rsync -a --delete phaser-src/dist/ publish-main/playtest-p6g3b/
+          cd publish-main
+          git add -A -f playtest-p6g3b/
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "build: publicar checkpoint P6G.3b isolado [skip ci]"
+            git push origin HEAD:main
+          fi
+          git rev-parse HEAD
