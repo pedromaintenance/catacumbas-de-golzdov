@@ -6,6 +6,7 @@
 import '../../core/endings.js';
 import {EXTRA_ENDINGS,TERMINAL_OUTCOMES} from './preview-conditional-endings.js';
 import {advanceLegacy,validLegacyHistory} from './preview-legacy.js';
+import {loadoutById} from './preview-loadouts.js';
 export const PREVIEW_HISTORY_KEY='carcaca_golzdov_phaser_history_v1';
 export const PREVIEW_HISTORY_LIMIT=20;
 const root=typeof window!=='undefined'?window:globalThis;
@@ -36,7 +37,7 @@ export function readPreviewHistory(storage){
   ).slice(0,PREVIEW_HISTORY_LIMIT).map(x=>({
    id:x.id,outcome:x.outcome,classId:x.classId,floor:x.floor,
    level:int(x.level),turns:int(x.turns),kills:int(x.kills),
-   treasure:int(x.treasure),seed:int(x.seed),at:typeof x.at==='string'?x.at:''
+   treasure:int(x.treasure),seed:int(x.seed),at:typeof x.at==='string'?x.at:'',...(loadoutById(x.classId,x.loadout)?{loadout:x.loadout}:{})
   }));
   return result;
  }catch(_){return fresh();}
@@ -68,7 +69,7 @@ export function archivePreviewRun(storage,run,at=new Date().toISOString()){
  next.records=[{
   id,outcome:run.previewOutcome,classId:run.hero.classId,floor:run.floor,
   level:int(run.hero.level),turns:int(run.turn),kills:int(run.kills),
-  treasure:int(run.treasure),seed:int(run.seed),at
+  treasure:int(run.treasure),seed:int(run.seed),at,...(run.loadoutVersion===1&&loadoutById(run.hero.classId,run.hero.startingLoadout)?{loadout:run.hero.startingLoadout}:{})
  },...meta.records].slice(0,PREVIEW_HISTORY_LIMIT);
  // Uma falha no armazenamento não deve dar aparência falsa de arquivamento.
  try{
