@@ -1,0 +1,210 @@
+<!doctype html>
+<html data-mobile-launch="1" data-zero-scroll-default="1" lang="pt-BR"><head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0b0c11"/>
+<link rel="manifest" href="./manifest.webmanifest"/>
+<link rel="icon" type="image/png" href="./icons/icon-192.png"/>
+<meta name="description" content="Catacumbas de Golzdov — prévia jogável isolada em Phaser 4"/>
+<title>Golzdov — Playtest Zero Scroll UI</title>
+  <script type="module" crossorigin src="./assets/index-Gm3foQvG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DmdVF3qY.css">
+</head><body>
+<main class="app" id="game-app">
+<section class="panel" aria-labelledby="scene-heading">
+<div id="play-surface" class="play-surface" tabindex="-1">
+<div class="panel-heading"><div><span class="marker">EXPEDIÇÃO EXPERIMENTAL</span>
+<h2 id="scene-heading">Costelas do Silêncio</h2><p class="class-status">⚔ <strong id="hero-class">Vigia de Thargrid</strong> · <span id="hero-weapon">Martelo das Montanhas</span></p></div>
+<div class="view-tools"><button id="inventory-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-keyshortcuts="I">▤ FICHA E INVENTÁRIO</button><button id="mobile-map" class="mobile-tool" type="button" aria-label="Mapa da expedição">MAPA</button><button id="mobile-journal" class="mobile-tool" type="button" aria-label="Diário da expedição">DIÁRIO</button><button id="settings-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false" aria-keyshortcuts="4">⚙ CONFIGURAÇÕES</button></div></div>
+<p class="orientation-hint">↻ Gire o aparelho para jogar em paisagem. <span>Use Configurações → Tela cheia para tentar travar a orientação.</span></p>
+<p id="fullscreen-status" role="status"></p>
+<div class="hud" aria-label="Estado da expedição">
+<div class="resource hp" aria-label="Pontos de vida"><span data-bone-icon="health">VIDA <b id="hero-hp">43 / 43</b></span><div class="resource-track"><div id="hp-fill" class="resource-fill"></div></div></div>
+<div class="resource focus" aria-label="Foco"><span data-bone-icon="focus">FOCO <b id="hero-focus">8 / 8</b></span><div class="resource-track"><div id="focus-fill" class="resource-fill"></div></div></div>
+<span>NÍVEL <b id="hero-level">1</b></span><span>ESTRATO <b id="run-floor">1 / 5</b></span>
+<span>TURNOS <b id="run-turn">0</b></span><span data-bone-icon="potion">POÇÕES <b id="hero-potions">2</b></span>
+<span data-bone-icon="danger">ABATES <b id="run-kills">0</b></span><span data-bone-icon="amber">ÂMBAR <b id="hero-coins">0</b></span><span data-bone-icon="relic"><span id="inventory-capacity-label">RELÍQUIAS</span> <b id="hero-relic-slots">0 / 4</b></span></div>
+<div id="phaser-stage" class="stage"><aside id="context-tutorial" role="status" aria-live="polite" hidden><strong>O PRIMEIRO NOME</strong><span id="context-tutorial-text"></span></aside><output id="performance-output" hidden aria-live="off"></output><div id="phaser-canvas" class="canvas-parent"></div>
+<div id="run-ending" class="ending hidden" role="dialog" aria-modal="true" aria-labelledby="ending-title">
+  <div class="ending-content"><span class="marker" id="ending-kicker">SUA HISTÓRIA FOI INTERROMPIDA</span>
+  <h2 id="ending-title">O osso vence.</h2>
+  <p id="ending-story"></p><p id="ending-substory" class="ending-hint"></p>
+  <div id="ending-choices" class="ending-choices hidden" aria-label="Escolha o destino do Nome">
+    <button type="button" data-preview-ending="luz"><strong data-bone-icon="focus">光 REVELAR O NOME</strong><span>Devolver a verdade à Carcaça.</span></button>
+    <button type="button" data-preview-ending="raiz"><strong data-bone-icon="thorns">根 GUARDAR O NOME</strong><span>Proteger a verdade com os povos livres.</span></button>
+  </div>
+  <p id="ending-summary" class="ending-stats"></p>
+  <p id="ending-controls" class="ending-hint">1/2 para escolher · controle: direcional e A</p>
+  <button id="ending-restart" data-preview-action="restart" data-bone-icon="restart">NOVA EXPEDIÇÃO</button></div>
+</div>
+<div id="item-selection" class="item-selection hidden" role="dialog" aria-modal="true" aria-labelledby="item-title">
+ <div class="item-selection-content">
+  <span id="item-kicker" class="marker">A CARCAÇA OFERECE UMA ESCOLHA</span>
+  <h2 id="item-title">As inscrições despertam.</h2>
+  <p id="item-desc" class="class-copy">Selecione uma opção para prosseguir.</p>
+  <section id="relic-comparison" class="relic-comparison" aria-label="Comparação de relíquias" hidden></section>
+  <button id="item-inventory-toggle" type="button" class="item-inventory-toggle" aria-haspopup="dialog" aria-controls="settings-dialog">CONSULTAR FICHA E RELÍQUIAS · I</button>
+  <div id="item-options" class="item-options" aria-label="Opções de interação"></div>
+  <p class="class-warning">Teclado: 1–9, setas e Enter · Controle: direcional e A · Toque: escolha uma carta.</p>
+ </div>
+</div>
+<div id="talent-selection" class="talent-selection hidden" role="dialog" aria-modal="true" aria-labelledby="talent-title">
+ <div class="talent-selection-content">
+  <span class="marker">A ASCENSÃO · O OSSO APRENDE SEU NOME</span>
+  <h2 id="talent-title">Escolha o que sobrevive.</h2>
+  <p id="talent-desc" class="class-copy">Escolha um talento para continuar sua expedição.</p>
+  <div id="talent-options" class="talent-options" aria-label="Talentos disponíveis"></div>
+  <p class="class-warning">O combate permanece pausado até sua escolha. Use 1, 2 ou 3; no controle, direcional e A.</p>
+ </div>
+</div>
+<div id="class-selection" class="class-selection hidden" role="dialog" aria-modal="true" aria-labelledby="class-title">
+ <div class="class-selection-content">
+  <span class="marker">UMA HISTÓRIA COMEÇA AQUI</span>
+  <h2 id="class-title">Escolha seu destino.</h2>
+  <p class="class-copy">Três origens, três formas de enfrentar a Carcaça. O novo herói terá um save próprio, separado do jogo clássico.</p>
+  <div class="class-cards">
+   <button data-preview-class="vigia" class="class-card"><span class="class-portrait portrait-vigia" aria-hidden="true"></span><strong data-bone-icon="hammer">VIGIA DE THARGRID</strong><small>GUARDIÃO DAS MONTANHAS</small><span>43 PV · 8 FOCO · DEF 3</span><em>Martelo Rúnico · Bastião</em><span>Resistência e combate corpo a corpo</span><b>1 · ESCOLHER VIGIA</b></button>
+   <button data-preview-class="arcanista" class="class-card"><span class="class-portrait portrait-arcanista" aria-hidden="true"></span><strong data-bone-icon="focus">夢 ARCANISTA YOKAI</strong><small>LEITOR DOS NOMES ANTIGOS</small><span>27 PV · 19 FOCO · DEF 1</span><em>Glifo de Luz · Sonho Afundado</em><span>Magia e controle de área</span><b>2 · ESCOLHER ARCANISTA</b></button>
+   <button data-preview-class="errante" class="class-card"><span class="class-portrait portrait-errante" aria-hidden="true"></span><strong data-bone-icon="bow">ERRANTE DE IRONWOOD</strong><small>CAÇADOR DA RESISTÊNCIA</small><span>32 PV · 11 FOCO · DEF 1</span><em>Tiro Fantasma · Círculo de Espinhos</em><span>Arco de longo alcance e raízes</span><b>3 · ESCOLHER ERRANTE</b></button>
+  </div>
+  <button id="class-back" type="button" class="entry-back" hidden>VOLTAR AO MENU PRINCIPAL</button>
+  <p class="class-warning">Xbox: direcional/analógico escolhe, A confirma uma vez · teclado: setas e Enter ou 1/2/3 · toque: escolha uma carta. Ao confirmar, uma expedição anterior desta preview será substituída. A campanha HTML permanece intocada.</p>
+ </div>
+</div></div>
+<div id="route-feedback" class="route-feedback hidden" role="status" aria-live="polite">
+ <span id="route-text">Caminhando até o destino…</span>
+ <button type="button" data-preview-action="cancel-route" aria-label="Interromper caminhada automática">✕ PARAR CAMINHADA</button>
+</div>
+<div id="aim-hint" class="aim-hint hidden" aria-live="polite"></div>
+<div class="panel-footer"><span id="scene-status" aria-live="polite">Entrando na Carcaça…</span>
+<span>SEED <b id="scene-seed">—</b></span></div>
+<div class="controls" aria-label="Controles de jogo">
+<div class="dpad"><button data-preview-action="up" aria-label="Mover para cima">▲</button>
+<div><button data-preview-action="left" aria-label="Mover para a esquerda">◀</button>
+<button data-preview-action="down" aria-label="Mover para baixo">▼</button>
+<button data-preview-action="right" aria-label="Mover para a direita">▶</button></div></div>
+<div class="actions">
+<button data-preview-action="attack" data-key="ESPAÇO" aria-keyshortcuts="Space" aria-label="Atacar inimigo próximo" data-bone-icon="attack">ATACAR</button>
+<button id="skill0-button" data-preview-action="skill0" data-key="Q" aria-keyshortcuts="Q" aria-label="Habilidade um">✧ HABILIDADE 1</button>
+<button id="skill1-button" data-preview-action="skill1" data-key="E" aria-keyshortcuts="E" aria-label="Habilidade dois">✧ HABILIDADE 2</button>
+<button data-preview-action="wait" data-key="1" aria-keyshortcuts="1" aria-label="Esperar um turno" data-bone-icon="wait">ESPERAR</button>
+<button data-preview-action="potion" data-key="2" aria-keyshortcuts="2" aria-label="Beber poção" data-bone-icon="potion">POÇÃO</button>
+<button data-preview-action="interact" data-key="3" aria-keyshortcuts="3" aria-label="Interagir com objeto do local" data-bone-icon="interact">INTERAGIR</button>
+</div></div>
+<dialog id="settings-dialog" class="settings-dialog" aria-labelledby="settings-title">
+ <h2 id="settings-title">Configurações</h2>
+ <div id="settings-menu" class="settings-menu">
+  <button id="settings-resume" type="button" autofocus>CONTINUAR</button>
+  <button id="fullscreen-toggle" type="button" aria-pressed="false">TELA CHEIA</button>
+  <button id="settings-fx" type="button" aria-label="Alternar intensidade dos efeitos visuais">EFEITOS VISUAIS: ALTOS</button>
+  <button id="settings-audio-master" type="button">VOLUME GERAL: 70%</button>
+  <button id="settings-audio-sfx" type="button">EFEITOS SONOROS: 65%</button>
+  <button id="settings-audio-music" type="button">MÚSICA: 35%</button>
+  <button id="settings-audio-mute" type="button" aria-pressed="false">SOM: ATIVO</button>
+  <button id="settings-inventory" type="button">INVENTÁRIO E FICHA</button>
+  <button type="button" data-tutorial-toggle aria-pressed="true">DICAS: ATIVAS</button>
+  <button id="settings-main-menu" type="button">MENU PRINCIPAL</button>
+  <button id="settings-panels" type="button">PAINÉIS E CRÔNICAS</button>
+  <button id="settings-help" type="button">AJUDA / CONTROLES</button>
+  <button id="settings-restart" type="button" class="danger">REINICIAR EXPEDIÇÃO</button>
+  <a href="../">VOLTAR AO JOGO CLÁSSICO</a>
+ </div>
+ <div id="settings-secondary" class="settings-menu" hidden><div id="settings-secondary-body"></div><button id="settings-secondary-back" type="button">VOLTAR AO MENU</button></div>
+ <div id="settings-confirm" class="settings-menu" hidden>
+  <p>Reiniciar a expedição? O progresso atual será substituído ao confirmar uma nova classe.</p>
+  <button id="settings-back" type="button">CANCELAR</button>
+  <button id="settings-confirm-restart" type="button" class="danger">CONFIRMAR REINÍCIO</button>
+ </div>
+ <div id="settings-inventory-view" class="settings-menu inventory-view" hidden>
+  <div class="inventory-nav" role="group" aria-label="Seções do inventário">
+   <button type="button" data-inventory-tab="character" aria-pressed="true">FICHA</button>
+   <button type="button" data-inventory-tab="equipment" aria-pressed="false">EQUIPAMENTO</button>
+   <button type="button" data-inventory-tab="skills" aria-pressed="false">HABILIDADES</button>
+   <button type="button" data-inventory-tab="journal" aria-pressed="false">DIÁRIO</button>
+   <button type="button" data-inventory-tab="map" aria-pressed="false">MAPA</button>
+  </div>
+  <section id="inventory-content" tabindex="0" aria-label="Conteúdo do inventário"></section>
+  <div class="inventory-footer"><button id="inventory-back" type="button">CONFIGURAÇÕES</button><button id="inventory-resume" type="button">VOLTAR AO JOGO</button></div>
+  <p class="inventory-hint">Controle: direcional + A para escolher · LB/RB para mudar de página · B para voltar.</p>
+ </div>
+</dialog>
+<dialog id="entry-dialog" class="settings-dialog entry-dialog" aria-labelledby="entry-title">
+ <div class="entry-emblem" aria-hidden="true">光 · 根</div>
+ <p class="entry-eyebrow">CARCAÇA / PRÉVIA PHASER</p>
+ <h2 id="entry-title">Catacumbas de Golzdov</h2>
+ <p class="entry-tagline">O osso ainda respira.</p>
+ <div id="entry-menu" class="settings-menu">
+  <p class="entry-lore">Sob as pedras, os mortos guardam um Nome que não deveria ser pronunciado. Três viajantes descem aos cinco estratos da Carcaça. O que sobreviverá à escuridão: a verdade, ou aqueles que a carregam?</p>
+  <section id="mobile-launch" class="mobile-launch" aria-label="Instalação e tela cheia" hidden>
+   <h3>JOGUE COMO UM APLICATIVO</h3>
+   <p>Instale Golzdov para jogar sem a barra do navegador, em paisagem e offline após o primeiro carregamento.</p>
+   <button id="mobile-install" type="button">BAIXAR / INSTALAR JOGO</button>
+   <button id="mobile-fullscreen" type="button">JOGAR EM TELA CHEIA SEM INSTALAR</button>
+   <p id="mobile-install-guide" role="status" hidden></p>
+  </section>
+  <button id="entry-continue" type="button" disabled>CONTINUAR EXPEDIÇÃO</button>
+  <p id="entry-save-summary" class="entry-save"></p>
+  <button id="entry-new" type="button">NOVA EXPEDIÇÃO</button>
+  <button id="entry-backups" type="button">SAVES E BACKUPS</button>
+  <button id="entry-chronicles" type="button">CRÔNICAS</button>
+  <button id="entry-settings" type="button">CONFIGURAÇÕES</button>
+  <button type="button" data-tutorial-toggle aria-pressed="true">DICAS: ATIVAS</button>
+  <button id="entry-credits" type="button">CRÉDITOS / VERSÃO</button>
+ </div>
+ <div id="entry-page" class="settings-menu" hidden>
+  <h3 id="entry-page-title"></h3><div id="entry-page-body"></div>
+  <button id="entry-back" type="button">VOLTAR</button>
+ </div>
+</dialog>
+</div><!-- play-surface -->
+<section class="expedition-details" id="expedition-details" tabindex="-1" aria-label="Informações da expedição"><div class="details-top"><h2>Crônicas e sinais</h2><a href="#play-surface">VOLTAR AO JOGO</a></div>
+
+<p id="gamepad-status" class="gamepad-status" role="status" aria-live="polite">CONTROLE DESCONECTADO · USE TECLADO OU TOQUE</p>
+<p id="gamepad-hint" class="gamepad-hint">XBOX: direcional/analógico = navegar · A = confirmar/atacar · B = voltar no mercador, escadas e relicário · X = poção · Y = habilidade · RB = esperar. Ações únicas exigem soltar e pressionar novamente.</p>
+<div id="combat-status" class="combat-status" role="status" aria-live="polite" aria-atomic="true">Nenhum confronto registrado nesta expedição.</div>
+<section id="threat-panel" class="threat-panel" aria-labelledby="threat-heading">
+ <div class="threat-heading">
+  <div><h3 id="threat-heading" data-bone-icon="eye">OLHOS NA ESCURIDÃO</h3>
+   <p id="threat-summary" aria-live="polite">Nenhum inimigo à vista.</p>
+   <p id="hero-condition-summary">Seu estado: normal.</p></div>
+  <button id="threat-toggle" type="button" aria-expanded="false" aria-controls="threat-list">VER AMEAÇAS ▾</button>
+ </div>
+ <ul id="threat-list" class="threat-list hidden" aria-label="Inimigos atualmente visíveis"></ul>
+</section>
+<details id="heirloom-panel" class="heirloom-panel"><summary>AS HERANÇAS DOS MORTOS · EQUIPAMENTO E RELÍQUIAS</summary><div id="heirloom-panel-body"></div></details>
+<div id="recent-log" class="log" aria-live="polite"></div>
+<section id="chronicle" class="chronicle" aria-labelledby="chronicle-title">
+ <div class="chronicle-heading">
+  <h3 id="chronicle-title" data-bone-icon="chronicle">CRÔNICAS DAS EXPEDIÇÕES</h3>
+  <button id="chronicle-toggle" type="button" aria-expanded="false" aria-controls="chronicle-body">VER HISTÓRICO <span aria-hidden="true">⌄</span></button>
+ </div>
+ <div id="chronicle-body" class="hidden">
+  <p id="chronicle-stats" class="chronicle-stats">Nenhuma expedição concluída nesta preview.</p>
+  <ol id="chronicle-records" class="chronicle-records" aria-label="Últimas expedições encerradas"></ol>
+  <p class="chronicle-note">As 20 crônicas mais recentes ficam armazenadas apenas nesta preview; reiniciar não as apaga.</p>
+ </div>
+</section>
+</section><!-- expedition-details -->
+</section>
+<details class="game-manual" tabindex="-1"><summary>Instruções, instalação e créditos</summary>
+<header class="masthead"><p class="eyebrow">CARCAÇA / CATACUMBAS DE GOLZDOV</p>
+<h1>O osso ainda <em>respira.</em></h1>
+<p class="subtitle">PRÉVIA JOGÁVEL · PHASER 4 · INSTALÁVEL E OFFLINE</p></header>
+<section class="pwa-panel" aria-labelledby="pwa-title">
+  <div><h2 id="pwa-title">✥ O OSSO PERMANECE</h2>
+    <p id="pwa-status" role="status" aria-live="polite">Preparando a instalação independente…</p>
+    <p id="pwa-guide" hidden></p>
+  </div>
+  <button id="install-preview" type="button" aria-label="Instalar a prévia Phaser ou ver instruções de instalação">⬇ INSTALAR / AJUDA</button>
+</section>
+<footer class="note"><p><b>Teclado:</b> WASD/setas para mover, Espaço para atacar ou confirmar o alvo em mira, Q/E para habilidades, 1 esperar, 2 poção, 3 interagir, 4 configurações. Reiniciar fica dentro das configurações. Esc cancela mira/rota. F/Enter também confirmam ataques; H/P, R (configurações) e ponto continuam como atalhos alternativos. Escolhas de classe, talento, mercador e final mantêm suas próprias teclas numéricas. <b>Xbox:</b> direcional/analógico, A atacar, X poção, Y/B habilidades, RB esperar, Menu/Start configurações, B voltar no menu. Clique no destino explorado para caminhar; B/Esc ou PARAR interrompem a rota.</p>
+<p>Os turnos só avançam após uma ação válida. Save automático independente da versão clássica.
+Ações de botão no Xbox (A, B, X, Y, RB) acontecem uma vez por pressionamento; manter o botão apertado não repete compra, ataque ou final. O direcional continua repetindo movimento. Em escada, mercador e relicário, B volta ou cancela; na bênção irreversível do altar, escolha uma opção. A seleção de classe aceita Xbox com direcional + A; manter A pressionado não provoca um ataque acidental. A preview inclui uma lista de inimigos vistos, estados como atordoamento/raízes/chamas e ação de ataque acessível por toque, além dos sinais de dano, finais Luz 光 / Raiz 根, mercador, navegação e crônicas. Os efeitos visuais não consomem turnos nem alteram os resultados do combate. As estatísticas se acumulam somente ao concluir uma expedição; uma decisão final pendente não é contada. O jogo clássico, seu service worker e seus saves continuam intactos. Esta preview usa seu próprio cache restrito a /phaser/; depois do primeiro carregamento online é possível testar em modo avião.</p>
+<details class="bone-credits"><summary>Créditos da iconografia</summary><p>Icons made by Lorc and Delapouite — <a href="https://game-icons.net/">Game-icons.net</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Adaptação Golzdov: remoção do fundo preto e cor da interface; formas originais preservadas. <a href="https://github.com/game-icons/icons/tree/82d948812bfe3f269ef8f731dcdb07b08160edc4">Originais (versão fixada)</a>.</p></details>
+<details class="font-credits"><summary>Créditos da tipografia</summary><p>Fontes locais, SIL Open Font License 1.1: <a href="./font-licenses/cinzel-decorative.txt">Cinzel Decorative</a> (Natanael Gama), <a href="./font-licenses/alegreya.txt">Alegreya</a> (Alegreya Project Authors), <a href="./font-licenses/pixelify-sans.txt">Pixelify Sans</a> (Pixelify Sans Project Authors), <a href="./font-licenses/noto-serif-jp.txt">Noto Serif JP</a> (Google Inc.).</p></details>
+<p>Diagnóstico visual: <a href="?sprites=classic">personagens clássicos</a> · <a href="?particles=0">sem partículas</a> · <a href="?terrain=classic">terreno clássico</a> · <a href="./">efeitos padrão</a>. Os elementos de chão são decorativos, não coletáveis.</p>
+<p>Iluminação atmosférica: <a href="?lighting=0">desativar efeitos de luz</a> · <a href="?lighting=1">reativar</a>. Não altera as regras de exploração.</p>
+<a href="../">Voltar ao jogo clássico</a></footer>
+</details>
+</main>
+</body></html>
