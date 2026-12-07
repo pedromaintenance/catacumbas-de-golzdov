@@ -678,3 +678,8 @@ html[data-mobile-hud="1"] .mobile-pager button:disabled{opacity:.4}
 /* Keep focus from scrolling the entire viewport; panel footers remain separate. */
 html[data-mobile-hud="1"] .mobile-pager{touch-action:manipulation}
 html[data-mobile-hud="1"] .view-tools button{touch-action:manipulation}
+
+/* Compact landscape: the 3-column directional pad must fit its own thumb zone. */
+@media(orientation:landscape){html[data-mobile-hud="1"] .dpad button{width:clamp(32px,calc(6vw - 4px),46px);min-width:0}}
+@media(orientation:landscape) and (max-height:300px){html[data-mobile-hud="1"] .dpad button{height:36px;min-height:36px}}
+html[data-mobile-hud="1"] #settings-dialog .mobile-pager,html[data-mobile-hud="1"] #entry-dialog .mobile-pager{flex-shrink:0}

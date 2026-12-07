@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 (async()=>{
  const b=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
-  for(const [width,height] of [[806,360],[640,280],[360,640]]){
+  for(const [width,height] of [[806,360],[640,280],[360,640],[568,260],[390,560]]){
    const c=await b.newContext({viewport:{width,height},screen:{width,height},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
    const p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
    await p.goto('http://127.0.0.1:4174/?authored=18&seed=77&entry=skip&renderer=canvas&mobileLaunch=1');
@@ -20,10 +20,20 @@ const assert=require('node:assert/strict');
    await p.locator('#settings-toggle').tap();
    const next=p.locator('#settings-dialog .mobile-pager button').last();
    if(await next.isEnabled()){await next.tap();assert.ok(await p.locator('#settings-menu').evaluate(e=>e.scrollTop>0));}
-   await p.locator('#settings-panels').tap();await p.waitForSelector('#settings-secondary:not([hidden])');assert.ok(await p.locator('#settings-secondary-body #expedition-details').isVisible());
-   await p.locator('#settings-secondary-back').tap();await p.locator('#settings-resume').tap();
+   // Reach the panel using explicit page buttons; Playwright must not scroll it into view for us.
+   const panel=p.locator('#settings-panels');
+   for(let i=0;i<30;i++){
+    const fits=await panel.evaluate(e=>{const r=e.getBoundingClientRect(),m=e.parentElement.getBoundingClientRect();return r.top>=m.top-1&&r.bottom<=m.bottom+1;});
+    if(fits)break;
+    assert.ok(await next.isEnabled(),'Settings panel not reachable by page controls');await next.tap();
+   }
+   assert.ok(await panel.evaluate(e=>{const r=e.getBoundingClientRect(),m=e.parentElement.getBoundingClientRect();return r.top>=m.top-1&&r.bottom<=m.bottom+1;}));
+   await panel.tap();await p.waitForSelector('#settings-secondary:not([hidden])');assert.ok(await p.locator('#settings-secondary-body #expedition-details').isVisible());
+   await p.locator('#settings-secondary-back').tap();
+   const prev=p.locator('#settings-dialog .mobile-pager button').first();for(let i=0;i<30&&await prev.isEnabled();i++)await prev.tap();await p.locator('#settings-resume').tap();
    assert.equal(await p.evaluate(()=>scrollY),0);assert.deepEqual(errors,[]);
    console.log('MOBILE_HUD_OK',width,height,JSON.stringify(fixed.rects));
+   if(process.env.QA_REPORT_DIR){const fs=require('node:fs'),path=require('node:path');fs.mkdirSync(process.env.QA_REPORT_DIR,{recursive:true});await p.screenshot({path:path.join(process.env.QA_REPORT_DIR,'mobile-hud-'+width+'x'+height+'.png')});}
    await c.close();
   }
  }finally{await b.close();}

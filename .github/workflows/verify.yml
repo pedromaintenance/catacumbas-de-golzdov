@@ -116,7 +116,7 @@ jobs:
         run: |
           FAST_CHECK_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/fast-check" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-properties.cjs
       - name: Teste real da preview Phaser no Chromium
-        timeout-minutes: 10
+        timeout-minutes: 20
         run: |
           "$RUNNER_TEMP/golzdov-browser/node_modules/.bin/playwright" install --with-deps chromium
           npm run --prefix phaser-src preview -- --port 4173 --strictPort &
@@ -202,14 +202,21 @@ jobs:
           node scripts/verify-phaser-dist.cjs
           grep -q 'golzdov-playtest-p6g3b-offline-' phaser-src/dist/sw.js
           grep -q 'carcaca_golzdov_playtest_p6g3b_preview_run_v1' phaser-src/dist/assets/*.js
-          printf '%s\n' '{"source":"06163e050956458769e61815ab872f5bcb1d4e75","mode":18,"channel":"playtest","checkpoint":"P6G.3b","mobileLaunch":1,"mobileHud":1}' > phaser-src/dist/build-info.json
+          printf '%s\n' '{"source":"06163e050956458769e61815ab872f5bcb1d4e75","mode":18,"channel":"playtest","checkpoint":"P6G.3b","mobileLaunch":1,"mobileHud":2}' > phaser-src/dist/build-info.json
       - name: Validar HUD mobile no bundle antes de publicar
         run: |
           npm install --prefix "$RUNNER_TEMP/mobile-browser" --no-save --no-audit --no-fund playwright@1.56.1
           "$RUNNER_TEMP/mobile-browser/node_modules/.bin/playwright" install --with-deps chromium
           npm run --prefix phaser-src preview -- --port 4174 --strictPort &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
-          PLAYWRIGHT_MODULE="$RUNNER_TEMP/mobile-browser/node_modules/playwright" node scripts/qa-mobile-hud.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/mobile-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-mobile-qa" node scripts/qa-mobile-hud.cjs
+      - name: Arquivar evidências de viewport mobile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golzdov-mobile-hud-evidence
+          path: ${{ runner.temp }}/golzdov-mobile-qa/
+          if-no-files-found: warn
       - name: Guardar bundle do checkpoint
         uses: actions/upload-artifact@v4
         with:
