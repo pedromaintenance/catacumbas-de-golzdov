@@ -910,3 +910,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Prioridade para salas narrativas inéditas e tentativa de arena nos estratos 2–4; fallback seguro, provisões mínimas quando possível, relatório persistente. Opt-in `?authored=7`.
 - [x] Testes de 1.000 mapas, descidas, saves, compatibilidade e matriz de nove builds em duelos controlados; não equivalem a nove campanhas naturais.
 - [ ] CI, revisão dos números, playtest completo, offline/hardware, integração da cadeia #67–74 e decisão de adoção; não publicar. Próximo P6F.1: piloto InkJS após revisar gates. Ver [P6E2F_DIRECTOR.md](P6E2F_DIRECTOR.md).
+
+## P6E.QA — O Julgamento dos Ossos (candidata)
+- [x] Revisar cadeia #67–74 sem promoção automática; corrigir prioridade da arena fora dos estratos elegíveis e foco/seleção de escolhas indisponíveis no modal.
+- [x] Exportar relatórios estruturados de geração e matriz de duelos no artefato de QA; ampliar sintaxe e smoke Chromium para `?authored=7`, recusa por teclado, invocação por toque e recarga offline de escolha/aviso.
+- [ ] CI desta candidata, leitura dos resultados, campanhas naturais, Tiled GUI, hardware, acessibilidade e decisão de integração/publicação. Ver [P6E_QA_BONE_JUDGMENT.md](P6E_QA_BONE_JUDGMENT.md).

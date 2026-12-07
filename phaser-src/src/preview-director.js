@@ -13,6 +13,14 @@ export function directorOptIn(search=''){return new URLSearchParams(search).get(
 export function initialRoomLoads(run){
  return run.rooms.map(r=>run.enemies.filter(e=>e.hp>0&&e.type!=='boss'&&!e.guardian&&inside(r,e)).reduce((n,e)=>n+cost(e),0));
 }
+// An arena outside floors 2–4 cannot exhaust the eligible encounter opportunity.
+export function directorRoomOrder(floor,outcome,history,ids){
+ const used=new Set(history.map(h=>h.room).filter(Boolean));
+ const eligible=floor>=2&&floor<=4&&!outcome;
+ const priority=eligible&&!history.some(h=>h.floor>=2&&h.floor<=4&&h.room==='bone-arena')?['bone-arena']:[];
+ const order=[...new Set([...priority,...ids.filter(id=>id!=='chamber-of-echoes'&&!used.has(id)),...ids.filter(id=>!used.has(id)),...ids])];
+ return eligible?order:[...order.filter(id=>id!=='bone-arena'),...order.filter(id=>id==='bone-arena')];
+}
 export function directFloor(run){
  if(run.directorVersion!==1||run.directorHistory.some(h=>h.floor===run.floor))return null;
  if(run.rooms.some(r=>r.authored)||run.enemies.some(e=>e.eliteAffix||e.guardian))throw Error('Director requires a fresh procedural floor');
@@ -46,11 +54,9 @@ export function directFloor(run){
  }
  run.enemies=run.enemies.filter(e=>e.type==='boss'||accepted.includes(e));
  // Favor new narrative rooms; prioritize a first arena in the eligible strata.
- const used=new Set(run.directorHistory.map(h=>h.room).filter(Boolean));
  const rotation=hash((run.seed^Math.imul(run.floor,0x9e3779b9))>>>0)%AUTHORED_IDS.length;
  const ids=AUTHORED_IDS.map((_,i)=>AUTHORED_IDS[(i+rotation)%AUTHORED_IDS.length]);
- const priority=run.floor>=2&&run.floor<=4&&!run.guardianOutcome&&!used.has('bone-arena')?['bone-arena']:[];
- const order=[...new Set([...priority,...ids.filter(id=>id!=='chamber-of-echoes'&&!used.has(id)),...ids.filter(id=>!used.has(id)),...ids])];
+ const order=directorRoomOrder(run.floor,run.guardianOutcome,run.directorHistory,ids);
  let room=null;
  for(const id of order){room=tryAuthoredRoom(run,35,35,id);if(room)break;}
  const elite=assignFloorElite(run);
