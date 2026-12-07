@@ -2,3 +2,6 @@ node_modules/
 dist/
 .vite/
 *.log
+
+src/narrative/*.generated.json
+public/inkjs-license.txt

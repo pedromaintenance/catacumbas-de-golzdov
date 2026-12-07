@@ -15,6 +15,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Resolver integridade do pacote InkJS fixado
+        run: |
+          cd phaser-src
+          node scripts/verify-ink-lock.cjs
       - name: Auditoria de dependências de produção
         run: npm audit --prefix phaser-src --omit=dev --json
       - name: Verificar sintaxe dos módulos Phaser antes dos testes
@@ -80,12 +84,17 @@ jobs:
           node --check phaser-src/src/preview-elites.js
           node --check phaser-src/src/preview-guardian.js
           node --check phaser-src/src/preview-director.js
+          node --check phaser-src/src/preview-narrative.js
+          node --check phaser-src/scripts/compile-ink.cjs
+          node --check phaser-src/scripts/verify-ink-lock.cjs
           node --check scripts/qa-catacumbas-vivas.cjs
+      - name: Instalar Phaser/Vite para validar o preview jogável P2B
+        run: npm ci --prefix phaser-src --no-audit --no-fund
+      - name: Compilar narrativa Ink antes dos testes
+        run: npm run --prefix phaser-src ink:compile
       - name: Testar RNG, saves, cache e geração de mapas
         run: QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node --test tests/*.test.cjs
 
-      - name: Instalar Phaser/Vite para validar o preview jogável P2B
-        run: npm ci --prefix phaser-src --no-audit --no-fund
       - name: Compilar preview Phaser jogável
         run: npm run --prefix phaser-src build
       - name: Verificar bundle sem CDN e com base relativa
