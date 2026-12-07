@@ -1,5 +1,5 @@
 # P6E.2c — A Inteligência dos Ossos
-Base #70 em validação. Nova expedição com `?authored=4` ativa salas, eventos e táticas. Saves anteriores e modos 1–3 não são inscritos automaticamente. Sem dependência, sem mudança no core clássico ou no catálogo de atributos.
+Base #70 com CI completo aprovado (47747636228). Nova expedição com `?authored=4` ativa salas, eventos e táticas. Saves anteriores e modos 1–3 não são inscritos automaticamente. Sem dependência, sem mudança no core clássico ou no catálogo de atributos.
 | Papel | Criaturas | Ação substitutiva | Intervalo |
 | --- | --- | --- | --- |
 | Bastião | Sentinela Óssea, Cavaleiro Vazio | manter ou ocupar célula caminhável sobre rota ortogonal mínima entre jogador e aliado vulnerável próximo, sem interceptar dano ou bloquear projéteis | 3 turnos |

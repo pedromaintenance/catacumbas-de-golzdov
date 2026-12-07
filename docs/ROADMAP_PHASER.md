@@ -892,4 +892,4 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 ## P6E.2c — A Inteligência dos Ossos (candidata)
 - [x] Três papéis em cinco tipos de inimigo, opt-in persistente `?authored=4`; Bastião ocupa rotas, Escaramuçador recua, Perturbador drena 1 foco. Alternativa à ação normal, cooldown, respeita controle de grupo, colisão e visão; sem RNG adicional ou aumento de atributos.
 - [x] Painel de ameaças mostra papel apenas de inimigos visíveis; save e backup validados. Sem mudanças no core clássico.
-- [ ] CI final, teste específico de interação no Chromium/offline, playtest e equilíbrio de três builds por classe; não promover. Base #70. Próximo P6E.2d: afixos. Ver [P6E2C_TACTICS.md](P6E2C_TACTICS.md).
+- [ ] CI final, teste específico de interação no Chromium/offline, playtest e equilíbrio de três builds por classe; não promover. Base #70: CI completo aprovado (47747636228). Próximo P6E.2d: afixos. Ver [P6E2C_TACTICS.md](P6E2C_TACTICS.md).

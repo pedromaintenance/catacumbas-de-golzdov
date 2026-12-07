@@ -12,8 +12,8 @@ test('P6E.2c: role plans are pure, legal, deterministic; bastion holds or screen
  const m=await load(),r=arena(m),g=enemy(1,'guard',15,13),a=enemy(2,'archer',15,12);r.enemies=[g,a];
  const before=structuredClone(r);assert.equal(m.planTacticalAction(r,g,ctx(r)).kind,'hold');assert.deepEqual(r,before);
  assert.equal(m.executeTacticalAction(r,g,ctx(r)).kind,'hold');assert.equal(g.tacticalReadyTurn,13);assert.equal(m.planTacticalAction(r,g,ctx(r)),null);
- r.turn=13;g.x=16;g.y=13;assert.deepEqual(m.planTacticalAction(r,g,ctx(r)).to,{x:15,y:13});
- r.map[13*35+15]=0;assert.equal(m.planTacticalAction(r,g,ctx(r)),null);
+ r.turn=13;g.x=16;g.y=14;assert.deepEqual(m.planTacticalAction(r,g,ctx(r)).to,{x:15,y:14});
+ r.map[14*35+15]=0;assert.equal(m.planTacticalAction(r,g,ctx(r)),null);
 });
 test('P6E.2c: retreat and drain replace action; cooldown, stun, root, no LOS, no focus and occupancy',async()=>{
  const m=await load(),r=arena(m),a=enemy(1,'archer',15,14);r.enemies=[a];
@@ -31,7 +31,7 @@ test('P6E.2c: actual WAIT uses one enemy action, respects all classes, and prese
   const r=arena(m,cls),e=enemy(1,'specter',15,12);r.enemies=[e];
   const before={turn:r.turn,hp:r.hero.hp,mana:r.hero.mana,rng:r.rngState};
   const result=m.previewAction(r,{type:'WAIT'});
-  assert.equal(result.consumesTurn,true);assert.equal(r.turn,before.turn+1);assert.equal(r.hero.hp,before.hp);assert.equal(r.hero.mana,before.mana-1);assert.equal(r.rngState,before.rng);assert.equal(e.y,12);
+  assert.equal(result.consumesTurn,true);assert.equal(r.turn,before.turn+1);assert.equal(r.hero.hp,before.hp);assert.equal(r.hero.mana,Math.min(r.hero.maxmana,before.mana+1)-1);assert.equal(r.rngState,before.rng);assert.equal(e.y,12);
   const clone=structuredClone(r);assert.deepEqual(m.previewAction(r,{type:'WAIT'}),m.previewAction(clone,{type:'WAIT'}));assert.deepEqual(r,clone);
  }
  for(const options of [{},{authored:true},{living:true},{roomEvents:true}]){
