@@ -8,6 +8,7 @@ import {ENEMIES} from './world.js';
 import {AUTHORED_IDS} from './preview-authored.js';
 import {EXTRA_ENDINGS,TERMINAL_OUTCOMES} from './preview-conditional-endings.js';
 import {validLegacyHistory} from './preview-legacy.js';
+import {loadoutById} from './preview-loadouts.js';
 export const BACKUP_FORMAT='CATACUMBAS_DE_GOLZDOV_PHASER',BACKUP_VERSION=1,MAX_BACKUP_BYTES=512*1024;
 export const RECOVERY_KEY='carcaca_golzdov_phaser_recovery_v1',TX_KEY='carcaca_golzdov_phaser_restore_transaction_v1';
 const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -44,7 +45,7 @@ function strictRun(r){
  return r;
 }
 function strictHistory(h){
- if(!obj(h)||h.schemaVersion!==1||!['best','runs','wins','kills','luz','raiz','deaths'].every(k=>integer(h[k]))||h.best>5||!EXTRA_ENDINGS.every(k=>!Object.hasOwn(h,k)||integer(h[k]))||!arr(h.records,20,v=>obj(v)&&str(v.id,200)&&TERMINAL_OUTCOMES.includes(v.outcome)&&Object.hasOwn(PREVIEW_CLASSES,v.classId)&&integer(v.floor,1,5)&&['level','turns','kills','treasure','seed'].every(k=>integer(v[k]))&&str(v.at,100)))fail('Crônicas inválidas.');
+ if(!obj(h)||h.schemaVersion!==1||!['best','runs','wins','kills','luz','raiz','deaths'].every(k=>integer(h[k]))||h.best>5||!EXTRA_ENDINGS.every(k=>!Object.hasOwn(h,k)||integer(h[k]))||!arr(h.records,20,v=>obj(v)&&str(v.id,200)&&TERMINAL_OUTCOMES.includes(v.outcome)&&Object.hasOwn(PREVIEW_CLASSES,v.classId)&&integer(v.floor,1,5)&&['level','turns','kills','treasure','seed'].every(k=>integer(v[k]))&&str(v.at,100)&&(!Object.hasOwn(v,'loadout')||!!loadoutById(v.classId,v.loadout))))fail('Crônicas inválidas.');
  if(Object.hasOwn(h,'legacy')&&!validLegacyHistory(h.legacy))fail('Legado inválido.');
  return h;
 }
@@ -55,7 +56,7 @@ function migrateRun(run,classic=false){
  if(classic){
   r.previewVersion=1;r.previewLog=(r.logs||[]).slice(0,7).reverse().map(v=>typeof v?.msg==='string'?v.msg:'Registro clássico');
   r.previewOutcome=null;r.pendingTalentChoices=null;r.pendingShrineChoice=false;r.pendingStairs=false;r.pendingShop=false;r.pendingFinalChoice=false;
-  delete r.previewSessionId;delete r.previewArchivedId;delete r.livingRoomsVersion;delete r.roomEventsVersion;delete r.roomEventHistory;delete r.pendingRoomEvent;delete r.tacticsVersion;delete r.elitesVersion;delete r.guardianVersion;delete r.guardianOutcome;delete r.directorVersion;delete r.directorHistory;delete r.narrativeVersion;delete r.inkState;delete r.memoryVersion;delete r.memoryDiscoveries;delete r.voicesVersion;delete r.voiceState;delete r.politicsVersion;delete r.purifications;delete r.scribeVersion;delete r.scribeState;delete r.endingsVersion;delete r.legacyVersion;
+  delete r.previewSessionId;delete r.previewArchivedId;delete r.livingRoomsVersion;delete r.roomEventsVersion;delete r.roomEventHistory;delete r.pendingRoomEvent;delete r.tacticsVersion;delete r.elitesVersion;delete r.guardianVersion;delete r.guardianOutcome;delete r.directorVersion;delete r.directorHistory;delete r.narrativeVersion;delete r.inkState;delete r.memoryVersion;delete r.memoryDiscoveries;delete r.voicesVersion;delete r.voiceState;delete r.politicsVersion;delete r.purifications;delete r.scribeVersion;delete r.scribeState;delete r.endingsVersion;delete r.legacyVersion;delete r.loadoutVersion;delete r.hero.startingLoadout;
   if(Array.isArray(r.enemies))for(const e of r.enemies)if(obj(e)){delete e.tacticalReadyTurn;delete e.eliteAffix;delete e.eliteWard;delete e.guardian;delete e.guardianReadyTurn;delete e.guardianWarning;}
   if(Array.isArray(r.rooms))for(const room of r.rooms)if(obj(room))delete room.authored;
   if(r.pendingRelicOffer?.source==='mercador')r.pendingShop=true;

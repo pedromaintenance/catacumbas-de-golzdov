@@ -9,6 +9,7 @@ import {recordDiscovery} from './preview-memory.js';
 import {debtSkillDamage,debtEnemyDamage,purifyDebt} from './preview-politics.js';
 import {scribeStep,finishScribe,SCRIBE_PATTERNS} from './preview-scribe.js';
 import {EXTRA_ENDING_COPY} from './preview-conditional-endings.js';
+import {applyStartingLoadout} from './preview-loadouts.js';
 import {isGuardian,guardianStep,guardianDefinitions,finishGuardian,abandonGuardian,GUARDIAN_NAME} from './preview-guardian.js';
 import {assignFloorElite,eliteIncoming,eliteOutgoing,eliteDeath,eliteRewardDefinitions} from './preview-elites.js';
 import {executeTacticalAction} from './preview-tactics.js';
@@ -34,6 +35,7 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
+ if(options.loadouts===true)options={...options,legacy:true};
  if(options.legacy===true)options={...options,endings:true};
  if(options.endings===true)options={...options,scribe:true};
  if(options.scribe===true)options={...options,politics:true};
@@ -58,6 +60,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.scribe===true){run.scribeVersion=1;run.scribeState=null;}
  if(options.endings===true)run.endingsVersion=1;
  if(options.legacy===true)run.legacyVersion=1;
+ if(options.loadouts===true)applyStartingLoadout(run,options.loadout??'standard',options.legacyMeta??{});
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;

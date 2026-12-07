@@ -957,3 +957,7 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Base #82 CI 47761617034: 319 testes, Chromium aprovado, auditoria controlada e duelos completos; números em P6G1_LEGACY.md.
 - [x] Legado versionado nas Crônicas, conjuntos limitados, oito dossiês desbloqueáveis, compatibilidade retrospectiva, sem vantagens de combate. Opt-in `?authored=14`.
 - [ ] CI, teste offline dedicado, homologação humana; próximo P6G.2 equipamentos iniciais alternativos. Ver [P6G1_LEGACY.md](P6G1_LEGACY.md).
+
+## P6G.2 — As Armas da Memória (candidata)
+- [x] Seis configurações alternativas, requisitos de Legado, atributos com contrapartidas, seleção explícita, save e Crônicas; opt-in `?authored=15`.
+- [x] Testes de 900 mapas e validação de desbloqueio, descida e arquivo. CI e balanceamento humano pendentes. Ver [P6G2_LOADOUTS.md](P6G2_LOADOUTS.md).

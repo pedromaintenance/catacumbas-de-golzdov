@@ -560,3 +560,7 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 .chronicle-legacy details[data-unlocked="true"] summary{color:#eac293}
 .chronicle-legacy summary:focus-visible{outline:2px solid #f6ce95;outline-offset:2px}
 .chronicle-legacy details p{margin-top:6px}
+
+/* P6G.2: locked loadouts remain legible and cannot receive activation. */
+.loadout-card:disabled{opacity:.72;cursor:not-allowed;border-style:dashed;background:#211e27}
+.loadout-card:disabled b{color:#c4a8a1}.loadout-card:disabled:hover{border-color:#64525b;background:#211e27}

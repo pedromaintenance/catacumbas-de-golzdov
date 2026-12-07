@@ -228,3 +228,5 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-r
 **P6F.QA — O Julgamento dos Nomes:** consolidação experimental de finais, Dívida, economia e Escrivão; evidências em CI, homologação e integração pendentes.
 
 **P6G.1 — O Legado dos Mortos:** memória persistente entre expedições e oito dossiês desbloqueáveis, sem progressão vertical (candidata); próximos equipamentos iniciais alternativos e contratos.
+
+**P6G.2 — As Armas da Memória:** nove configurações iniciais (três originais e seis alternativas horizontais), candidatas experimentais; contratos e demais sistemas pendentes.

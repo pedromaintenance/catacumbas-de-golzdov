@@ -244,6 +244,24 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   await lp.evaluate(async()=>{await navigator.serviceWorker.ready;});await lp.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await lc.setOffline(true);await lp.reload();await lp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');await openLegacy();
   report.cases.push('legacy-offline-cross-expedition');write();await lc.close();
+  // P6G.2: actual initial picker with one earned alternative, offline resume.
+  const wc=await browser.newContext(options),wp=await wc.newPage();monitor(wp);
+  const weaponMeta={schemaVersion:1,best:1,runs:1,wins:0,kills:0,luz:0,raiz:0,deaths:1,records:[],legacy:{version:1,rooms:['funerary-archive'],events:['erased-name'],classes:[],finals:[],guardian:false,purified:false,testimony:true}};
+  await wc.addInitScript(({k,v})=>{if(!localStorage.getItem(k))localStorage.setItem(k,v);},{k:historyKey,v:JSON.stringify(weaponMeta)});
+  await wp.goto(url.replace('authored=8','authored=15'));await wp.waitForSelector('#class-selection:not(.hidden)');
+  assert.equal(await wp.locator('[data-preview-class]').count(),9);
+  assert.equal(await wp.locator('[data-preview-class]:enabled').count(),4);
+  assert.equal(await wp.locator('[data-loadout="warhammer"]').isDisabled(),true);
+  await wp.keyboard.press('5');assert.equal(await saved(wp),null);
+  assert.equal(await wp.locator('[data-loadout="dream-reader"]').isEnabled(),true);
+  await wp.screenshot({path:path.join(dir,'p6g2-loadout-picker.png')});
+  await wp.keyboard.press('6');
+  await wp.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'null')?.hero?.startingLoadout==='dream-reader',key);
+  const chosen=await saved(wp);assert.equal(chosen.hero.classId,'arcanista');assert.equal(chosen.hero.maxhp,22);assert.equal(chosen.hero.maxmana,24);assert.equal(chosen.hero.dodge,7);assert.equal(chosen.turn,0);
+  await wp.evaluate(async()=>{await navigator.serviceWorker.ready;});await wp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await wc.setOffline(true);await wp.reload();await wp.waitForSelector('#phaser-stage[data-hero-atlas="arcanista"]');
+  assert.deepEqual(await saved(wp),chosen);assert.deepEqual(await wp.evaluate(k=>JSON.parse(localStorage.getItem(k)),historyKey),weaponMeta);
+  report.cases.push('loadouts-locked-selection-offline');write();await wc.close();
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
   console.log('INK_PILOT_BROWSER_OK',report.cases);
  }finally{write();await browser.close();}
