@@ -864,7 +864,7 @@ export class DungeonScene extends Phaser.Scene{
    const input=classPickerInput(gamepad);
    if(!input)return;
    this.lastPadAt=time;
-   if(input.type==='move'){const dir=padDirection(gamepad);if(dir)this.moveClassPicker(dir);else this.moveClassPicker(input.delta);}
+   if(input.type==='move'){const dir=this.padLatch.consumeMenuDirection(time);if(dir)this.moveClassPicker(dir);else if(!padDirection(gamepad))this.moveClassPicker(input.delta);}
    if(input.type==='confirm'&&this.padLatch.consume(0)){
     this.waitClassARelease=true;
     if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))))this.chooseClassCard(document.querySelectorAll('[data-preview-class]')[this.classPickerIndex]);
@@ -883,7 +883,7 @@ export class DungeonScene extends Phaser.Scene{
    const pad=gamepad;
    if(!pad)return;
    const pressed=i=>!!pad.buttons[i]?.pressed,axis=i=>pad.axes[i]||0;
-   const dir=padDirection(pad);if(dir)this.selectEnding(dir);
+   const dir=this.padLatch.consumeMenuDirection(time);if(dir)this.selectEnding(dir);
    else if(this.padLatch.consume(0))this.chooseEnding(endingOptions(this.run)[this.finalSelectedIndex]?.id);
    else return;
    this.lastPadAt=time;return;
@@ -894,7 +894,7 @@ export class DungeonScene extends Phaser.Scene{
    if(this.padLatch.consume(2)&&this.reader?.show('comparison'))return;
    if(time-this.lastPadAt<175)return;
    const pad=gamepad;
-   if(pad&&this.itemUI.pad(pad,this.padLatch))this.lastPadAt=time;
+   if(pad&&this.itemUI.pad(pad,this.padLatch,time))this.lastPadAt=time;
    return;
   }
   // Entradas físicas têm precedência sobre a rota automática. Xbox B
@@ -945,7 +945,7 @@ export class DungeonScene extends Phaser.Scene{
   const axis=(a)=>pad.axes[a]||0;
   if(this.run.pendingTalentChoices?.length){
    const options=this.run.pendingTalentChoices;
-   const dir=padDirection(pad);if(dir)this.moveTalentPicker(dir);
+   const dir=this.padLatch.consumeMenuDirection(time);if(dir)this.moveTalentPicker(dir);
    else if(this.padLatch.consume(0))this.chooseTalentAt(this.talentSelectedIndex);
    else return;
    this.lastPadAt=time;
