@@ -4,6 +4,7 @@
  * P3B.3 traz o confronto final Luz/Raiz e encerramentos canônicos.
  */
 import './world.js';
+import {roomEventAvailable,tryOpenRoomEvent,resolveRoomEvent} from './preview-room-events.js';
 import {authoredRoomInfo,tryLivingRoom} from './preview-authored.js';
 import '../../core/combat.js';
 import '../../core/skills.js';
@@ -25,7 +26,8 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
- const {run}=createPreviewWorld(seed,floor,classId,options);
+ const {run}=createPreviewWorld(seed,floor,classId,options.roomEvents===true?{...options,living:true}:options);
+ if(options.roomEvents===true){run.roomEventsVersion=1;run.roomEventHistory=[];run.pendingRoomEvent=null;}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -268,6 +270,7 @@ export function previewAction(run,action){
   return {status:'ending-chosen',consumesTurn:false,events};
  }
  if(normalizePreviewOutcome(run)||run.over)return {status:'inactive',consumesTurn:false,events};
+ if(run.pendingRoomEvent&&type!=='ROOM_EVENT_CHOOSE'&&type!=='ROOM_EVENT_SKIP')return {status:'room-event-choice-required',consumesTurn:false,events};
  if(type==='CHOOSE_TALENT'){
   const picked=choosePreviewTalent(run,action.talentId);
   if(!picked)return {status:'invalid-talent',consumesTurn:false,events};
@@ -357,6 +360,13 @@ export function previewAction(run,action){
   return {status:'descended',consumesTurn:false,events};
  }
  if(run.pendingStairs)return {status:'stairs-choice-required',consumesTurn:false,events};
+ if(run.pendingRoomEvent){
+  if(type!=='ROOM_EVENT_CHOOSE'&&type!=='ROOM_EVENT_SKIP')return {status:'room-event-choice-required',consumesTurn:false,events};
+  const out=resolveRoomEvent(run,type==='ROOM_EVENT_SKIP'?'skip':action.id);
+  if(out.message)note(run,out.message,events);
+  return {status:out.status,consumesTurn:false,events};
+ }
+ if(type==='ROOM_EVENT_CHOOSE'||type==='ROOM_EVENT_SKIP')return {status:'room-event-unavailable',consumesTurn:false,events};
  if(type==='INTERACT'){
   if(collectAtPlayer(run,events)){prepareInteractions(run,events);return {status:'collected',consumesTurn:false,events};}
   if(at(run,run.shrine)&&!run.altarUsed){
@@ -368,6 +378,10 @@ export function previewAction(run,action){
    note(run,'Escolha explorar ou descer.',events);
    return {status:'stairs-opened',consumesTurn:false,events};
   }
+  const encounter=tryOpenRoomEvent(run);
+  if(encounter.status==='room-event-opened')note(run,encounter.event.title+' — '+encounter.event.text,events);
+  if(encounter.status==='room-event-danger')note(run,'O eco se cala enquanto houver perigo próximo.',events);
+  if(encounter.status!=='room-event-unavailable')return {status:encounter.status,consumesTurn:false,events};
   return {status:'nothing-to-interact',consumesTurn:false,events};
  }
  const p=run.hero;
@@ -389,7 +403,7 @@ export function previewAction(run,action){
   else if(e.type==='enter-room'){
    relicEvent(run,'onEnterRoom',{roomIndex:e.roomIndex},events);
    const info=authoredRoomInfo(run.rooms[e.roomIndex]?.authored);
-   if(info)note(run,info.name+' — '+info.desc,events);
+   if(info)note(run,info.name+' — '+info.desc+(roomEventAvailable(run)?' Interaja (3) quando estiver em segurança.':''),events);
   }
   else if(e.type==='attack'){
    const enemy=run.enemies.find(x=>x.id===e.enemyId&&x.hp>0);

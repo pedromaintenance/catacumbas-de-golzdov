@@ -37,7 +37,7 @@ export function previewInputContext(scene){
 
 export function previewBackChoiceIndex(items){
  if(!Array.isArray(items))return -1;
- for(const type of ['RELIC_BACK','RELIC_SKIP','SHOP_CLOSE','STAIRS_CANCEL']){
+ for(const type of ['RELIC_BACK','RELIC_SKIP','SHOP_CLOSE','STAIRS_CANCEL','ROOM_EVENT_SKIP']){
   const index=items.findIndex(item=>item?.type===type);
   if(index>=0)return index;
  }
