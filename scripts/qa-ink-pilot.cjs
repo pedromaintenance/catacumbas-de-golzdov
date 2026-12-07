@@ -109,6 +109,33 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   await vp.locator('#settings-toggle').click();await vp.locator('#settings-inventory').click();await vp.locator('[data-inventory-tab="journal"]').click();
   assert.match(await vp.locator('#inventory-content').textContent(),/Honrou o fundamento/);assert.deepEqual(await saved(vp),afterVoice);
   report.cases.push('voices-root-offline-journal');write();await vc.close();
+  // P6F.2c: a real altar choice in the offline bundle, not a production debug hook.
+  let debtRun;
+  for(let seed=1;seed<=300;seed++){
+   const c=initialPreviewRun(seed,2,'vigia',{politics:true}),room=c.rooms.find(r=>r.authored==='funerary-archive');if(!room||!c.shrine)continue;
+   c.enemies=[];c.items=[];c.hero.x=room.cx;c.hero.y=room.cy;
+   if(c.map[room.cy*35+room.cx]!==1)continue;
+   Object.assign(c.hero,{coins:50,potions:3,maxhp:40,hp:20,maxmana:30,mana:15});
+   if(previewAction(c,{type:'INTERACT'}).status!=='room-event-opened')continue;
+   if(previewAction(c,{type:'ROOM_EVENT_CHOOSE',id:'erase'}).status!=='room-event-resolved')continue;
+   Object.assign(c.hero,c.shrine);c.altarUsed=false;
+   if(previewAction(c,{type:'INTERACT'}).status==='shrine-opened'){debtRun=c;break;}
+  }
+  assert.ok(debtRun&&validatePreviewRun(debtRun));
+  const dc=await browser.newContext(options),dp=await dc.newPage();monitor(dp);
+  await dc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key,value:JSON.stringify(debtRun)});
+  await dp.goto(url.replace('authored=8','authored=11'));await dp.waitForSelector('#item-selection:not(.hidden)');
+  assert.match(await dp.locator('[data-preview-interaction="3"]').textContent(),/PURIFICAR O NOME/i);
+  const pre=await saved(dp);await dp.evaluate(async()=>{await navigator.serviceWorker.ready;});await dp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await dc.setOffline(true);await dp.reload();await dp.waitForSelector('#item-selection:not(.hidden)');assert.deepEqual(await saved(dp),pre);
+  await dp.screenshot({path:path.join(dir,'p6f2c-altar-purification.png')});
+  await dp.locator('[data-preview-interaction="3"]').click();
+  await dp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.purifications?.length===1,key);
+  const post=await saved(dp);assert.equal(post.hero.coins,pre.hero.coins-12);assert.equal(post.turn,pre.turn);assert.equal(post.rngState,pre.rngState);assert.equal(post.pendingShrineChoice,false);
+  await dp.locator('#settings-toggle').click();await dp.locator('#settings-inventory').click();await dp.locator('[data-inventory-tab="journal"]').click();
+  const debtText=await dp.locator('#inventory-content').textContent();assert.match(debtText,/Dívida do Nome · 0\/6/);assert.match(debtText,/Purificação no altar/);assert.match(debtText,/Corte das Sombras/);assert.deepEqual(await saved(dp),post);
+  await dp.screenshot({path:path.join(dir,'p6f2c-politics-journal.png')});
+  report.cases.push('name-debt-offline-purification');write();await dc.close();
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
   console.log('INK_PILOT_BROWSER_OK',report.cases);
  }finally{write();await browser.close();}

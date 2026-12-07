@@ -934,3 +934,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Quatro encontros convertidos para Ink, 30 caminhos terminais novos, memória textual derivada das escolhas anteriores, custos e Custódio preservados; opt-in `?authored=10`.
 - [x] Diário e save/backup, testes de 90 replays e 90 caminhos reais em fixtures. Base #77: 298 testes e diário offline aprovados.
 - [ ] CI desta candidata, smoke específico dos novos eventos, revisão humana de lore e equilíbrio. Ver [P6F2B_VOICES.md](P6F2B_VOICES.md). Próximo: P6F.2c — A Dívida dos Vivos.
+
+## P6F.2c — A Dívida dos Vivos (candidata)
+- [x] Três relações independentes −3 a +3, compromissos derivados de escolhas, apoio explícito de +2 âmbar; Dívida 0–6, bônus de habilidade/riscos de ataques arcanos, purificação custosa no altar e diário. Opt-in `?authored=11`.
+- [x] Persistência derivada, validação e testes de ações reais. Base #78 CI aprovado (47755256497).
+- [ ] CI, smoke específico, balanceamento e revisão humana. Contratos da Resistência permanecem P6G; chefe reativo P6F.2d. Ver [P6F2C_DEBT.md](P6F2C_DEBT.md).

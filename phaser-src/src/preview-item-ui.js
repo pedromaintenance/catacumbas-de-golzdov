@@ -2,6 +2,7 @@
  * DOM é somente um adaptador: escolhas e transações acontecem no previewAction.
  */
 import {activeRoomEvent,roomEventChoices} from './preview-room-events.js';
+import {purificationChoice} from './preview-politics.js';
 import {availablePreviewRelics,relicById} from './preview-relics.js';
 import {PREVIEW_SHOP_GOODS} from './preview-shop.js';
 import {previewBackChoiceIndex} from './preview-pad-latch.js';
@@ -57,7 +58,8 @@ export class PreviewItemUI{
   if(run.pendingShrineChoice)return [
    {type:'CHOOSE_SHRINE',id:'heal',title:'♥ BEIJO DE RAIZ 根',desc:'Recupera até 20 PV.'},
    {type:'CHOOSE_SHRINE',id:'focus',title:'✧ CLAREZA DE LUZ 光',desc:'Recupera todo o foco.'},
-   {type:'CHOOSE_SHRINE',id:'relic',title:'✥ TRIBUTO DE OSSO',desc:'Duas inscrições de relíquias à escolha.'}
+   {type:'CHOOSE_SHRINE',id:'relic',title:'✥ TRIBUTO DE OSSO',desc:'Duas inscrições de relíquias à escolha.'},
+   ...[purificationChoice(run)].filter(Boolean)
   ];
   if(run.pendingShop){
    return [
