@@ -171,6 +171,8 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   if(await sp.locator('#threat-list').evaluate(el=>el.classList.contains('hidden')))await sp.locator('#threat-toggle').click();
   assert.match(await sp.locator('#threat-list').textContent(),/ATAQUE ANUNCIADO: Luz Fraturada/);
   await sp.screenshot({path:path.join(dir,'p6f2d-scribe-warning.png')});
+  // The threat panel intentionally consumes its own keyboard navigation.
+  await sp.evaluate(()=>document.activeElement?.blur());
   await sp.keyboard.press(escape.keyName);
   await sp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.scribeState?.warning===null,key);
   const evaded=await saved(sp);assert.equal(evaded.hero.hp,announced.hero.hp);assert.equal(evaded.hero.x,escape.dest.x);assert.equal(evaded.hero.y,escape.dest.y);assert.equal(evaded.turn,announced.turn+1);

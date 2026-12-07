@@ -35,7 +35,7 @@ export function endingEpilogue(run){
 }
 export function validEndingsState(run){
  if(run.endingsVersion===undefined)return !EXTRA_ENDINGS.includes(run.previewOutcome);
- if(run.endingsVersion!==1||run.scribeVersion!==1)return false;
+ if(run.endingsVersion!==1||run.scribeVersion!==1||![null,'death','decision',...VICTORY_ENDINGS].includes(run.previewOutcome))return false;
  if(VICTORY_ENDINGS.includes(run.previewOutcome))return run.floor===5&&run.over===true&&run.bossDown===true&&!run.pendingFinalChoice&&endingEligible(run,run.previewOutcome);
  if(run.previewOutcome==='decision'||run.pendingFinalChoice)return run.floor===5&&run.over===true&&run.bossDown===true&&run.pendingFinalChoice===true&&run.previewOutcome==='decision';
  return true;
