@@ -581,3 +581,12 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 @media(max-width:480px){.pack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .pack-slot[data-pack-kind='cargo']{border-color:#b4a4ca;background:#302b42}.spoil-action{width:100%;padding:8px;margin-bottom:8px;border:1px solid #957956;background:#302630;color:#ead4b8;cursor:pointer}.spoil-action:disabled{opacity:.55;cursor:not-allowed}.spoil-action:focus-visible{outline:2px solid #f6ce95}
+
+/* Mobile launch is visible only in the dedicated playtest and never blocks entry. */
+.mobile-launch:not([hidden]){display:grid;gap:6px;background:#2d2936;border:1px solid #c3a17b;border-radius:8px;padding:10px;text-align:left}
+.mobile-launch[hidden]{display:none!important}.mobile-launch h3{margin:0;color:#f6d4a4;font:700 13px var(--font-title)}
+.mobile-launch p{margin:0;color:#e9d7c5;font:14px/1.4 var(--font-story)}
+.entry-dialog .mobile-launch button{min-height:44px;font-size:12px;white-space:normal}
+#mobile-install{background:#765639;color:#fff0d5;border-color:#e0bd85}
+#mobile-install-guide:not([hidden]){display:block;border-top:1px solid #806470;padding-top:6px}
+@media(pointer:coarse){html[data-mobile-launch="1"] .entry-dialog{overscroll-behavior:contain}}

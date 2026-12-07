@@ -3,3 +3,5 @@ Modo experimental 18 sobre mochila 17; sete itens de catálogo obtidos no mercad
 QA: 60 mapas equivalentes à mochila, compra, troca, retorno, turno, capacidade, consumíveis, grimório, backup, descarte transacional. CI pendente. Sem publicação, sem merge.
 
 Segundo commit: compatibilidade de equipamento calculada sem bônus de relíquias removíveis; smoke de compra, troca e pergaminho offline em fixture de mercador. CI pendente.
+
+Ajuste mobile: convite de instalação e fullscreen por gesto, ativados no playtest publicado por data-mobile-launch=1, ou em desenvolvimento por ?mobileLaunch=1. Manifesto fullscreen é transformação isolada da publicação; fonte geral mantém standalone. Testes focados incluídos; sem alterações de save.
