@@ -39,3 +39,12 @@ test('P6G.3b cargo competes for slots and relic replacement is transactional',as
  m.previewAction(r,{type:'RELIC_SELECT',id:'fang'});m.previewAction(r,{type:'RELIC_CARGO_TOGGLE',id:'book-echo'});
  assert.equal(m.previewAction(r,{type:'RELIC_CONFIRM'}).status,'relic-equipped');assert.equal(r.hero.spoils.carried.length,0);assert.equal(m.packOccupied(r.hero),8);assert.equal(r.hero.potions,7);assert.ok(m.validatePreviewRun(r));assert.equal(r.turn,0);
 });
+
+test('P6G.3b gear cannot rely on removable relic bonus for nonnegative dodge',async()=>{
+ const m=await load(),r=m.initialPreviewRun(77,1,'vigia',{spoils:true});r.enemies=[];r.items=[];r.hero.coins=200;
+ r.hero.relics=['mirror'];r.hero.dodge+=12;
+ assert.equal(buy(m,r,'long-spear').status,'shop-bought');assert.equal(buy(m,r,'bone-mail').status,'shop-bought');
+ assert.equal(m.previewAction(r,{type:'SPOIL_EQUIP',id:'long-spear'}).consumesTurn,true);
+ assert.equal(m.previewAction(r,{type:'SPOIL_EQUIP',id:'bone-mail'}).consumesTurn,false);
+ assert.equal(m.previewAction(r,{type:'PACK_DISCARD',id:'mirror'}).status,'pack-discarded');assert.equal(r.hero.dodge,2);assert.ok(m.validatePreviewRun(r));
+});

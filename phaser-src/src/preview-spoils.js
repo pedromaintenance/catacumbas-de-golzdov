@@ -33,7 +33,9 @@ export function spoilActions(p){
 }
 function canChangeGear(p,kind,d){
  const old=spoilsById(p.spoils.equipped[kind]);
- return ['atk','def','dodge','range'].every(k=>p[k]-(old?.delta[k]||0)+(d?.delta[k]||0)>=(k==='atk'||k==='range'?1:0));
+ // Do not rely on removable relic bonuses to keep equipment legal.
+ const bonuses={atk:(p.relics.includes('fang')?2:0)+(p.relics.includes('omen')?4:0),def:p.relics.includes('crown')?2:0,dodge:p.relics.includes('mirror')?12:0};
+ return ['atk','def','dodge','range'].every(k=>p[k]-(bonuses[k]||0)-(old?.delta[k]||0)+(d?.delta[k]||0)>=(k==='atk'||k==='range'?1:0));
 }
 export function changeGear(p,kind,d){
  if(!spoilsEnabled(p)||!['weapon','armor'].includes(kind)||d&&(d.kind!==kind||!p.spoils.carried.includes(d.id))||!canChangeGear(p,kind,d))return false;
