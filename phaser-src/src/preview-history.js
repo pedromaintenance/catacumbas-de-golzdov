@@ -7,6 +7,7 @@ import '../../core/endings.js';
 import {EXTRA_ENDINGS,TERMINAL_OUTCOMES} from './preview-conditional-endings.js';
 import {advanceLegacy,validLegacyHistory} from './preview-legacy.js';
 import {loadoutById} from './preview-loadouts.js';
+import {contractProjection,contractCompletions,validContractRecord,validContractCompletions} from './preview-contracts.js';
 export const PREVIEW_HISTORY_KEY='carcaca_golzdov_phaser_history_v1';
 export const PREVIEW_HISTORY_LIMIT=20;
 const root=typeof window!=='undefined'?window:globalThis;
@@ -30,6 +31,7 @@ export function readPreviewHistory(storage){
   for(const k of ['best','runs','wins','kills','luz','raiz','deaths'])result[k]=int(parsed[k]);
   for(const k of EXTRA_ENDINGS)if(Object.hasOwn(parsed,k))result[k]=int(parsed[k]);
   if(validLegacyHistory(parsed.legacy))result.legacy=parsed.legacy;
+  if(validContractCompletions(parsed.contractCompletions))result.contractCompletions=parsed.contractCompletions;
   result.records=parsed.records.filter(x=>
    x&&typeof x.id==='string'&&outcomes.includes(x.outcome)&&
    typeof x.classId==='string'&&Number.isInteger(x.floor)&&
@@ -37,7 +39,7 @@ export function readPreviewHistory(storage){
   ).slice(0,PREVIEW_HISTORY_LIMIT).map(x=>({
    id:x.id,outcome:x.outcome,classId:x.classId,floor:x.floor,
    level:int(x.level),turns:int(x.turns),kills:int(x.kills),
-   treasure:int(x.treasure),seed:int(x.seed),at:typeof x.at==='string'?x.at:'',...(loadoutById(x.classId,x.loadout)?{loadout:x.loadout}:{})
+   treasure:int(x.treasure),seed:int(x.seed),at:typeof x.at==='string'?x.at:'',...(loadoutById(x.classId,x.loadout)?{loadout:x.loadout}:{}),...(validContractRecord(x.contract)?{contract:x.contract}:{})
   }));
   return result;
  }catch(_){return fresh();}
@@ -62,6 +64,8 @@ export function archivePreviewRun(storage,run,at=new Date().toISOString()){
  const next=root.GolzdovEndings.updateMeta(run,meta,win);
  next.schemaVersion=1;
  if(legacy)next.legacy=legacy;
+ const objective=contractProjection(run),contract=objective?{id:objective.id,status:objective.status}:null;
+ if(contract||meta.contractCompletions)next.contractCompletions=contractCompletions(meta,contract);
  next.deaths=meta.deaths+(win?0:1);
  next.luz=meta.luz+(run.previewOutcome==='luz'?1:0);
  next.raiz=meta.raiz+(run.previewOutcome==='raiz'?1:0);
@@ -69,7 +73,7 @@ export function archivePreviewRun(storage,run,at=new Date().toISOString()){
  next.records=[{
   id,outcome:run.previewOutcome,classId:run.hero.classId,floor:run.floor,
   level:int(run.hero.level),turns:int(run.turn),kills:int(run.kills),
-  treasure:int(run.treasure),seed:int(run.seed),at,...(run.loadoutVersion===1&&loadoutById(run.hero.classId,run.hero.startingLoadout)?{loadout:run.hero.startingLoadout}:{})
+  treasure:int(run.treasure),seed:int(run.seed),at,...(run.loadoutVersion===1&&loadoutById(run.hero.classId,run.hero.startingLoadout)?{loadout:run.hero.startingLoadout}:{}),...(validContractRecord(contract)?{contract}:{})
  },...meta.records].slice(0,PREVIEW_HISTORY_LIMIT);
  // Uma falha no armazenamento não deve dar aparência falsa de arquivamento.
  try{

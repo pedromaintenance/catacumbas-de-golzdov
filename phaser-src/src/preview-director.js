@@ -1,6 +1,7 @@
 /* P6E.2f — deterministic generation-time encounter director, never adjusts live combat. */
 import {AUTHORED_IDS,tryAuthoredRoom} from './preview-authored.js';
 import {assignFloorElite} from './preview-elites.js';
+import {contractPriority} from './preview-contracts.js';
 export const ROOM_BUDGETS=Object.freeze([6,8,10,12,14]);
 const WEIGHTS=Object.freeze({rat:1,guard:2,slime:2,archer:2,kappa:3,specter:3,knight:3});
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
@@ -56,7 +57,8 @@ export function directFloor(run){
  // Favor new narrative rooms; prioritize a first arena in the eligible strata.
  const rotation=hash((run.seed^Math.imul(run.floor,0x9e3779b9))>>>0)%AUTHORED_IDS.length;
  const ids=AUTHORED_IDS.map((_,i)=>AUTHORED_IDS[(i+rotation)%AUTHORED_IDS.length]);
- const order=directorRoomOrder(run.floor,run.guardianOutcome,run.directorHistory,ids);
+ const regular=directorRoomOrder(run.floor,run.guardianOutcome,run.directorHistory,ids),priority=contractPriority(run);
+ const order=priority?[priority,...regular.filter(id=>id!==priority)]:regular;
  let room=null;
  for(const id of order){room=tryAuthoredRoom(run,35,35,id);if(room)break;}
  const elite=assignFloorElite(run);

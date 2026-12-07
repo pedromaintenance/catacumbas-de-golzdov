@@ -961,3 +961,7 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 ## P6G.2 — As Armas da Memória (candidata)
 - [x] Seis configurações alternativas, requisitos de Legado, atributos com contrapartidas, seleção explícita, save e Crônicas; opt-in `?authored=15`.
 - [x] Testes de 900 mapas e validação de desbloqueio, descida e arquivo. CI e balanceamento humano pendentes. Ver [P6G2_LOADOUTS.md](P6G2_LOADOUTS.md).
+
+## P6G.3 — Os Contratos da Resistência (candidata)
+- [x] Cinco missões voluntárias, prioridade procedural com fallback, diário e Crônicas, sem vantagem vertical; opt-in `?authored=16`.
+- [x] Testes de 300 mapas livres e 500 trajetórias controladas, efeitos e backup. CI, smoke e homologação pendentes. Ver [P6G3_CONTRACTS.md](P6G3_CONTRACTS.md).

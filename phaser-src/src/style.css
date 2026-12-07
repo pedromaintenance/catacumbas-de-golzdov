@@ -564,3 +564,7 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 /* P6G.2: locked loadouts remain legible and cannot receive activation. */
 .loadout-card:disabled{opacity:.72;cursor:not-allowed;border-style:dashed;background:#211e27}
 .loadout-card:disabled b{color:#c4a8a1}.loadout-card:disabled:hover{border-color:#64525b;background:#211e27}
+
+/* P6G.3: optional mission selector, independent of class cards. */
+.contract-picker{display:block;width:100%;padding:12px;margin:8px 0;border:1px solid #957956;background:#302630;color:#ead4b8;text-align:left;font:12px/1.5 var(--font-tech);cursor:pointer;overflow-wrap:anywhere}
+.contract-picker:focus-visible{outline:2px solid #f6ce95;outline-offset:2px}

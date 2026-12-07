@@ -10,6 +10,7 @@ import {debtSkillDamage,debtEnemyDamage,purifyDebt} from './preview-politics.js'
 import {scribeStep,finishScribe,SCRIBE_PATTERNS} from './preview-scribe.js';
 import {EXTRA_ENDING_COPY} from './preview-conditional-endings.js';
 import {applyStartingLoadout} from './preview-loadouts.js';
+import {initContract} from './preview-contracts.js';
 import {isGuardian,guardianStep,guardianDefinitions,finishGuardian,abandonGuardian,GUARDIAN_NAME} from './preview-guardian.js';
 import {assignFloorElite,eliteIncoming,eliteOutgoing,eliteDeath,eliteRewardDefinitions} from './preview-elites.js';
 import {executeTacticalAction} from './preview-tactics.js';
@@ -35,6 +36,7 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
+ if(options.contracts===true)options={...options,loadouts:true};
  if(options.loadouts===true)options={...options,legacy:true};
  if(options.legacy===true)options={...options,endings:true};
  if(options.endings===true)options={...options,scribe:true};
@@ -52,6 +54,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.tactics===true||options.elites===true||options.guardian===true)run.tacticsVersion=1;
  if(options.elites===true||options.guardian===true){run.elitesVersion=1;if(!directed)assignFloorElite(run);}
  if(options.guardian===true){run.guardianVersion=1;run.guardianOutcome=null;}
+ if(options.contracts===true)initContract(run,options.contractId??null);
  if(directed){run.directorVersion=1;run.directorHistory=[];directFloor(run);run.seen.fill(false);previewVisible(run);}
  if(options.narrative===true){run.narrativeVersion=1;run.inkState={pending:null,history:[]};}
  if(options.memory===true){run.memoryVersion=1;run.memoryDiscoveries=[];}

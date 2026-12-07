@@ -13,6 +13,7 @@ import {scribeOptIn} from '../preview-scribe.js';
 import {endingsOptIn,endingOptions,endingEpilogue,VICTORY_ENDINGS,EXTRA_ENDINGS} from '../preview-conditional-endings.js';
 import {legacyOptIn,legacyProjection} from '../preview-legacy.js';
 import {loadoutsOptIn,loadoutOptions,loadoutById} from '../preview-loadouts.js';
+import {contractsOptIn,CONTRACTS,contractById,contractProjection,contractStatusLabel,contractCompletions} from '../preview-contracts.js';
 import {authoredOptIn,livingOptIn} from '../preview-authored.js';
 import {loadPreview} from '../preview-save.js';
 import {recoverInterruptedRestore,saveWithRecovery} from '../preview-backup.js';
@@ -148,6 +149,7 @@ export class DungeonScene extends Phaser.Scene{
    // Native keyboard activation for a genuinely keyboard-focused button; mouse/touch focus does not swallow Space.
    if(!modal&&[' ','enter'].includes(key)&&target?.closest('button,a,input,textarea,select,[contenteditable="true"]')&&target.matches(':focus-visible'))return;
    if(this.classSelectionOpen){
+    if(contractsOptIn(location.search)&&(key==='c'||target?.id==='contract-picker'&&['enter',' '].includes(key))){e.preventDefault();this.cycleContract(1);return;}
     if(key==='escape'&&this.entryClassSelection){e.preventDefault();onClassBack();return;}
     if(target?.id==='class-back'&&[' ','enter'].includes(key))return;
     const cards=[...document.querySelectorAll('[data-preview-class]')];
@@ -196,7 +198,7 @@ export class DungeonScene extends Phaser.Scene{
    const listener=()=>this.command(button.dataset.previewAction);
    button.addEventListener('click',listener);buttons.push([button,listener]);
   }
-  if(loadoutsOptIn(location.search)){
+  if((loadoutsOptIn(location.search)||contractsOptIn(location.search))){
    const grid=document.querySelector('.class-cards');
    grid?.querySelectorAll('[data-loadout]').forEach(card=>card.remove());
    for(const d of loadoutOptions(readPreviewHistory(storage())).slice(3)){
@@ -207,6 +209,13 @@ export class DungeonScene extends Phaser.Scene{
     delta.textContent=Object.entries(d.delta).map(([k,v])=>(v>0?'+':'')+v+' '+labels[k]).join(' · ');card.append(title,cls,stats,equipment,delta,status);grid?.append(card);
    }
    const warning=el('class-selection')?.querySelector('.class-warning');if(warning)warning.textContent='1–9, setas e Enter · direcional e A · toque. Configurações bloqueadas não podem ser escolhidas. Confirmar substitui a expedição anterior da preview.';
+  }
+  let contractPicker=null;
+  const onContract=()=>this.cycleContract(1);
+  if(contractsOptIn(location.search)){
+   el('contract-picker')?.remove();this.contractIndex=0;
+   contractPicker=document.createElement('button');contractPicker.type='button';contractPicker.id='contract-picker';contractPicker.className='contract-picker';contractPicker.addEventListener('click',onContract);
+   document.querySelector('.class-cards')?.before(contractPicker);
   }
   const classButtons=[];
   for(const button of document.querySelectorAll('[data-preview-class]')){
@@ -287,6 +296,7 @@ export class DungeonScene extends Phaser.Scene{
    document.removeEventListener('keydown',onKey);
    for(const [button,listener] of buttons)button.removeEventListener('click',listener);
    for(const [button,listener] of classButtons)button.removeEventListener('click',listener);
+   contractPicker?.removeEventListener('click',onContract);contractPicker?.remove();
    this.scale.off('resize',resize);
    this.input.off('pointerdown',pointerClick);
    this.itemUI?.destroy();
@@ -331,12 +341,22 @@ export class DungeonScene extends Phaser.Scene{
   if(command==='attack'){if(this.aim!==null)this.castNearest();else this.attackNearest();}
   if(command==='skill0'||command==='skill1')this.selectSkill(Number(command.slice(-1)));
  }
+ cycleContract(delta){
+  if(!this.classSelectionOpen||!contractsOptIn(location.search))return;
+  this.contractIndex=((this.contractIndex||0)+delta+CONTRACTS.length+1)%(CONTRACTS.length+1);this.syncContractPicker();
+ }
+ syncContractPicker(){
+  const button=el('contract-picker');if(!button)return;
+  const c=CONTRACTS[(this.contractIndex||0)-1],done=contractCompletions(readPreviewHistory(storage()));
+  button.textContent=c?'CONTRATO · '+c.title+(done.includes(c.id)?' (já cumprido)':'')+' — '+c.objective+' · C / LB/RB para alternar':'SEM CONTRATO · Expedição livre. C / LB/RB ou toque para escolher uma missão voluntária.';
+ }
  syncClassPicker(){
+  if(this.classSelectionOpen)this.syncContractPicker();
   const picker=el('class-selection');
   if(picker)picker.classList.toggle('hidden',!this.classSelectionOpen);
   const back=el('class-back');if(back)back.hidden=!this.entryClassSelection;
   const cards=[...document.querySelectorAll('[data-preview-class]')];
-  if(loadoutsOptIn(location.search)&&this.classSelectionOpen){
+  if((loadoutsOptIn(location.search)||contractsOptIn(location.search))&&this.classSelectionOpen){
    const choices=loadoutOptions(readPreviewHistory(storage()));
    for(const [index,button] of cards.entries())if(button.dataset.loadout){
     const choice=choices.find(d=>d.classId===button.dataset.previewClass&&d.id===button.dataset.loadout);
@@ -354,7 +374,7 @@ export class DungeonScene extends Phaser.Scene{
   const cards=[...document.querySelectorAll('[data-preview-class]')];
   for(let n=0;n<cards.length;n++){this.classPickerIndex=nextClassPickerIndex(this.classPickerIndex,delta,cards.length);if(!cards[this.classPickerIndex].disabled)break;}
   this.syncClassPicker();const chosen=cards[this.classPickerIndex];
-  if(loadoutsOptIn(location.search))chosen?.focus({preventScroll:false});
+  if((loadoutsOptIn(location.search)||contractsOptIn(location.search)))chosen?.focus({preventScroll:false});
   this.report('Classe selecionada: '+(loadoutById(chosen.dataset.previewClass,chosen.dataset.loadout)?.name||PREVIEW_CLASSES[chosen.dataset.previewClass].name)+'. Pressione A ou Enter para iniciar.');
  }
  syncGamepadState(connected){
@@ -370,9 +390,9 @@ export class DungeonScene extends Phaser.Scene{
  }
  chooseClass(classId,loadout='standard'){
   if(this.entry?.open||!PREVIEW_CLASSES[classId])return;
-  const enabled=loadoutsOptIn(location.search),legacyMeta=enabled?readPreviewHistory(storage()):{};
+  const enabled=(loadoutsOptIn(location.search)||contractsOptIn(location.search)),legacyMeta=enabled?readPreviewHistory(storage()):{};
   if(loadout!=='standard'&&(!enabled||!loadoutOptions(legacyMeta).some(d=>d.classId===classId&&d.id===loadout&&d.available)))return;
-  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search),legacy:legacyOptIn(location.search),loadouts:enabled,loadout,legacyMeta});next.previewSessionId=newPreviewSessionId();
+  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search),legacy:legacyOptIn(location.search),loadouts:enabled,loadout,legacyMeta,contracts:contractsOptIn(location.search),contractId:CONTRACTS[(this.contractIndex||0)-1]?.id??null});next.previewSessionId=newPreviewSessionId();
   if(!saveWithRecovery(storage(),next,{replace:true})){const warning=document.querySelector('.class-warning');if(warning)warning.textContent='Não foi possível gravar a nova expedição. O save anterior foi preservado; verifique o armazenamento.';return;}
   this.entryClassSelection=false;
   this.tutorial?.reset();this.nextTutorialCheck=0;
@@ -390,7 +410,7 @@ export class DungeonScene extends Phaser.Scene{
   this.audio?.clear();this.audio?.stopMusic();this.musicCombatUntil=0;
   this.clearCombatFeedback();
   // Abrir a seleção não apaga a campanha; só escolher uma classe o faz.
-  this.cancelAutoRoute();this.aim=null;this.classPickerIndex=0;
+  this.cancelAutoRoute();this.aim=null;this.classPickerIndex=0;this.contractIndex=0;
   this.classSelectionOpen=true;this.syncClassPicker();this.sync();
  }
  selectSkill(which){
@@ -705,7 +725,7 @@ export class DungeonScene extends Phaser.Scene{
   // Evita reconstruir a lista em cada turno com o painel fechado.
   if(body.classList.contains('hidden'))return;
   const showLegacy=this.run?.legacyVersion===1||legacyOptIn(location.search)||!!meta.legacy;
-  const fingerprint=JSON.stringify([meta.records,showLegacy?legacyProjection(meta):null]);
+  const fingerprint=JSON.stringify([meta.records,showLegacy?legacyProjection(meta):null,meta.contractCompletions]);
   if(list.dataset.recordsHash===fingerprint)return;
   list.dataset.recordsHash=fingerprint;
   list.replaceChildren();
@@ -721,6 +741,10 @@ export class DungeonScene extends Phaser.Scene{
     title.textContent=(d.unlocked?'DESBLOQUEADO · ':'BLOQUEADO · ')+d.title;copy.textContent=d.unlocked?d.text:d.requirement;
     detail.dataset.legacyDossier=d.id;detail.dataset.unlocked=String(d.unlocked);detail.append(title,copy);legacyPanel.append(detail);
    }
+   if(meta.contractCompletions||this.run?.contractVersion===1||contractsOptIn(location.search)){
+    const done=contractCompletions(meta),label=document.createElement('p');label.textContent='CONTRATOS DA RESISTÊNCIA · '+done.length+'/5 cumpridos';legacyPanel.append(label);
+    for(const c of CONTRACTS){const p=document.createElement('p');p.textContent=(done.includes(c.id)?'CUMPRIDO · ':'NÃO CUMPRIDO · ')+c.title;legacyPanel.append(p);}
+   }
   }else legacyPanel?.remove();
   for(const record of meta.records){
    const li=document.createElement('li');
@@ -730,7 +754,9 @@ export class DungeonScene extends Phaser.Scene{
    title.textContent=result+' · '+cls+' · Estrato '+record.floor+'/5';
    details.textContent=(record.loadout&&record.loadout!=='standard'?(loadoutById(record.classId,record.loadout)?.name||'')+' · ':'')+'Nível '+record.level+' · '+record.turns+' turnos · '+
     record.kills+' abates · ◈ '+record.treasure+' · seed '+record.seed.toString(16).toUpperCase().padStart(8,'0');
-   li.append(title,details);list.append(li);
+   li.append(title,details);
+   if(record.contract){const p=document.createElement('span');p.textContent='Contrato: '+contractById(record.contract.id).title+' · '+contractStatusLabel(record.contract.status);li.append(p);}
+   list.append(li);
   }
   if(!meta.records.length){
    const li=document.createElement('li');
@@ -819,13 +845,17 @@ export class DungeonScene extends Phaser.Scene{
   if(this.padLatch.consume(9)){this.settings?.show();return;}
   if(this.classSelectionOpen){
    if(!gamepad||time-this.lastPadAt<175)return;
+   if(contractsOptIn(location.search)){
+    if(this.padLatch.consume(4)){this.cycleContract(-1);this.lastPadAt=time;return;}
+    if(this.padLatch.consume(5)){this.cycleContract(1);this.lastPadAt=time;return;}
+   }
    const input=classPickerInput(gamepad);
    if(!input)return;
    this.lastPadAt=time;
    if(input.type==='move')this.moveClassPicker(input.delta);
    if(input.type==='confirm'&&this.padLatch.consume(0)){
     this.waitClassARelease=true;
-    if(loadoutsOptIn(location.search))this.chooseClassCard(document.querySelectorAll('[data-preview-class]')[this.classPickerIndex]);
+    if((loadoutsOptIn(location.search)||contractsOptIn(location.search)))this.chooseClassCard(document.querySelectorAll('[data-preview-class]')[this.classPickerIndex]);
     else this.chooseClass(PREVIEW_CLASS_IDS[this.classPickerIndex]);
    }
    return;
