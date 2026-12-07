@@ -924,3 +924,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [ ] CI e checksum oficial do lock, custo de bundle, smoke específico offline, validação humana e decisão de adoção. Não promover automaticamente. Ver [P6F1_INK_PILOT.md](P6F1_INK_PILOT.md).
 
 - [x] Base #75 concluiu CI 47751343181, 291 testes e smoke Catacumbas Vivas. Smoke Ink específico e verificação de licença/cache e bytes implementados; CI da candidata ainda a confirmar.
+
+## P6F.2a — A Memória dos Ossos (candidata)
+- [x] Memória de descobertas persistente por expedição, projeção de decisões e Custódio no diário, sem duplicação de histórico ou revelação de conteúdo oculto; opt-in `?authored=9`.
+- [x] Testes de ações reais, três classes, cinco eventos, descida/backup e validação de estado.
+- [ ] CI, smoke específico do diário, confirmação final InkJS/lock e homologação humana. Ver [P6F2A_MEMORY.md](P6F2A_MEMORY.md). Próximo P6F.2b: As Vozes da Carcaça.

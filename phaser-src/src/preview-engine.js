@@ -5,6 +5,7 @@
  */
 import './world.js';
 import {directFloor} from './preview-director.js';
+import {recordDiscovery} from './preview-memory.js';
 import {isGuardian,guardianStep,guardianDefinitions,finishGuardian,abandonGuardian,GUARDIAN_NAME} from './preview-guardian.js';
 import {assignFloorElite,eliteIncoming,eliteOutgoing,eliteDeath,eliteRewardDefinitions} from './preview-elites.js';
 import {executeTacticalAction} from './preview-tactics.js';
@@ -30,6 +31,7 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
+ if(options.memory===true)options={...options,narrative:true};
  if(options.narrative===true)options={...options,director:true};
  const directed=options.director===true;
  if(directed)options={...options,guardian:true};
@@ -42,6 +44,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.guardian===true){run.guardianVersion=1;run.guardianOutcome=null;}
  if(directed){run.directorVersion=1;run.directorHistory=[];directFloor(run);run.seen.fill(false);previewVisible(run);}
  if(options.narrative===true){run.narrativeVersion=1;run.inkState={pending:null,history:[]};}
+ if(options.memory===true){run.memoryVersion=1;run.memoryDiscoveries=[];}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -423,7 +426,7 @@ export function previewAction(run,action){
    return {status:'stairs-opened',consumesTurn:false,events};
   }
   const encounter=tryOpenRoomEvent(run);
-  if(encounter.status==='room-event-opened')note(run,encounter.event.title+' — '+encounter.event.text,events);
+  if(encounter.status==='room-event-opened'){recordDiscovery(run);note(run,encounter.event.title+' — '+encounter.event.text,events);}
   if(encounter.status==='room-event-danger')note(run,'O eco se cala enquanto houver perigo próximo.',events);
   if(encounter.status!=='room-event-unavailable')return {status:encounter.status,consumesTurn:false,events};
   return {status:'nothing-to-interact',consumesTurn:false,events};
@@ -445,6 +448,7 @@ export function previewAction(run,action){
  for(const e of result.events){
   if(e.type==='log')note(run,e.text,events);
   else if(e.type==='enter-room'){
+   recordDiscovery(run);
    relicEvent(run,'onEnterRoom',{roomIndex:e.roomIndex},events);
    const info=authoredRoomInfo(run.rooms[e.roomIndex]?.authored);
    if(info)note(run,info.name+' — '+info.desc+(roomEventAvailable(run)?' Interaja (3) quando estiver em segurança.':''),events);
