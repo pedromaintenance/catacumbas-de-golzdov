@@ -184,6 +184,7 @@ export class DungeonScene extends Phaser.Scene{
     return;
    }
    if(this.itemUI.active()){
+    if(key==='tab'||target?.id==='item-inventory-toggle'&&[' ','enter'].includes(key))return;
     e.preventDefault();this.itemUI.key(key);return;
    }
    if(key==='escape'){

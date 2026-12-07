@@ -103,7 +103,7 @@ export class PreviewItemUI{
   const encounter=activeRoomEvent(run);
   const title=encounter?encounter.title:pending?(pending.selection?'BOLSA DE RELÍQUIAS':'O RELICÁRIO'):
    run.pendingShrineChoice?'ALTAR ESQUECIDO':run.pendingShop?'OS COMERCIANTES NÃO MORREM':'A ESCADARIA';
-  const desc=encounter?encounter.text:pending?(pending.selection?'Marque as relíquias que deseja trocar antes de confirmar. ':
+  const desc=encounter?encounter.text:pending?(pending.selection?'Marque os itens que deseja remover antes de confirmar. ':
    'Escolha uma inscrição para sua bolsa. ')+
    packOccupied(run.hero)+'/'+packCapacity(run.hero)+
    ' espaços ocupados.'+(pending.source==='mercador'?' Preço: ◈ '+(pending.cost??54)+' na confirmação.':''):

@@ -279,6 +279,43 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   assert.match(contractJournal,/Contrato da Resistência/);assert.match(contractJournal,/Romper as Correntes/);assert.match(contractJournal,/Em andamento/);
   assert.deepEqual(await saved(cp),accepted);
   report.cases.push('resistance-contract-picker-offline');write();await cc.close();
+  // Shared pack: real UI comparison, inspection during choice, atomic swap and offline persistence.
+  {
+   const c=initialPreviewRun(77,1,'vigia',{pack:true});c.enemies=[];c.items=[];c.hero.relics=['fang','ash'];c.hero.atk+=2;c.hero.crit+=15;c.hero.potions=6;
+   c.pendingRelicOffer={source:'relicario',offers:['chain','heart'],selection:null,removing:[],removingPotions:0};
+   assert.ok(validatePreviewRun(c));
+   const bc=await browser.newContext(options),bp=await bc.newPage();monitor(bp);
+   await bc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key,value:JSON.stringify(c)});
+   await bp.goto(url.replace('authored=8','authored=17'));await bp.waitForSelector('#item-selection:not(.hidden)');
+   await bp.locator('[data-preview-interaction="0"]').click();
+   await bp.waitForSelector('#relic-comparison:not([hidden])');
+   assert.match(await bp.locator('#relic-comparison').textContent(),/Grilhões Partidos/);
+   assert.match(await bp.locator('#item-options').textContent(),/enraizados/);
+   assert.match(await bp.locator('#relic-comparison').textContent(),/8\/8 → 10\/8/);
+   const pending=await saved(bp);
+   await bp.locator('#item-inventory-toggle').click();await bp.waitForSelector('#inventory-content[data-inventory-tab="equipment"]');
+   assert.equal(await bp.locator('.pack-slot').count(),8);assert.equal(await bp.locator('[data-pack-kind="potion"]').count(),6);
+   assert.deepEqual(await saved(bp),pending);await bp.screenshot({path:path.join(dir,'playtest-pack-inspection.png')});
+   await bp.locator('#inventory-resume').click();await bp.waitForSelector('#item-selection:not(.hidden)');
+   const remove=bp.locator('#item-options button').filter({hasText:'MARCAR UMA POÇÃO'});
+   await remove.click();await remove.click();
+   assert.match(await bp.locator('#relic-comparison').textContent(),/8\/8 → 8\/8/);
+   assert.equal((await saved(bp)).hero.potions,6);
+   await bp.screenshot({path:path.join(dir,'playtest-relic-compare.png')});
+   await bp.evaluate(async()=>{await navigator.serviceWorker.ready;});await bp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+   await bc.setOffline(true);await bp.reload();await bp.waitForSelector('#relic-comparison:not([hidden])');
+   assert.equal((await saved(bp)).pendingRelicOffer.removingPotions,2);
+   await bp.locator('#item-options button').filter({hasText:'CONFIRMAR EQUIPAMENTO'}).click();
+   await bp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.hero?.relics.includes('chain'),key);
+   const after=await saved(bp);assert.equal(after.hero.potions,4);assert.equal(after.turn,0);
+   await bp.keyboard.press('m');await bp.waitForSelector('#inventory-content[data-inventory-tab="map"]');
+   assert.equal(await bp.locator('canvas.inventory-map').count(),1);assert.deepEqual(await saved(bp),after);
+   await bp.locator('#inventory-resume').click();await bp.locator('#inventory-toggle').click();
+   await bp.waitForSelector('#inventory-content[data-inventory-tab="character"]');await bp.locator('[data-inventory-tab="equipment"]').click();
+   const drop=bp.locator('[data-pack-discard="potion"]');await drop.click();assert.equal((await saved(bp)).hero.potions,4);
+   await drop.click();await bp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.hero?.potions===3,key);
+   assert.equal((await saved(bp)).turn,0);report.cases.push('shared-pack-offline-comparison');write();await bc.close();
+  }
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
   console.log('INK_PILOT_BROWSER_OK',report.cases);
  }finally{write();await browser.close();}
