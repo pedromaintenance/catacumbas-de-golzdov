@@ -8,3 +8,6 @@ Não é homologação zero-scroll universal: conteúdo individual maior que a p�
 Unitários: agrupamento de linhas, projeção de slots. Smoke em 8 viewports (1920×1080,1366×768,2560×1440,1024×768,844×390,640×280,568×260,360×640), mapa/atalhos no viewport, 8 slots visíveis, dimensão modal desktop, inspeção, save intacto, diário paginado, scroll documento zero. Capturas/JSON se QA_REPORT_DIR. CI pendente. Próximo P6G.UI.2 — O Espelho dos Mortos; depois UI.QA e P6G.3c.
 
 Revalidação: CI 47942578262 falhou na asserção imediata de remoção do pager ao retornar à mochila (1 elemento ainda presente antes do frame de atualização). Smoke aguarda a remoção efetiva, sem dispensar a asserção; registra cada viewport aprovado. Publicação experimental em rota independente, condicionada à matriz específica.
+
+## P6G.UI.2 — navegação espacial e interação
+LB interage durante exploração (inclusive cancela rota para executar interação); RB espera; demais mapeamentos preservados. Menus usam retângulos reais, prioridade de alinhamento e vizinho direcional, sem wrap horizontal. Cima/baixo atravessam páginas de cartões quando necessário. Seleção de classes, talentos, finais e eventos com direcional, analógico e teclado; configurações e entrada usam foco direcional. Botões bloqueados e ocultos ignorados. Nenhuma mudança de save/RNG. Testes e publicação pendentes.

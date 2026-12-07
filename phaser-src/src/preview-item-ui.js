@@ -1,3 +1,4 @@
+import {keyDirection,padDirection,spatialIndex} from './preview-spatial-nav.js';
 import {SPOILS,spoilsById,spoilsEnabled,ownsSpoil} from './preview-spoils.js';
 /* P3B.1 — interface de escolhas para item/relicário/altar/escada.
  * DOM é somente um adaptador: escolhas e transações acontecem no previewAction.
@@ -21,7 +22,6 @@ export class PreviewItemUI{
     this.choose(Number(button.dataset.previewInteraction));
   };
   this.onFocus=event=>{
-   if(!this.scene.run?.pendingRoomEvent&&!this.scene.run?.pendingRelicOffer)return;
    const button=event.target.closest('button[data-preview-interaction]');
    if(button&&this.list?.contains(button)&&!button.disabled){this.selection=Number(button.dataset.previewInteraction);this.highlight();}
   };
@@ -168,15 +168,12 @@ export class PreviewItemUI{
    if(selected&&this.gamepadNavigation&&document.documentElement.dataset.zeroScroll!=='1')button.scrollIntoView?.({block:'nearest',inline:'nearest'});
   }
  }
- move(delta,fromGamepad=false){
+ move(dir,fromGamepad=false){
   if(!this.items.length)return;
   this.gamepadNavigation=fromGamepad;
-  for(let n=0;n<this.items.length;n++){
-   this.selection=(this.selection+delta+this.items.length)%this.items.length;
-   if(this.items[this.selection].available!==false)break;
-  }
-  this.highlight();
-  if((this.scene.run?.pendingRoomEvent||this.scene.run?.pendingRelicOffer)&&!fromGamepad)this.list.children[this.selection]?.focus({preventScroll:true});
+  const next=spatialIndex([...this.list.children],this.selection,dir);
+  if(next>=0)this.selection=next;
+  this.highlight();this.list.children[this.selection]?.focus({preventScroll:true});
   this.gamepadNavigation=false;
  }
  choose(index){
@@ -187,9 +184,8 @@ export class PreviewItemUI{
  }
  key(key){
   if(/^[1-9]$/.test(key)){this.choose(Number(key)-1);return;}
-  if(['arrowup','arrowleft','w','a'].includes(key))this.move(-1);
-  if(['arrowdown','arrowright','s','d'].includes(key))this.move(1);
-  if(key==='enter')this.choose(this.selection);
+  const dir=keyDirection(key);if(dir)this.move(dir);
+  if(key==='enter'||key===' ')this.choose(this.selection);
   if(key==='escape'){
    const back=this.items.findIndex(item=>item.type==='RELIC_BACK');if(back>=0){this.choose(back);return;}
    const i=this.items.findIndex(item=>item.type==='RELIC_SKIP'||item.type==='SHOP_CLOSE'||item.type==='STAIRS_CANCEL'||item.type==='ROOM_EVENT_SKIP');
@@ -197,9 +193,8 @@ export class PreviewItemUI{
   }
  }
  pad(pad,latch){
-  const press=i=>!!pad.buttons?.[i]?.pressed,axis=i=>pad.axes?.[i]||0;
-  if(press(12)||press(14)||axis(1)<-.55||axis(0)<-.55)this.move(-1,true);
-  else if(press(13)||press(15)||axis(1)>.55||axis(0)>.55)this.move(1,true);
+  const dir=padDirection(pad);
+  if(dir)this.move(dir,true);
   else if(latch.consume(1)){
    const back=previewBackChoiceIndex(this.items);
    if(back<0)return false;
