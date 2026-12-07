@@ -275,8 +275,8 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   await cc.setOffline(true);await cp.reload();await cp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');
   assert.deepEqual(await saved(cp),accepted);
   await cp.locator('#settings-toggle').click();await cp.locator('#settings-inventory').click();await cp.locator('[data-inventory-tab="journal"]').click();
-  const journal=await cp.locator('#inventory-content').textContent();
-  assert.match(journal,/Contrato da Resistência/);assert.match(journal,/Romper as Correntes/);assert.match(journal,/Em andamento/);
+  const contractJournal=await cp.locator('#inventory-content').textContent();
+  assert.match(contractJournal,/Contrato da Resistência/);assert.match(contractJournal,/Romper as Correntes/);assert.match(contractJournal,/Em andamento/);
   assert.deepEqual(await saved(cp),accepted);
   report.cases.push('resistance-contract-picker-offline');write();await cc.close();
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
