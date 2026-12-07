@@ -378,7 +378,7 @@ export class DungeonScene extends Phaser.Scene{
   const cards=[...document.querySelectorAll('[data-preview-class]')];
   for(let n=0;n<cards.length;n++){this.classPickerIndex=nextClassPickerIndex(this.classPickerIndex,delta,cards.length);if(!cards[this.classPickerIndex].disabled)break;}
   this.syncClassPicker();const chosen=cards[this.classPickerIndex];
-  if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))))chosen?.focus({preventScroll:false});
+  if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))))chosen?.focus({preventScroll:document.documentElement.dataset.zeroScroll==='1'});
   this.report('Classe selecionada: '+(loadoutById(chosen.dataset.previewClass,chosen.dataset.loadout)?.name||PREVIEW_CLASSES[chosen.dataset.previewClass].name)+'. Pressione A ou Enter para iniciar.');
  }
  syncGamepadState(connected){
@@ -778,7 +778,7 @@ export class DungeonScene extends Phaser.Scene{
   const values=endingOptions(this.run);
   for(let n=0;n<values.length;n++){this.finalSelectedIndex=(this.finalSelectedIndex+direction+values.length)%values.length;if(values[this.finalSelectedIndex].available)break;}
   this.highlightEnding();
-  el('ending-choices')?.querySelectorAll('[data-preview-ending]')[this.finalSelectedIndex]?.focus({preventScroll:false});
+  el('ending-choices')?.querySelectorAll('[data-preview-ending]')[this.finalSelectedIndex]?.focus({preventScroll:document.documentElement.dataset.zeroScroll==='1'});
  }
  highlightEnding(){
   const buttons=[...(el('ending-choices')?.querySelectorAll('[data-preview-ending]')||[])];

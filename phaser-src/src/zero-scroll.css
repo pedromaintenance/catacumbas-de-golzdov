@@ -1,0 +1,92 @@
+/* P6G.UI.1 — fixed viewport and contextual inventory. Opt-in; old modes untouched. */
+html[data-zero-scroll="1"],html[data-zero-scroll="1"] body{width:100%;height:var(--zero-height,100dvh);overflow:hidden;overscroll-behavior:none;min-height:0}
+html[data-zero-scroll="1"] body{position:fixed;inset:0;margin:0}
+html[data-zero-scroll="1"] #game-app,html[data-zero-scroll="1"] #game-app:fullscreen{height:var(--zero-height,100dvh);width:100%;min-height:0;overflow:hidden;margin:0;padding:0}
+html[data-zero-scroll="1"] #game-app>.panel{height:100%;min-height:0;overflow:hidden}
+html[data-zero-scroll="1"] .play-surface{height:100%;min-height:0;max-height:100%;overflow:hidden}
+html[data-zero-scroll="1"] #game-app>.game-manual,html[data-zero-scroll="1"] .panel>.expedition-details{display:none}
+html[data-zero-scroll="1"] .mobile-tool{display:inline-flex!important}
+html[data-zero-scroll="1"] .settings-dialog[open]{box-sizing:border-box;display:flex;flex-direction:column;width:min(94vw,1080px);height:min(92dvh,820px);max-height:calc(var(--zero-height,100dvh) - 12px);max-width:none;min-height:0;overflow:hidden;padding:14px;gap:6px}
+html[data-zero-scroll="1"] .settings-dialog.inventory-open{width:min(96vw,1480px);height:min(94dvh,1000px)}
+html[data-zero-scroll="1"] .settings-dialog h2{flex:none;margin:0;font-size:clamp(16px,2vw,25px)}
+html[data-zero-scroll="1"] .settings-dialog .settings-menu:not([hidden]){min-height:0;overflow:hidden;flex:1 1 0;align-content:start}
+html[data-zero-scroll="1"] #settings-inventory-view:not([hidden]),html[data-zero-scroll="1"] #settings-secondary:not([hidden]),html[data-zero-scroll="1"] #entry-page:not([hidden]){display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:6px}
+html[data-zero-scroll="1"] #settings-menu,html[data-zero-scroll="1"] #entry-menu{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content}
+html[data-zero-scroll="1"] #entry-menu>p,html[data-zero-scroll="1"] #mobile-launch{grid-column:1/-1}
+html[data-zero-scroll="1"] #inventory-content,html[data-zero-scroll="1"] #entry-page-body,html[data-zero-scroll="1"] #settings-secondary-body{height:auto;max-height:none;min-height:0;flex:1 1 0;overflow:hidden}
+html[data-zero-scroll="1"] #inventory-content{display:grid;align-content:start;grid-auto-rows:max-content}
+html[data-zero-scroll="1"] #inventory-content[data-contextual="1"]{display:flex;align-content:stretch;padding:6px}
+html[data-zero-scroll="1"] .inventory-nav,html[data-zero-scroll="1"] .inventory-footer{flex:none}
+html[data-zero-scroll="1"] .inventory-hint{display:none}
+html[data-zero-scroll="1"] .inventory-map{height:min(55dvh,520px);width:auto;max-width:100%;object-fit:contain;justify-self:center}
+html[data-zero-scroll="1"] #settings-secondary-body .expedition-details,html[data-zero-scroll="1"] #settings-secondary-body .game-manual{display:block;padding:4px;margin:0}
+html[data-zero-scroll="1"] #settings-secondary-body .details-top>a{display:none}
+html[data-zero-scroll="1"] .play-surface :is(.class-selection,.talent-selection,.item-selection,.ending):not(.hidden){position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px}
+html[data-zero-scroll="1"] :is(.class-selection-content,.talent-selection-content,.item-selection-content,.ending-content){display:flex;flex-direction:column;gap:5px;width:min(98%,1200px);max-width:none;max-height:100%;height:100%;min-height:0;overflow:hidden;margin:0;padding:12px}
+html[data-zero-scroll="1"] :is(.class-selection-content,.talent-selection-content,.item-selection-content,.ending-content) h2{font-size:clamp(16px,2vw,27px);margin:0}
+html[data-zero-scroll="1"] :is(.class-cards,.talent-options,.item-options,.ending-choices){flex:1 1 0;min-height:0;overflow:hidden;align-content:start;grid-auto-rows:max-content;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:5px}
+html[data-zero-scroll="1"] :is(.class-card,.talent-card,.item-card,.ending-choices button){min-height:0;margin:0;padding:7px;gap:3px}
+html[data-zero-scroll="1"] .class-portrait{display:none}
+html[data-zero-scroll="1"] .class-warning{font-size:10px;margin:0}
+html[data-zero-scroll="1"] .game-page-root{overflow:hidden;min-height:0;align-content:start;grid-auto-rows:max-content}
+html[data-zero-scroll="1"] .game-offpage{display:none!important}
+html[data-zero-scroll="1"] .game-pager:not([hidden]){display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;flex:none;color:#e7c9a3;font:700 11px var(--font-tech);text-align:center;min-height:34px}
+html[data-zero-scroll="1"] .game-pager[hidden]{display:none!important}
+html[data-zero-scroll="1"] .game-pager button{min-height:34px;padding:4px;border:1px solid #9a7b65;border-radius:5px;color:#f0d6af;background:#382c3a;font:600 11px var(--font-tech)}
+html[data-zero-scroll="1"] .game-pager button:disabled{opacity:.45}
+.context-pack{display:grid;grid-template-columns:minmax(170px,.85fr) minmax(0,1.5fr) minmax(200px,1.1fr);gap:10px;width:100%;min-height:0;flex:1;overflow:hidden}
+.context-pack>section{min-width:0;min-height:0;background:#211c28;border:1px solid #67525f;border-radius:6px;padding:10px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.context-pack h3{margin:0!important}
+.context-gear-item{display:flex!important;flex-wrap:wrap;gap:5px;align-items:center;text-align:left!important}
+.context-gear-item small{display:block;width:100%;color:#cbb597;font-size:10px}
+.context-stats{display:grid;gap:4px;margin:4px 0}
+.context-stats div{display:flex;justify-content:space-between;gap:5px;border-bottom:1px solid #64515a;padding:3px}
+.context-stats dt,.context-stats dd{margin:0;font:13px var(--font-story)}
+.context-bag .pack-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));flex:1 1 0;min-height:0;margin:0;gap:6px}
+.context-bag button.pack-slot{min-height:0;min-width:0;width:100%;padding:4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;overflow:hidden}
+.context-bag .pack-slot[aria-pressed="true"],.context-gear-item[aria-pressed="true"]{border-color:#ffd4a0!important;background:#594132!important;box-shadow:inset 0 0 0 1px #e1bc88}
+.context-bag .pack-slot strong{font-size:clamp(10px,1vw,14px)}
+.context-icon{font-size:26px;color:#dac094}
+.context-tools{display:flex;gap:4px;flex:none}
+.context-tools button{flex:1;min-width:0}
+.context-small-gear,.context-back{display:none!important}
+.context-inspector .heirloom-art{width:64px;height:64px;align-self:center}
+.context-meta{color:#d5b68c!important;font-size:12px!important}
+.context-inspector .context-desc{font-size:16px!important;line-height:1.4}
+.context-drop{border-color:#96535c!important;background:#44272f!important;color:#f2b4b5!important}
+.context-drop[data-confirm="true"]{border-color:#f2b4b5!important}
+@media(max-width:1000px){
+ .context-pack{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+ .context-pack .context-gear{display:none}
+ .context-small-gear{display:block!important}
+ .context-pack>section{padding:6px;gap:4px}
+ .context-inspector .heirloom-art{width:36px;height:36px}
+ .context-inspector .context-desc{font-size:13px!important}
+}
+@media(max-width:620px),(max-height:420px){
+ html[data-zero-scroll="1"] .settings-dialog[open]{width:calc(100% - 8px);height:calc(var(--zero-height,100dvh) - 8px);max-height:calc(var(--zero-height,100dvh) - 8px);padding:6px;gap:4px}
+ html[data-zero-scroll="1"] .settings-dialog h2{font-size:16px}
+ html[data-zero-scroll="1"] .settings-menu button,html[data-zero-scroll="1"] .settings-menu a{min-height:32px;padding:4px;font-size:10px;line-height:1.1}
+ html[data-zero-scroll="1"] .inventory-nav{gap:3px;flex-wrap:nowrap}
+ html[data-zero-scroll="1"] .inventory-nav button{flex:1 1 0;min-width:0;font-size:9px}
+ html[data-zero-scroll="1"] .context-pack{grid-template-columns:minmax(0,1fr)}
+ html[data-zero-scroll="1"] .context-inspector{display:none}
+ html[data-zero-scroll="1"] .context-pack[data-inspecting="1"] .context-bag{display:none}
+ html[data-zero-scroll="1"] .context-pack[data-inspecting="1"] .context-inspector{display:flex}
+ html[data-zero-scroll="1"] .context-back{display:block!important}
+ .context-bag .pack-slot .heirloom-art{width:24px;height:24px}
+ .context-bag .pack-slot strong{font-size:10px}
+ .context-bag .context-icon{font-size:16px}
+ .context-bag .pack-grid{gap:3px}
+ .context-pack .context-inspector .heirloom-art{display:none}
+ html[data-zero-scroll="1"] #inventory-content h3{font-size:14px}
+ html[data-zero-scroll="1"] #inventory-content p{font-size:12px;margin:2px 0}
+ html[data-zero-scroll="1"] .entry-emblem,html[data-zero-scroll="1"] .entry-eyebrow,html[data-zero-scroll="1"] .entry-tagline,html[data-zero-scroll="1"] .entry-lore{display:none}
+ html[data-zero-scroll="1"] :is(.class-selection-content,.talent-selection-content,.item-selection-content,.ending-content){padding:6px;gap:3px}
+ html[data-zero-scroll="1"] :is(.class-selection-content,.talent-selection-content,.item-selection-content,.ending-content) .marker,html[data-zero-scroll="1"] .class-warning{display:none}
+ html[data-zero-scroll="1"] :is(.class-copy,.ending-content p){font-size:11px;line-height:1.25;margin:0}
+ html[data-zero-scroll="1"] :is(.class-card,.talent-card,.item-card,.ending-choices button) strong{font-size:12px}
+ html[data-zero-scroll="1"] :is(.class-card,.talent-card,.item-card,.ending-choices button) span{font-size:10px;line-height:1.2}
+ html[data-zero-scroll="1"] .contract-picker{min-height:32px;font-size:10px;padding:4px;margin:0}
+}
+@media(max-width:620px){html[data-zero-scroll="1"] :is(.class-cards,.talent-options,.item-options,.ending-choices,#settings-menu,#entry-menu){grid-template-columns:repeat(2,minmax(0,1fr))}}

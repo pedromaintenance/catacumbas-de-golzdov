@@ -1,3 +1,4 @@
+import {zeroScrollActive,visibleMenuButtons} from './preview-zero-scroll.js';
 import {FX_LABELS,nextFxLevel} from './preview-graphics.js';
 import {AUDIO_DEFAULT,nextVolume} from './preview-audio.js';
 /* P6B.1b: native modal, no access to save/RNG. Scene owns pause/restart. */
@@ -21,7 +22,7 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  if(!dialog||!toggle||!menu||!confirm)return {open:false,show(){},close(){},destroy(){},pad(){}};
  let destination=null,secondaryNode=null,secondaryParent=null,secondaryNext=null;
  const secondary=doc.getElementById('settings-secondary'),secondaryBody=doc.getElementById('settings-secondary-body');
- const mobile=()=>doc.documentElement?.dataset?.mobileHud==='1';
+ const mobile=()=>doc.documentElement?.dataset?.mobileHud==='1'||zeroScrollActive(doc);
  const restoreSecondary=()=>{if(secondaryNode&&secondaryParent){secondaryParent.insertBefore(secondaryNode,secondaryNext);secondaryNode=null;secondaryParent=null;secondaryNext=null;}if(secondary)secondary.hidden=true;};
  const listeners=[];
  const listen=(el,type,fn)=>{if(el){el.addEventListener(type,fn);listeners.push([el,type,fn]);}};
@@ -74,8 +75,9 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
   if(latch.consume(9)){close();return;}
   const inInventory=inventory&&!inventory.hidden;
   if(latch.consume(1)){if(inInventory)backInventory();else if(secondary&&!secondary.hidden){reset();focus(panels);}else close();return;}
-  if(inInventory){const body=doc.getElementById('inventory-content');if(latch.consume(4)){body?.scrollBy({top:-150});return;}if(latch.consume(5)){body?.scrollBy({top:150});return;}}
-  const buttons=[...(inInventory?inventory:secondary&&!secondary.hidden?secondary:confirm.hidden?menu:confirm).querySelectorAll('button:not([disabled]),a[href]')];
+  if(zeroScrollActive(doc)){const pager=[...dialog.querySelectorAll('.game-pager')].find(b=>!b.hidden&&b.getClientRects().length);if(latch.consume(4)){pager?.firstElementChild?.click();return;}if(latch.consume(5)){pager?.lastElementChild?.click();return;}}
+  if(inInventory&&!zeroScrollActive(doc)){const body=doc.getElementById('inventory-content');if(latch.consume(4)){body?.scrollBy({top:-150});return;}if(latch.consume(5)){body?.scrollBy({top:150});return;}}
+  const buttons=zeroScrollActive(doc)?visibleMenuButtons(dialog):[...(inInventory?inventory:secondary&&!secondary.hidden?secondary:confirm.hidden?menu:confirm).querySelectorAll('button:not([disabled]),a[href]')];
   if(!buttons.length)return;
   const i=buttons.indexOf(doc.activeElement);
   if(latch.consume(12)||latch.consume(14)){focus(buttons[(Math.max(0,i)-1+buttons.length)%buttons.length]);return;}

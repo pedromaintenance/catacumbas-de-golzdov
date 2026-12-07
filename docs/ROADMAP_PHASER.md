@@ -974,3 +974,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 ## P6G.3b — Os Espólios de Golzdov (candidata)
 - [x] Catálogo de sete itens transportáveis, mercador, troca de equipamento e uso por turno, integração com mochila e substituição de relíquias; modo 18.
 - [ ] CI e homologação; loot procedural, itens de missão e revisão de preços/raridades em P6G.3c. Ver [P6G3B_SPOILS.md](P6G3B_SPOILS.md).
+
+## P6G.UI.1 — Zero Scroll UI (candidata)
+- [x] Viewport fixa opt-in `?authored=18&ui=1`, inventário contextual desktop e compacto, páginas DOM e navegação de menu sem deslocamento.
+- [ ] CI de geometria/navegação; P6G.UI.2 conteúdo longo, comparação, foco e acessibilidade; P6G.UI.QA homologação completa e publicação.
+- [ ] P6G.3c loot/economia e P6G.4 retomados após interface. Ver [P6G_UI1_ZERO_SCROLL.md](P6G_UI1_ZERO_SCROLL.md).

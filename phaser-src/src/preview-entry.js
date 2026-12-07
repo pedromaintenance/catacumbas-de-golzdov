@@ -1,3 +1,4 @@
+import {zeroScrollActive,visibleMenuButtons} from './preview-zero-scroll.js';
 /* P6D.3 — entry presentation. No run writes or RNG. */
 import {PREVIEW_CLASSES} from './preview-classes.js';
 import {readPreviewHistory} from './preview-history.js';
@@ -63,7 +64,7 @@ export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen}){
  return {get open(){return dialog.open;},show,focus(){home();},pad(latch){
   if(!dialog.open)return;
   if(latch.consume(1)){if(!page.hidden)home();return;}
-  const buttons=[...(page.hidden?menu:page).querySelectorAll('button:not([disabled])')];
+  const buttons=zeroScrollActive(doc)?visibleMenuButtons(dialog,'button:not([disabled])'):[...(page.hidden?menu:page).querySelectorAll('button:not([disabled])')];
   const i=buttons.indexOf(doc.activeElement);if(!buttons.length)return;
   if(latch.consume(12)||latch.consume(14)){focus(buttons[(Math.max(0,i)-1+buttons.length)%buttons.length]);return;}
   if(latch.consume(13)||latch.consume(15)){focus(buttons[(i+1)%buttons.length]);return;}

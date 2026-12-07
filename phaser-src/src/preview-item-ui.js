@@ -165,7 +165,7 @@ export class PreviewItemUI{
    const selected=i===this.selection;
    button.classList.toggle('pad-selected',selected);
    button.setAttribute('aria-current',selected?'true':'false');
-   if(selected&&this.gamepadNavigation)button.scrollIntoView?.({block:'nearest',inline:'nearest'});
+   if(selected&&this.gamepadNavigation&&document.documentElement.dataset.zeroScroll!=='1')button.scrollIntoView?.({block:'nearest',inline:'nearest'});
   }
  }
  move(delta,fromGamepad=false){
