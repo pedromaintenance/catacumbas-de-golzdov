@@ -15,7 +15,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolver integridade do pacote InkJS fixado
+      - name: Verificar integridade registrada do pacote InkJS
         run: |
           cd phaser-src
           node scripts/verify-ink-lock.cjs

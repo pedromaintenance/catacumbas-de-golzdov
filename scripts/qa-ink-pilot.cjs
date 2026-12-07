@@ -51,6 +51,36 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   await p.reload();await p.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');
   assert.deepEqual(await saved(p),result);
   report.cases.push('offline-branch-and-terminal');write();await ctx.close();
+  // P6F.2a: opt-in journal shows only discoveries, even after seven logs expire.
+  let memory;
+  for(let seed=1;seed<=250;seed++){
+   const c=initialPreviewRun(seed,2,'vigia',{memory:true}),room=c.rooms.find(q=>q.authored==='funerary-archive');if(!room)continue;
+   c.enemies=[];c.items=[];c.hero.x=room.cx;c.hero.y=room.cy;
+   if(c.map[room.cy*35+room.cx]!==1)continue;
+   c.hero.coins=50;c.hero.maxmana=Math.max(20,c.hero.maxmana);c.hero.mana=10;
+   if(previewAction(c,{type:'INTERACT'}).status!=='room-event-opened')continue;
+   previewAction(c,{type:'ROOM_EVENT_CHOOSE',id:'investigate'});
+   previewAction(c,{type:'ROOM_EVENT_CHOOSE',id:'record'});
+   c.previewLog=Array.from({length:7},(_,i)=>'Registro recente '+i);
+   memory=c;break;
+  }
+  assert.ok(memory&&validatePreviewRun(memory));
+  const mc=await browser.newContext(options),mp=await mc.newPage();monitor(mp);
+  await mc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key,value:JSON.stringify(memory)});
+  await mp.goto(url.replace('authored=8','authored=9'));await mp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');
+  const prior=await saved(mp);
+  async function journal(){
+   await mp.locator('#settings-toggle').click();await mp.locator('#settings-inventory').click();
+   await mp.locator('[data-inventory-tab="journal"]').click();await mp.waitForSelector('#inventory-content[data-inventory-tab="journal"]');
+   const text=await mp.locator('#inventory-content').textContent();
+   assert.match(text,/Memória dos Ossos/);assert.match(text,/Biblioteca dos Nomes Riscados/);assert.match(text,/Registrou o testemunho/);
+   assert.doesNotMatch(text,/Custódio dos Juramentos Mortos|Cárcere das Costelas/);
+   assert.deepEqual(await saved(mp),prior);
+  }
+  await journal();await mp.screenshot({path:path.join(dir,'p6f2a-memory-journal.png')});
+  await mp.evaluate(async()=>{await navigator.serviceWorker.ready;});await mp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await mc.setOffline(true);await mp.reload();await mp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');await journal();
+  report.cases.push('memory-journal-offline');write();await mc.close();
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
   console.log('INK_PILOT_BROWSER_OK',report.cases);
  }finally{write();await browser.close();}
