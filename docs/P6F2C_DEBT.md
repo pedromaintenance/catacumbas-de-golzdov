@@ -8,3 +8,5 @@ Escala 0–6, derivada cronologicamente de escolhas e purificações. Apagar +2,
 Apenas politicsVersion e purifications[{floor,afterEvent}] são novos campos. Derivação evita estado duplicado, ordem do rito antes/depois do evento preservada. Validação de ordem, limites, dívida anterior e uso do altar atual, backup e migração clássica. Diário e escolhas exibem causas e efeitos; nenhum texto executa comandos.
 ## QA
 Testes de ações reais, três classes, limite 6, reputações, apoio, purificação, danos, RNG, backup e compatibilidade. CI e smoke específico pendentes; sem integração/publicação. Próximo P6F.2d — O Nome Proibido (Escrivão reativo).
+
+Segundo commit: teste de apoio de facção por decisões reais em dois estratos (fixtures controladas); smoke Chromium de purificação no altar offline e consulta ao diário sem mutação do save. Resultado ainda a confirmar.

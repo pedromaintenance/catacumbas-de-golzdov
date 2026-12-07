@@ -67,3 +67,28 @@ test('P6F.2c: engine applies skill bonus and arcane enemy risk without RNG chang
  m.previewAction(r,{type:'WAIT'});m.previewAction(base,{type:'WAIT'});
  assert.equal(base.hero.hp-r.hero.hp,1);assert.equal(r.rngState,base.rngState);
 });
+
+test('P6F.2c: actual earlier alliance earns the displayed later support exactly once',async()=>{
+ const m=await load();let r;
+ for(let seed=1;seed<=300&&!r;seed++){
+  const c=m.initialPreviewRun(seed,1,'vigia',{politics:true}),room=c.rooms.find(q=>q.authored==='funerary-archive');if(!room)continue;
+  c.enemies=[];c.items=[];c.hero.x=room.cx;c.hero.y=room.cy;
+  if(c.map[room.cy*35+room.cx]!==1)continue;
+  Object.assign(c.hero,{coins:50,potions:3,maxhp:40,hp:20,maxmana:30,mana:15});
+  if(m.previewAction(c,{type:'INTERACT'}).status!=='room-event-opened')continue;
+  assert.equal(choose(m,c,'restore').status,'room-event-resolved');
+  for(let floor=2;floor<=5;floor++){
+   if(!c.stairs)break;
+   Object.assign(c.hero,c.stairs);c.pendingStairs=true;
+   assert.equal(m.previewAction(c,{type:'STAIRS_DESCEND'}).status,'descended');
+   const prison=c.rooms.find(q=>q.authored==='sealed-prison');
+   if(!prison||c.map[prison.cy*35+prison.cx]!==1)continue;
+   c.enemies=[];c.items=[];c.hero.x=prison.cx;c.hero.y=prison.cy;
+   if(m.previewAction(c,{type:'INTERACT'}).status==='room-event-opened'){r=c;break;}
+  }
+ }
+ assert.ok(r);assert.ok(m.validatePreviewRun(r));assert.match(m.roomEventChoices(r).find(c=>c.id==='release').desc,/Apoio de Resistência da Carcaça: \+2 âmbar/);
+ const before=r.hero.coins,potions=r.hero.potions;
+ assert.equal(choose(m,r,'release').status,'room-event-resolved');assert.equal(r.hero.coins,before-8+2);assert.equal(r.hero.potions,potions+1);assert.equal(m.politicsProjection(r).relations.resistance,2);
+ assert.ok(m.validatePreviewRun(r));assert.equal(choose(m,r,'release').status,'room-event-unavailable');assert.equal(r.hero.coins,before-8+2);
+});
