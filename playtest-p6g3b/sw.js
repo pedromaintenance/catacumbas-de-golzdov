@@ -2,16 +2,16 @@
  * Gerado com assets da build. Não administra o cache do Golzdov clássico.
  */
 const PREFIX='golzdov-playtest-p6g3b-offline-';
-const CACHE=PREFIX+'9248063a390b';
+const CACHE=PREFIX+'849512123153';
 const PRECACHE=[
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./assets/RexHudScene-DeaZ8Bbo.js",
-  "./assets/index-C4KrYn_x.css",
-  "./assets/index-FoUxUiEr.js",
+  "./assets/RexHudScene-D_F-xZ7H.js",
+  "./assets/index-By5RWEgL.css",
+  "./assets/index-WS9lRWui.js",
   "./assets/alegreya-latin-400-italic-BXpar-rJ.woff2",
   "./assets/alegreya-latin-400-normal-BLlBRtDv.woff2",
   "./assets/alegreya-latin-700-normal-Vpz_43wJ.woff2",

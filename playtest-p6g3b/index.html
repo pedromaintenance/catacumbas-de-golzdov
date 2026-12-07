@@ -7,15 +7,15 @@
 <link rel="icon" type="image/png" href="./icons/icon-192.png"/>
 <meta name="description" content="Catacumbas de Golzdov — prévia jogável isolada em Phaser 4"/>
 <title>Golzdov — Playtest P6G.3b</title>
-  <script type="module" crossorigin src="./assets/index-FoUxUiEr.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C4KrYn_x.css">
+  <script type="module" crossorigin src="./assets/index-WS9lRWui.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-By5RWEgL.css">
 </head><body>
 <main class="app" id="game-app">
 <section class="panel" aria-labelledby="scene-heading">
 <div id="play-surface" class="play-surface" tabindex="-1">
 <div class="panel-heading"><div><span class="marker">EXPEDIÇÃO EXPERIMENTAL</span>
 <h2 id="scene-heading">Costelas do Silêncio</h2><p class="class-status">⚔ <strong id="hero-class">Vigia de Thargrid</strong> · <span id="hero-weapon">Martelo das Montanhas</span></p></div>
-<div class="view-tools"><button id="inventory-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-keyshortcuts="I">▤ FICHA E INVENTÁRIO</button><button id="settings-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false" aria-keyshortcuts="4">⚙ CONFIGURAÇÕES</button></div></div>
+<div class="view-tools"><button id="inventory-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-keyshortcuts="I">▤ FICHA E INVENTÁRIO</button><button id="mobile-map" class="mobile-tool" type="button" aria-label="Mapa da expedição">MAPA</button><button id="mobile-journal" class="mobile-tool" type="button" aria-label="Diário da expedição">DIÁRIO</button><button id="settings-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false" aria-keyshortcuts="4">⚙ CONFIGURAÇÕES</button></div></div>
 <p class="orientation-hint">↻ Gire o aparelho para jogar em paisagem. <span>Use Configurações → Tela cheia para tentar travar a orientação.</span></p>
 <p id="fullscreen-status" role="status"></p>
 <div class="hud" aria-label="Estado da expedição">
@@ -109,6 +109,7 @@
   <button id="settings-restart" type="button" class="danger">REINICIAR EXPEDIÇÃO</button>
   <a href="../">VOLTAR AO JOGO CLÁSSICO</a>
  </div>
+ <div id="settings-secondary" class="settings-menu" hidden><div id="settings-secondary-body"></div><button id="settings-secondary-back" type="button">VOLTAR AO MENU</button></div>
  <div id="settings-confirm" class="settings-menu" hidden>
   <p>Reiniciar a expedição? O progresso atual será substituído ao confirmar uma nova classe.</p>
   <button id="settings-back" type="button">CANCELAR</button>
