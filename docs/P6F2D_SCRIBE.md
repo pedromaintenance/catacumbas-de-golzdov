@@ -9,3 +9,5 @@ Atributos, spawn, recompensa e finais Luz/Raiz existentes preservados. Primeiro 
 scribeVersion e scribeState (null antes do primeiro anúncio, readyTurn, warning fixo); validação de faixa, fase, geometria e boss vivo, cancela aviso na morte. Backup e clássico isolados. Nenhuma alteração no desfecho atual. 
 ## QA
 1.000 mapas comparados com modo 11, ações reais de três classes, geometria e contra-jogo, perfil, save/backup, recompensas e finais existentes. Fixtures controladas; CI e smoke Chromium específico ainda a confirmar. Números provisórios; não comprova balanceamento ou campanhas naturais. Próximo P6F.2e — Os Nomes que Restam.
+
+Segundo commit: teste de telegráficos em arenas finais geradas (100 seeds, chefe isolado) e smoke do Chromium de anúncio, recarga offline, painel e esquiva real por teclado. A saída garantida é local no instante do anúncio, não uma garantia contra movimentação posterior de outras criaturas. Fixture controlada; não equivale a campanha natural. CI final pendente.

@@ -136,6 +136,42 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   const debtText=await dp.locator('#inventory-content').textContent();assert.match(debtText,/Dívida do Nome · 0\/6/);assert.match(debtText,/Purificação no altar/);assert.match(debtText,/Corte das Sombras/);assert.deepEqual(await saved(dp),post);
   await dp.screenshot({path:path.join(dir,'p6f2c-politics-journal.png')});
   report.cases.push('name-debt-offline-purification');write();await dc.close();
+  // P6F.2d: generated final-floor geometry, isolated boss, actual browser actions offline.
+  let scribeRun,escape;
+  const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+  for(let seed=1;seed<=100&&!scribeRun;seed++){
+   const c=initialPreviewRun(seed,5,'vigia',{scribe:true}),boss=c.enemies.find(e=>e.type==='boss');if(!boss)continue;
+   c.enemies=[boss];c.items=[];boss.hp=Math.floor(boss.maxhp/2);
+   Object.assign(c.hero,{hp:100,maxhp:100,def:0,dodge:0,buff:0,nextXP:99999,relics:[]});
+   for(let y=Math.max(1,boss.y-3);y<=Math.min(33,boss.y+3)&&!scribeRun;y++)for(let x=Math.max(1,boss.x-3);x<=Math.min(33,boss.x+3)&&!scribeRun;x++){
+    const q={x,y};if(distance(q,boss)<2||distance(q,boss)>3||c.map[y*35+x]!==1||[c.shrine,c.stairs].some(p=>p&&distance(p,q)===0))continue;
+    Object.assign(c.hero,q);const trial=structuredClone(c);
+    previewAction(trial,{type:'WAIT'});const w=trial.scribeState?.warning;if(!w||w.phase!==2||!validatePreviewRun(trial))continue;
+    for(const [dx,dy,keyName] of [[0,-1,'ArrowUp'],[1,0,'ArrowRight'],[0,1,'ArrowDown'],[-1,0,'ArrowLeft']]){
+     const dest={x:x+dx,y:y+dy};if(c.map[dest.y*35+dest.x]!==1||distance(dest,boss)===0||w.cells.some(p=>distance(p,dest)===0)||[c.shrine,c.stairs].some(p=>p&&distance(p,dest)===0))continue;
+     const next=structuredClone(trial);previewAction(next,{type:'MOVE',dx,dy});
+     if(next.hero.hp!==trial.hero.hp||next.scribeState?.warning!==null||distance(next.hero,dest)!==0)continue;
+     scribeRun=structuredClone(c);escape={keyName,dest};break;
+    }
+   }
+  }
+  assert.ok(scribeRun&&escape&&validatePreviewRun(scribeRun));
+  const sc=await browser.newContext(options),sp=await sc.newPage();monitor(sp);
+  await sc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key,value:JSON.stringify(scribeRun)});
+  await sp.goto(url.replace('authored=8','authored=12'));await sp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');
+  await sp.locator('[data-preview-action="wait"]').click();
+  await sp.waitForFunction(k=>!!JSON.parse(localStorage.getItem(k))?.scribeState?.warning,key);
+  const announced=await saved(sp);
+  assert.equal(announced.scribeState.warning.phase,2);assert.equal(announced.hero.hp,scribeRun.hero.hp);
+  assert.match(await sp.locator('#threat-list').textContent(),/ATAQUE ANUNCIADO: Luz Fraturada/);
+  await sp.evaluate(async()=>{await navigator.serviceWorker.ready;});await sp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await sc.setOffline(true);await sp.reload();await sp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');
+  assert.deepEqual(await saved(sp),announced);assert.match(await sp.locator('#threat-list').textContent(),/ATAQUE ANUNCIADO: Luz Fraturada/);
+  await sp.screenshot({path:path.join(dir,'p6f2d-scribe-warning.png')});
+  await sp.keyboard.press(escape.keyName);
+  await sp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.scribeState?.warning===null,key);
+  const evaded=await saved(sp);assert.equal(evaded.hero.hp,announced.hero.hp);assert.equal(evaded.hero.x,escape.dest.x);assert.equal(evaded.hero.y,escape.dest.y);assert.equal(evaded.turn,announced.turn+1);
+  report.cases.push('scribe-telegraph-offline-evasion');write();await sc.close();
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
   console.log('INK_PILOT_BROWSER_OK',report.cases);
  }finally{write();await browser.close();}

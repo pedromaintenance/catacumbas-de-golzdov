@@ -69,3 +69,22 @@ test('P6F.2d: opt-in preserves procedural floor and baseline attributes, no chan
  }
  assert.equal(m.scribeOptIn('?authored=12'),true);assert.equal(m.scribeOptIn('?authored=11'),false);
 });
+
+test('P6F.2d: generated boss arenas preserve a safe escape at announcement',async()=>{
+ const m=await load();let sampled=0;
+ for(let seed=1;seed<=100;seed++){
+  const r=m.initialPreviewRun(seed,5,'vigia',{scribe:true}),e=r.enemies.find(q=>q.type==='boss');if(!e)continue;
+  const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+  e.hp=Math.floor(e.maxhp/2);r.enemies=[e];r.hero.relics=['omen'];r.items=[];
+  for(let y=Math.max(1,e.y-3);y<=Math.min(33,e.y+3);y++)for(let x=Math.max(1,e.x-3);x<=Math.min(33,e.x+3);x++){
+   if(r.map[y*35+x]!==1||distance({x,y},e)<1||distance({x,y},e)>3)continue;
+   const a=structuredClone(r);a.hero.x=x;a.hero.y=y;a.turn=1;
+   const result=m.scribeStep(a,a.enemies[0],{lineClear:(x0,y0,x1,y1)=>globalThis.GolzdovNavigation.lineClear(a.map,35,35,x0,y0,x1,y1),enemyAt:(x,y)=>a.enemies.find(q=>q.x===x&&q.y===y)});
+   if(result?.kind!=='charge')continue;
+   const w=a.scribeState.warning;
+   assert.ok([[0,-1],[1,0],[0,1],[-1,0]].some(([dx,dy])=>a.map[(y+dy)*35+x+dx]===1&&distance({x:x+dx,y:y+dy},e)>0&&!w.cells.some(p=>p.x===x+dx&&p.y===y+dy)));
+   assert.ok(m.validatePreviewRun(a));sampled++;
+  }
+ }
+ assert.ok(sampled>100);console.log('SCRIBE_GENERATED_TELEGRAPHS',sampled);
+});
