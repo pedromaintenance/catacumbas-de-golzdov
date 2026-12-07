@@ -1,0 +1,57 @@
+'use strict';
+// Actual candidate browser bundle, controlled encounter fixture, no production hooks.
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const dir=process.env.QA_REPORT_DIR||'qa-report';fs.mkdirSync(dir,{recursive:true});
+const report={cases:[],errors:[],remote:[]},write=()=>fs.writeFileSync(path.join(dir,'p6f1-browser.json'),JSON.stringify(report,null,2));
+const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip';
+(async()=>{
+ const {initialPreviewRun,previewAction}=await import('../phaser-src/src/preview-engine.js');
+ const {PREVIEW_SAVE_KEY:key,validatePreviewRun}=await import('../phaser-src/src/preview-save.js');
+ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const monitor=p=>{p.on('pageerror',e=>report.errors.push(String(e)));p.on('request',req=>{const u=new URL(req.url());if(u.origin==='http://127.0.0.1:4173'||['blob:','data:'].includes(u.protocol))return;report.remote.push(req.url());});};
+ const options={viewport:{width:1280,height:720},reducedMotion:'reduce'};
+ const saved=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+ try{
+  const nc=await browser.newContext(options),np=await nc.newPage();monitor(np);
+  await np.goto(url);await np.waitForSelector('#class-selection:not(.hidden)');
+  await np.locator('[data-preview-class="vigia"]').click();
+  await np.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'null')?.narrativeVersion===1,key);
+  assert.deepEqual((await saved(np)).inkState,{pending:null,history:[]});
+  report.cases.push('new-ink-opt-in');write();await nc.close();
+  let run;
+  for(let seed=1;seed<=250;seed++){
+   const c=initialPreviewRun(seed,2,'vigia',{narrative:true}),room=c.rooms.find(r=>r.authored==='funerary-archive');if(!room)continue;
+   c.enemies=[];c.items=[];c.hero.x=room.cx;c.hero.y=room.cy;
+   if(c.map[room.cy*35+room.cx]!==1)continue;
+   c.hero.coins=50;c.hero.maxmana=Math.max(20,c.hero.maxmana);c.hero.mana=10;
+   if(previewAction(c,{type:'INTERACT'}).status==='room-event-opened'){run=c;break;}
+  }
+  assert.ok(run&&validatePreviewRun(run));
+  const ctx=await browser.newContext(options);
+  await ctx.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key,value:JSON.stringify(run)});
+  const p=await ctx.newPage();monitor(p);
+  await p.goto(url);await p.waitForSelector('#item-selection:not(.hidden)');
+  assert.match(await p.locator('#item-desc').textContent(),/nomes riscados/i);
+  assert.match(await p.locator('[data-preview-interaction="1"]').textContent(),/Investigar/);
+  await p.keyboard.press('2');
+  await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.inkState?.pending?.[0]==='investigate',key);
+  assert.match(await p.locator('#item-desc').textContent(),/dois traços/);
+  const pending=await saved(p);
+  await p.evaluate(async()=>{await navigator.serviceWorker.ready;});await p.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await ctx.setOffline(true);await p.reload();await p.waitForSelector('#item-selection:not(.hidden)');
+  assert.deepEqual(await saved(p),pending);
+  assert.match(await p.locator('[data-preview-interaction="1"]').textContent(),/Registrar/);
+  await p.screenshot({path:path.join(dir,'p6f1-ink-investigation.png')});
+  await p.locator('[data-preview-interaction="1"]').click();
+  await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.inkState?.history?.some(h=>h.path.at(-1)==='record'),key);
+  const result=await saved(p);
+  assert.equal(result.hero.mana,pending.hero.mana-2);assert.equal(result.hero.coins,pending.hero.coins+6);
+  assert.equal(result.turn,pending.turn);assert.equal(result.rngState,pending.rngState);assert.equal(result.pendingRoomEvent,null);
+  await p.reload();await p.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');
+  assert.deepEqual(await saved(p),result);
+  report.cases.push('offline-branch-and-terminal');write();await ctx.close();
+  assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
+  console.log('INK_PILOT_BROWSER_OK',report.cases);
+ }finally{write();await browser.close();}
+})().catch(e=>{report.failure=String(e.stack||e);write();console.error(e);process.exitCode=1;});

@@ -53,3 +53,17 @@ test('P6F.1 pending branch save, backup, refusal, insufficient resources and old
  }
  assert.equal(m.narrativeOptIn('?authored=8'),true);assert.equal(m.narrativeOptIn('?authored=7'),false);
 });
+
+test('P6F.1 later prisoner dialogue consumes persisted memory, not a reward modifier',async()=>{
+ const m=await load(),first=fixture(m);m.previewAction(first,action('investigate'));m.previewAction(first,action('record'));
+ let r;
+ for(let seed=1;seed<=250;seed++){
+  const c=m.initialPreviewRun(seed,5,'vigia',{narrative:true}),room=c.rooms.find(q=>q.authored==='sealed-prison');if(!room)continue;
+  c.enemies=[];c.items=[];c.hero.x=room.cx;c.hero.y=room.cy;
+  if(c.map[c.hero.y*35+c.hero.x]!==1)continue;
+  c.roomEventHistory=structuredClone(first.roomEventHistory);c.inkState=structuredClone(first.inkState);
+  if(m.previewAction(c,{type:'INTERACT'}).status==='room-event-opened'){r=c;break;}
+ }
+ assert.ok(r&&m.validatePreviewRun(r));assert.match(m.activeRoomEvent(r).text,/testemunho que você registrou/);
+ assert.equal(m.roomEventChoices(r).length,3);
+});

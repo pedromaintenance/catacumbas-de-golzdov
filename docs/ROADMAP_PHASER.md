@@ -922,3 +922,5 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Fonte Ink de O Nome Riscado, 7 caminhos terminais, escolhas tipadas, estado versionado por replay de IDs, consequência textual em encontro posterior; opt-in `?authored=8`.
 - [x] Compilador apenas em build, runtime Story, licença local, testes de 21 combinações classe/caminho. JSON declarativo preservado para eventos simples.
 - [ ] CI e checksum oficial do lock, custo de bundle, smoke específico offline, validação humana e decisão de adoção. Não promover automaticamente. Ver [P6F1_INK_PILOT.md](P6F1_INK_PILOT.md).
+
+- [x] Base #75 concluiu CI 47751343181, 291 testes e smoke Catacumbas Vivas. Smoke Ink específico e verificação de licença/cache e bytes implementados; CI da candidata ainda a confirmar.
