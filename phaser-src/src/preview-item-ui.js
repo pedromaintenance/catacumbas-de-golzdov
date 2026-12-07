@@ -1,4 +1,4 @@
-import {keyDirection,padDirection,spatialIndex} from './preview-spatial-nav.js';
+import {keyDirection,spatialIndex} from './preview-spatial-nav.js';
 import {SPOILS,spoilsById,spoilsEnabled,ownsSpoil} from './preview-spoils.js';
 /* P3B.1 — interface de escolhas para item/relicário/altar/escada.
  * DOM é somente um adaptador: escolhas e transações acontecem no previewAction.
@@ -118,6 +118,7 @@ export class PreviewItemUI{
   if(key===this.cache)return;
   const previous=this.items[this.selection];this.cache=key;this.items=items;this.selection=0;
   const comparison=el('relic-comparison'),preview=relicComparison(run);
+  const compareButton=el('read-comparison');if(compareButton)compareButton.hidden=!preview;
   if(comparison){comparison.hidden=!preview;comparison.replaceChildren();if(preview){
    const add=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;comparison.append(n);};
    add('h3','NOVA RELÍQUIA · '+preview.wanted.name);add('p',preview.wanted.desc+' · '+preview.wanted.info.slots+' espaço(s)');
@@ -192,8 +193,8 @@ export class PreviewItemUI{
    if(i>=0)this.choose(i);
   }
  }
- pad(pad,latch){
-  const dir=padDirection(pad);
+ pad(pad,latch,time){
+  const dir=latch.consumeMenuDirection(time);
   if(dir)this.move(dir,true);
   else if(latch.consume(1)){
    const back=previewBackChoiceIndex(this.items);

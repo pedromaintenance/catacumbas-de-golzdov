@@ -25,7 +25,7 @@ const assert=require('node:assert/strict');
  await press(4);await p.waitForSelector('#item-selection:not(.hidden)');assert.equal((await saved()).pendingRoomEvent,'erased-name');
  const card=i=>p.locator('[data-preview-interaction="'+i+'"]');
  await p.waitForFunction(()=>document.querySelectorAll('#item-options button').length>=4);
- const sel=async i=>{await p.waitForFunction(i=>document.querySelector('[data-preview-interaction="'+i+'"]')?.classList.contains('pad-selected'),i);};
+ const sel=async i=>{try{await p.waitForFunction(i=>document.querySelector('[data-preview-interaction="'+i+'"]')?.classList.contains('pad-selected'),i,{timeout:8000});}catch(e){console.error('MENU_GEOMETRY',await p.locator('#item-options button').evaluateAll(bs=>bs.map(b=>({i:b.dataset.previewInteraction,selected:b.classList.contains('pad-selected'),disabled:b.disabled,box:b.getBoundingClientRect().toJSON()}))));throw e;}};
  await sel(0);await press(13);await sel(3);await press(12);await sel(0);await press(15);await sel(1);await press(14);await sel(0);
  // No simulation action occurred when inspecting directional neighbors.
  assert.equal((await saved()).turn,run.turn);assert.equal((await saved()).rngState,run.rngState);

@@ -17,6 +17,10 @@ export function directionalNeighbor(rects,current,dir){
   const b=rects[i];if(i===current||!b||b.disabled)continue;
   const forward=(center(b,vertical)-center(a,vertical))*sign;
   if(forward<2)continue;
+  // Cards with unequal heights in the same grid row are not vertical neighbors.
+  // Likewise differently sized cards in the same column are not horizontal neighbors.
+  const [aStart,aEnd,bStart,bEnd]=vertical?[a.top,a.bottom,b.top,b.bottom]:[a.left,a.right,b.left,b.right];
+  if(Math.abs(aStart-bStart)<3||Math.abs(aEnd-bEnd)<3)continue;
   const [a0,a1,b0,b1]=vertical?[a.left,a.right,b.left,b.right]:[a.top,a.bottom,b.top,b.bottom];
   const cross=Math.abs(center(b,!vertical)-center(a,!vertical)),gap=Math.max(0,b0-a1,a0-b1);
   // Prefer neighbors sharing the same row/column; otherwise nearest directional candidate.

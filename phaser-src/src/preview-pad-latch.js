@@ -3,10 +3,10 @@ import {padDirection} from './preview-spatial-nav.js';
  * O estado é efêmero da interface, sem escrita no save ou no RNG.
  */
 export class PreviewPadLatch{
- constructor(){this.previous=new Set();this.pending=new Set();this.context='';this.connected=false;}
+ constructor(){this.previous=new Set();this.pending=new Set();this.context='';this.connected=false;this.menuHeld=null;this.menuRepeatAt=0;}
  sample(pad,context){
   if(!pad?.connected){
-   this.previous.clear();this.pending.clear();this.context='';this.connected=false;
+   this.reset();
    return;
   }
   const current=new Set();
@@ -14,6 +14,8 @@ export class PreviewPadLatch{
    if(button?.pressed)current.add(index);
   const dir=padDirection(pad);if(dir)current.add('menu:'+dir);
   const changed=this.connected&&context!==this.context;
+  if(changed||!dir||!current.has('menu:'+this.menuHeld)){this.menuHeld=null;this.menuRepeatAt=0;}
+  for(const k of this.pending)if(typeof k==='string'&&k.startsWith('menu:')&&!current.has(k))this.pending.delete(k);
   if(changed||!this.connected)this.pending.clear();
   for(const index of current)
    if(!this.previous.has(index)&&!changed)this.pending.add(index);
@@ -24,9 +26,12 @@ export class PreviewPadLatch{
   this.pending.delete(button);return true;
  }
  consumeDirection(){for(const d of ['up','down','left','right'])if(this.consume('menu:'+d))return d;return null;}
- reset(){this.previous.clear();this.pending.clear();this.context='';this.connected=false;}
+ consumeMenuDirection(time){const fresh=this.consumeDirection();if(fresh){this.menuHeld=fresh;this.menuRepeatAt=time+400;return fresh;}
+  if(this.menuHeld&&this.previous.has('menu:'+this.menuHeld)&&time>=this.menuRepeatAt){this.menuRepeatAt=time+170;return this.menuHeld;}return null;}
+ reset(){this.previous.clear();this.pending.clear();this.context='';this.connected=false;this.menuHeld=null;this.menuRepeatAt=0;}
 }
 export function previewInputContext(scene){
+ if(scene.reader?.open)return 'reader';
  if(scene.settings?.open)return 'settings';
  if(scene.entry?.open)return 'entry';
  if(scene.classSelectionOpen)return 'class';
