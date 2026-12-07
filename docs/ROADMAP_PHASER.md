@@ -952,3 +952,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Revisão da cadeia #67–81; correção do foco no smoke do Escrivão, validação de outcome modo 13.
 - [x] Auditoria de 480 expedições narrativas controladas e matriz de 216 duelos isolados; relatórios JSON. Não são campanhas naturais.
 - [ ] CI, leitura dos indicadores, balanceamento/hardware e decisão de integração. Ver [P6F_QA_NAME_JUDGMENT.md](P6F_QA_NAME_JUDGMENT.md). Próximo P6G.1.
+
+## P6G.1 — O Legado dos Mortos (candidata)
+- [x] Base #82 CI 47761617034: 319 testes, Chromium aprovado, auditoria controlada e duelos completos; números em P6G1_LEGACY.md.
+- [x] Legado versionado nas Crônicas, conjuntos limitados, oito dossiês desbloqueáveis, compatibilidade retrospectiva, sem vantagens de combate. Opt-in `?authored=14`.
+- [ ] CI, teste offline dedicado, homologação humana; próximo P6G.2 equipamentos iniciais alternativos. Ver [P6G1_LEGACY.md](P6G1_LEGACY.md).

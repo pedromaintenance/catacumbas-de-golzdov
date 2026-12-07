@@ -226,3 +226,5 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-r
 **P6F.2e — Os Nomes que Restam:** cinco finais, três condicionais, epílogos e crônicas (candidata experimental). QA de integração, campanhas naturais e publicação pendentes.
 
 **P6F.QA — O Julgamento dos Nomes:** consolidação experimental de finais, Dívida, economia e Escrivão; evidências em CI, homologação e integração pendentes.
+
+**P6G.1 — O Legado dos Mortos:** memória persistente entre expedições e oito dossiês desbloqueáveis, sem progressão vertical (candidata); próximos equipamentos iniciais alternativos e contratos.

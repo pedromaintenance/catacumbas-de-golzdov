@@ -5,6 +5,7 @@
  */
 import '../../core/endings.js';
 import {EXTRA_ENDINGS,TERMINAL_OUTCOMES} from './preview-conditional-endings.js';
+import {advanceLegacy,validLegacyHistory} from './preview-legacy.js';
 export const PREVIEW_HISTORY_KEY='carcaca_golzdov_phaser_history_v1';
 export const PREVIEW_HISTORY_LIMIT=20;
 const root=typeof window!=='undefined'?window:globalThis;
@@ -27,6 +28,7 @@ export function readPreviewHistory(storage){
   const result=fresh();
   for(const k of ['best','runs','wins','kills','luz','raiz','deaths'])result[k]=int(parsed[k]);
   for(const k of EXTRA_ENDINGS)if(Object.hasOwn(parsed,k))result[k]=int(parsed[k]);
+  if(validLegacyHistory(parsed.legacy))result.legacy=parsed.legacy;
   result.records=parsed.records.filter(x=>
    x&&typeof x.id==='string'&&outcomes.includes(x.outcome)&&
    typeof x.classId==='string'&&Number.isInteger(x.floor)&&
@@ -55,8 +57,10 @@ export function archivePreviewRun(storage,run,at=new Date().toISOString()){
   return {status:'already-archived',meta};
  }
  const win=run.previewOutcome!=='death';
+ const legacy=run.legacyVersion===1||meta.legacy?advanceLegacy(meta,run):null;
  const next=root.GolzdovEndings.updateMeta(run,meta,win);
  next.schemaVersion=1;
+ if(legacy)next.legacy=legacy;
  next.deaths=meta.deaths+(win?0:1);
  next.luz=meta.luz+(run.previewOutcome==='luz'?1:0);
  next.raiz=meta.raiz+(run.previewOutcome==='raiz'?1:0);

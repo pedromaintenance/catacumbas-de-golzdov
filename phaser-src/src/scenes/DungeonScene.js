@@ -11,6 +11,7 @@ import {voicesOptIn} from '../preview-voices.js';
 import {politicsOptIn} from '../preview-politics.js';
 import {scribeOptIn} from '../preview-scribe.js';
 import {endingsOptIn,endingOptions,endingEpilogue,VICTORY_ENDINGS,EXTRA_ENDINGS} from '../preview-conditional-endings.js';
+import {legacyOptIn,legacyProjection} from '../preview-legacy.js';
 import {authoredOptIn,livingOptIn} from '../preview-authored.js';
 import {loadPreview} from '../preview-save.js';
 import {recoverInterruptedRestore,saveWithRecovery} from '../preview-backup.js';
@@ -342,7 +343,7 @@ export class DungeonScene extends Phaser.Scene{
  }
  chooseClass(classId){
   if(this.entry?.open||!PREVIEW_CLASSES[classId])return;
-  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
+  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search),legacy:legacyOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
   if(!saveWithRecovery(storage(),next,{replace:true})){const warning=document.querySelector('.class-warning');if(warning)warning.textContent='Não foi possível gravar a nova expedição. O save anterior foi preservado; verifique o armazenamento.';return;}
   this.entryClassSelection=false;
   this.tutorial?.reset();this.nextTutorialCheck=0;
@@ -674,10 +675,24 @@ export class DungeonScene extends Phaser.Scene{
    ' · LUZ 光 '+meta.luz+' · RAIZ 根 '+meta.raiz+(EXTRA_ENDINGS.some(k=>Object.hasOwn(meta,k))?' · SONHO 夢 '+(meta.sonho||0)+' · DECRETO § '+(meta.decreto||0)+' · NOME DESTRUÍDO '+(meta.destruido||0):'');
   // Evita reconstruir a lista em cada turno com o painel fechado.
   if(body.classList.contains('hidden'))return;
-  const fingerprint=JSON.stringify(meta.records);
+  const showLegacy=this.run?.legacyVersion===1||legacyOptIn(location.search)||!!meta.legacy;
+  const fingerprint=JSON.stringify([meta.records,showLegacy?legacyProjection(meta):null]);
   if(list.dataset.recordsHash===fingerprint)return;
   list.dataset.recordsHash=fingerprint;
   list.replaceChildren();
+  let legacyPanel=el('chronicle-legacy');
+  if(showLegacy){
+   if(!legacyPanel){legacyPanel=document.createElement('section');legacyPanel.id='chronicle-legacy';legacyPanel.className='chronicle-legacy';list.before(legacyPanel);}
+   const p=legacyProjection(meta),heading=document.createElement('h3'),summary=document.createElement('p');
+   heading.textContent='LEGADO DOS MORTOS · '+p.unlocked+'/'+p.dossiers.length;
+   summary.textContent=p.facts.rooms.length+'/6 salas · '+p.facts.events.length+'/5 vozes · '+p.facts.classes.length+'/3 classes vitoriosas · '+p.facts.finals.length+'/5 finais. Registros persistentes, sem bônus de combate.';
+   legacyPanel.replaceChildren(heading,summary);
+   for(const d of p.dossiers){
+    const detail=document.createElement('details'),title=document.createElement('summary'),copy=document.createElement('p');
+    title.textContent=(d.unlocked?'DESBLOQUEADO · ':'BLOQUEADO · ')+d.title;copy.textContent=d.unlocked?d.text:d.requirement;
+    detail.dataset.legacyDossier=d.id;detail.dataset.unlocked=String(d.unlocked);detail.append(title,copy);legacyPanel.append(detail);
+   }
+  }else legacyPanel?.remove();
   for(const record of meta.records){
    const li=document.createElement('li');
    const title=document.createElement('strong'),details=document.createElement('span');

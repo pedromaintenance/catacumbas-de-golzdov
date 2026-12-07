@@ -34,6 +34,7 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
+ if(options.legacy===true)options={...options,endings:true};
  if(options.endings===true)options={...options,scribe:true};
  if(options.scribe===true)options={...options,politics:true};
  if(options.politics===true)options={...options,voices:true};
@@ -56,6 +57,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.politics===true){run.politicsVersion=1;run.purifications=[];}
  if(options.scribe===true){run.scribeVersion=1;run.scribeState=null;}
  if(options.endings===true)run.endingsVersion=1;
+ if(options.legacy===true)run.legacyVersion=1;
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
