@@ -58,7 +58,7 @@ export function tryAuthoredRoom(run,w=35,h=35){
  return null;
 }
 export function authoredDecorations(run,w=35,h=35){
- return run.rooms.filter(r=>r.authored===ID&&Number.isInteger(r.x)&&Number.isInteger(r.y)&&
+ return (run.rooms||[]).filter(r=>r.authored===ID&&Number.isInteger(r.x)&&Number.isInteger(r.y)&&
   Number.isInteger(r.w)&&Number.isInteger(r.h)&&r.w>=7&&r.h>=7&&r.x>=0&&r.y>=0&&r.x+r.w<=w&&r.y+r.h<=h)
   .flatMap(r=>translate(r,template.decor)).filter(p=>run.map[key(p.x,p.y,w)]===1);
 }
