@@ -175,6 +175,37 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   await sp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.scribeState?.warning===null,key);
   const evaded=await saved(sp);assert.equal(evaded.hero.hp,announced.hero.hp);assert.equal(evaded.hero.x,escape.dest.x);assert.equal(evaded.hero.y,escape.dest.y);assert.equal(evaded.turn,announced.turn+1);
   report.cases.push('scribe-telegraph-offline-evasion');write();await sc.close();
+  // P6F.2e: conditional menu, locked choice, offline selection and chronicle idempotence.
+  const {PREVIEW_HISTORY_KEY:historyKey}=await import('../phaser-src/src/preview-history.js');
+  const finalRun=initialPreviewRun(77,5,'vigia',{endings:true}),finalBoss=finalRun.enemies.find(e=>e.type==='boss');
+  assert.ok(finalBoss);finalRun.enemies=[finalBoss];finalRun.items=[];finalRun.map.fill(1);finalRun.seen.fill(true);
+  Object.assign(finalRun.hero,{x:15,y:15,atk:100,nextXP:99999,relics:['omen']});
+  finalBoss.x=16;finalBoss.y=15;finalBoss.hp=1;finalRun.previewSessionId='qa-conditional-ending';
+  for(let n=0;n<30&&!finalRun.bossDown;n++)previewAction(finalRun,{type:'ATTACK',enemyId:finalBoss.id});
+  assert.ok(finalRun.pendingFinalChoice&&validatePreviewRun(finalRun));
+  const fc=await browser.newContext({...options,viewport:{width:844,height:390},hasTouch:true,isMobile:true}),fp=await fc.newPage();monitor(fp);
+  await fc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key,value:JSON.stringify(finalRun)});
+  await fp.goto(url.replace('authored=8','authored=13'));await fp.waitForSelector('#run-ending:not(.hidden)');
+  assert.equal(await fp.locator('#ending-choices [data-preview-ending]').count(),5);
+  assert.equal(await fp.locator('[data-preview-ending="sonho"]').isDisabled(),true);
+  assert.equal(await fp.locator('[data-preview-ending="decreto"]').isDisabled(),true);
+  assert.equal(await fp.locator('[data-preview-ending="destruido"]').isEnabled(),true);
+  const finalPending=await saved(fp);assert.equal(await fp.evaluate(k=>localStorage.getItem(k),historyKey),null);
+  await fp.keyboard.press('3');assert.deepEqual(await saved(fp),finalPending);
+  await fp.evaluate(async()=>{await navigator.serviceWorker.ready;});await fp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await fc.setOffline(true);await fp.reload();await fp.waitForSelector('#run-ending:not(.hidden)');
+  assert.deepEqual(await saved(fp),finalPending);
+  await fp.screenshot({path:path.join(dir,'p6f2e-ending-choices.png')});
+  await fp.locator('[data-preview-ending="destruido"]').tap();
+  await fp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.previewOutcome==='destruido',key);
+  await fp.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'null')?.destruido===1,historyKey);
+  const finalSaved=await saved(fp),chronicle=await fp.evaluate(k=>JSON.parse(localStorage.getItem(k)),historyKey);
+  assert.equal(finalSaved.turn,finalPending.turn);assert.equal(finalSaved.rngState,finalPending.rngState);assert.equal(chronicle.wins,1);assert.equal(chronicle.runs,1);
+  assert.match(await fp.locator('#ending-title').textContent(),/O osso perde a palavra/);
+  await fp.screenshot({path:path.join(dir,'p6f2e-ending-destroyed.png')});
+  await fp.reload();await fp.waitForSelector('#run-ending:not(.hidden)');
+  assert.deepEqual(await saved(fp),finalSaved);assert.deepEqual(await fp.evaluate(k=>JSON.parse(localStorage.getItem(k)),historyKey),chronicle);
+  report.cases.push('conditional-ending-offline-chronicle');write();await fc.close();
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
   console.log('INK_PILOT_BROWSER_OK',report.cases);
  }finally{write();await browser.close();}

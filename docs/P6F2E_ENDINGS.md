@@ -10,3 +10,5 @@ Critérios e textos provisórios, inspirados no design 2.0; não novo cânone ob
 endingsVersion=1, três IDs terminais novos; saves validam condição e estado terminal. Crônicas schema 1 mantido com contadores opcionais, existentes preservados; novo final conta como vitória uma vez. Backup aceita contadores opcionais não negativos e IDs novos; clássico não ganha campos. Builds anteriores à implementação não são leitoras de novos desfechos (compatibilidade retroativa, não downgrade).
 ## QA
 Testes de critérios, ações finais reais nas três classes, decisões anteriores e descidas, crônicas idempotentes, backups e rejeição de adulterações; fixtures controladas, não campanhas naturais. CI e smoke específico pendentes. Sem merge/publicação. Próximo: P6F.QA (consolidação da narrativa 2.0), depois P6G metaprogressão horizontal.
+
+Segundo commit: smoke Chromium touch em modo avião (fixture de derrota real do chefe com Nome Roubado), cinco opções, rejeição pelo teclado de final bloqueado, seleção e crônica uma vez após recarga. Estilo desabilitado legível, foco navega com rolagem; preservado texto do status original Luz/Raiz. CI final pendente.

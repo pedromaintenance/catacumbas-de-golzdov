@@ -604,7 +604,7 @@ export class DungeonScene extends Phaser.Scene{
   if(el('scene-heading'))el('scene-heading').textContent=title[g.floor-1];
   if(el('scene-status'))el('scene-status').textContent=g.over
    ?g.pendingFinalChoice?'O ESCRIVÃO CAIU — escolha o destino do Nome.':
-    VICTORY_ENDINGS.includes(g.previewOutcome)?PREVIEW_ENDING_COPY[g.previewOutcome].kicker:
+    VICTORY_ENDINGS.includes(g.previewOutcome)?(['luz','raiz'].includes(g.previewOutcome)?'VITÓRIA · CAMINHO DA '+g.previewOutcome.toUpperCase():PREVIEW_ENDING_COPY[g.previewOutcome].kicker):
     'FIM DA EXPEDIÇÃO — reinicie para tentar novamente.'
    :(g.pendingTalentChoices?.length?'ASCENSÃO: escolha um talento para continuar.':
    this.itemUI.active()?'Escolha uma opção no painel para continuar.':
@@ -703,7 +703,7 @@ export class DungeonScene extends Phaser.Scene{
   const values=endingOptions(this.run);
   for(let n=0;n<values.length;n++){this.finalSelectedIndex=(this.finalSelectedIndex+direction+values.length)%values.length;if(values[this.finalSelectedIndex].available)break;}
   this.highlightEnding();
-  el('ending-choices')?.querySelectorAll('[data-preview-ending]')[this.finalSelectedIndex]?.focus({preventScroll:true});
+  el('ending-choices')?.querySelectorAll('[data-preview-ending]')[this.finalSelectedIndex]?.focus({preventScroll:false});
  }
  highlightEnding(){
   const buttons=[...(el('ending-choices')?.querySelectorAll('[data-preview-ending]')||[])];
