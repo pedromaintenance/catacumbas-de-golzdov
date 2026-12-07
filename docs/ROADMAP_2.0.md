@@ -216,3 +216,5 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-r
 **P6E.QA — O Julgamento dos Ossos:** revisão candidata da cadeia experimental, sem integração/publicação. Evidências automatizadas de geração e nove builds, smoke específico de navegador/offline; campanhas naturais e homologação permanecem pendentes.
 
 **P6F.2a — A Memória dos Ossos:** memória de salas descobertas e escolhas da expedição no diário (candidata, não publicada). Facções/Dívida, chefe reativo e finais continuam pendentes.
+
+**P6F.2b — As Vozes da Carcaça:** quatro encontros Ink interconectados por memória textual, 30 caminhos novos (candidata experimental). Reputação, Dívida, chefe reativo e finais ainda pendentes.
