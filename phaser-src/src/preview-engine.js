@@ -23,8 +23,8 @@ const host=typeof window!=='undefined'?window:globalThis;
 const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
-export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia'){
- const {run}=createPreviewWorld(seed,floor,classId);
+export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
+ const {run}=createPreviewWorld(seed,floor,classId,options);
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
