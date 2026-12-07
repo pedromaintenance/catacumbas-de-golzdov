@@ -1,3 +1,4 @@
+import {createPreviewReader} from '../preview-reader.js';
 import {keyDirection,padDirection,spatialIndex} from '../preview-spatial-nav.js';
 import {spoilsOptIn} from '../preview-spoils.js';
 import Phaser from 'phaser';
@@ -126,6 +127,7 @@ export class DungeonScene extends Phaser.Scene{
   this.motionPreference?.addEventListener?.('change',motionChanged);
   const resize=()=>this.cameras.main.setZoom(Math.max(.85,Math.min(1.6,this.scale.width/650)));
   resize();this.scale.on('resize',resize);
+  this.reader=createPreviewReader(document);
   this.settings=initPreviewSettings(document,{
    onOpen:()=>{this.audio.clear();this.audio.stopMusic();this.cancelAutoRoute();this.aim=null;this.syncAim();this.clearCombatFeedback();this.ambient.clear();this.heroPilot.reset();},
    onRestart:()=>this.restart(),
@@ -140,7 +142,7 @@ export class DungeonScene extends Phaser.Scene{
   this.entry=createEntry(document,storage(),{onOpen:()=>{this.cancelAutoRoute();this.aim=null;this.audio.clear();this.audio.stopMusic();this.tutorial.hide();},onNew:()=>{this.entryClassSelection=true;this.restart();},onContinue:()=>{this.entryClassSelection=false;this.classSelectionOpen=false;this.syncClassPicker();this.sync();el('play-surface')?.focus({preventScroll:true});},onSettings:()=>this.settings.show()});
   const classBack=el('class-back');const onClassBack=()=>{if(this.entryClassSelection){this.entryClassSelection=false;this.classSelectionOpen=false;this.syncClassPicker();this.showEntry();}};classBack?.addEventListener('click',onClassBack);
   const onKey=e=>{
-   if(this.settings?.open||this.entry?.open)return;
+   if(this.reader?.open||this.settings?.open||this.entry?.open)return;
    // Teclas usadas para abrir as crônicas não devem atacar ou passar turnos.
    if(e.target instanceof Element&&e.target.closest('#chronicle,#threat-panel,.pwa-panel'))return;
    if(ignoreGameKey(e))return;
@@ -165,7 +167,9 @@ export class DungeonScene extends Phaser.Scene{
     }
     return;
    }
+   if(this.run.over&&key==='l'&&this.reader?.show('ending')){e.preventDefault();return;}
    if(this.run.pendingFinalChoice){
+    if(target?.closest('[data-reader-kind]')&&['enter',' '].includes(key))return;
     if(/^[1-5]$/.test(key)){e.preventDefault();this.chooseEnding(endingOptions(this.run)[Number(key)-1]?.id);}
     else if(keyDirection(key)){
      e.preventDefault();this.selectEnding(keyDirection(key));
@@ -184,7 +188,8 @@ export class DungeonScene extends Phaser.Scene{
     return;
    }
    if(this.itemUI.active()){
-    if(key==='tab'||target?.id==='item-inventory-toggle'&&[' ','enter'].includes(key))return;
+    if(key==='l'&&this.reader?.show('scene')||key==='k'&&this.reader?.show('comparison')){e.preventDefault();return;}
+    if(key==='tab'||(target?.id==='item-inventory-toggle'||target?.closest('[data-reader-kind]'))&&[' ','enter'].includes(key))return;
     e.preventDefault();this.itemUI.key(key);return;
    }
    if(key==='escape'){
@@ -293,7 +298,7 @@ export class DungeonScene extends Phaser.Scene{
   };
   finalChoices?.addEventListener('click',onEndingClick);
   this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{
-   this.settings?.destroy();
+   this.reader?.destroy();this.settings?.destroy();
    this.entry?.destroy();this.tutorial?.destroy();classBack?.removeEventListener('click',onClassBack);
    this.audio?.destroy();this.perf?.destroy();
    document.removeEventListener('keydown',onKey);
@@ -325,7 +330,7 @@ export class DungeonScene extends Phaser.Scene{
  }
  showEntry(){this.entry?.show(loadPreview(storage()));}
  command(command){
-  if(this.settings?.open||this.entry?.open)return;
+  if(this.reader?.open||this.settings?.open||this.entry?.open)return;
   if(command==='settings'){this.settings?.show();return;}
   if(command==='cancel-route'){this.cancelAutoRoute('Caminhada interrompida.');return;}
   // REINICIAR sempre abre a seleção, inclusive após morte, epílogo ou
@@ -826,7 +831,7 @@ export class DungeonScene extends Phaser.Scene{
   list.querySelector('button')?.focus({preventScroll:true});
  }
  update(time){
-  const modal=document.hidden||this.entry?.open||this.settings?.open||this.classSelectionOpen;
+  const modal=document.hidden||this.reader?.open||this.entry?.open||this.settings?.open||this.classSelectionOpen;
   const choice=!!this.run.pendingTalentChoices?.length||this.itemUI.active();
   const tutorialBlocked=modal||this.run.over||choice;
   const quality=this.currentFxLevel(),animate=quality!=='off';
@@ -844,6 +849,7 @@ export class DungeonScene extends Phaser.Scene{
   const gamepad=navigator.getGamepads?.()?.find(p=>p&&p.connected);
   this.syncGamepadState(!!gamepad);
   this.padLatch.sample(gamepad,previewInputContext(this));
+  if(this.reader?.open){this.reader.pad(this.padLatch);return;}
   if(this.settings?.open){this.settings.pad(this.padLatch);return;}
   if(this.entry?.open){this.entry.pad(this.padLatch);return;}
   if(this.classSelectionOpen&&this.entryClassSelection&&this.padLatch.consume(1)){this.entryClassSelection=false;this.classSelectionOpen=false;this.syncClassPicker();this.showEntry();return;}
@@ -858,7 +864,7 @@ export class DungeonScene extends Phaser.Scene{
    const input=classPickerInput(gamepad);
    if(!input)return;
    this.lastPadAt=time;
-   if(input.type==='move'){const dir=padDirection(gamepad);if(dir)this.moveClassPicker(dir);else this.moveClassPicker(input.delta);}
+   if(input.type==='move'){const dir=this.padLatch.consumeMenuDirection(time);if(dir)this.moveClassPicker(dir);else if(!padDirection(gamepad))this.moveClassPicker(input.delta);}
    if(input.type==='confirm'&&this.padLatch.consume(0)){
     this.waitClassARelease=true;
     if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))))this.chooseClassCard(document.querySelectorAll('[data-preview-class]')[this.classPickerIndex]);
@@ -871,21 +877,24 @@ export class DungeonScene extends Phaser.Scene{
    if(gamepad?.buttons?.[0]?.pressed)return;
    this.waitClassARelease=false;
   }
+  if(this.run.over&&this.padLatch.consume(3)&&this.reader?.show('ending'))return;
   if(this.run.pendingFinalChoice){
    if(time-this.lastPadAt<175)return;
    const pad=gamepad;
    if(!pad)return;
    const pressed=i=>!!pad.buttons[i]?.pressed,axis=i=>pad.axes[i]||0;
-   const dir=padDirection(pad);if(dir)this.selectEnding(dir);
+   const dir=this.padLatch.consumeMenuDirection(time);if(dir)this.selectEnding(dir);
    else if(this.padLatch.consume(0))this.chooseEnding(endingOptions(this.run)[this.finalSelectedIndex]?.id);
    else return;
    this.lastPadAt=time;return;
   }
   if(this.run.over)return;
   if(this.itemUI.active()&&!this.run.pendingTalentChoices?.length){
+   if(this.padLatch.consume(3)&&this.reader?.show('scene'))return;
+   if(this.padLatch.consume(2)&&this.reader?.show('comparison'))return;
    if(time-this.lastPadAt<175)return;
    const pad=gamepad;
-   if(pad&&this.itemUI.pad(pad,this.padLatch))this.lastPadAt=time;
+   if(pad&&this.itemUI.pad(pad,this.padLatch,time))this.lastPadAt=time;
    return;
   }
   // Entradas físicas têm precedência sobre a rota automática. Xbox B
@@ -936,7 +945,7 @@ export class DungeonScene extends Phaser.Scene{
   const axis=(a)=>pad.axes[a]||0;
   if(this.run.pendingTalentChoices?.length){
    const options=this.run.pendingTalentChoices;
-   const dir=padDirection(pad);if(dir)this.moveTalentPicker(dir);
+   const dir=this.padLatch.consumeMenuDirection(time);if(dir)this.moveTalentPicker(dir);
    else if(this.padLatch.consume(0))this.chooseTalentAt(this.talentSelectedIndex);
    else return;
    this.lastPadAt=time;

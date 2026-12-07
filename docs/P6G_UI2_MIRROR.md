@@ -1,0 +1,10 @@
+# P6G.UI.2 — O Espelho dos Mortos
+Base f36ede5. A experiência zero-scroll é o padrão da rota /playtest-ui1/. Leitor nativo de diálogo: mede altura/largura reais, divide texto preservando caracteres e refaz as páginas após mudança de viewport. Cena e opção selecionada: Y/L. Comparação integral: X/K. Epílogo: Y/L. Direcional, LB/RB e setas passam páginas; A avança/fecha; B/Esc volta. Leitura não seleciona recompensa nem executa ação, mantém contexto, foco e save. A comparação e texto original continuam intactos fora do modo ui=1. 
+Paginação por elementos existentes: diário, crônicas, ameaças, heranças, manual e backup; grupos conhecidos são achatados visualmente, não clonados. Textos simples maiores que uma página ganham acesso ao leitor; blocos interativos compostos ainda precisam ser auditados em UI.QA. Não prometer ausência universal de corte até smoke em todas as resoluções e inputs. 
+Sem alteração de motor, loot, dependências, schema ou namespace de saves. Publicação somente por gate; regressão anterior de gamepad em execução no início do ciclo.
+
+Publicação anterior 47947203717: 8/8 viewports aprovados, gamepad falhou no retorno vertical ao cartão 0. Ajuste: exclui falsos vizinhos da mesma linha/coluna com tamanhos diferentes; repetição de direção após 400ms, depois 170ms, com bloqueio de direção mantida ao mudar contexto. Smoke registra geometria/seleção em falha. Causa exata ainda requer revalidação.
+
+Smoke de leitura: cena real e texto longo de estresse em 1366×768, 568×260 e 360×640; concatena páginas e compara texto integral, verifica dimensões de cada página, Y/B simulados, save idêntico; comparação real em 640×280 com duas poções marcadas e ocupação prevista. Revalidação pendente.
+
+CI intermediário 47948274562: falhou apenas a asserção textual legada da assinatura pad(pad,latch), alterada para receber relógio de repetição. Atualizada a asserção para exigir consumeMenuDirection(time), e incluído LB no conjunto de botões únicos exigido. Os testes comportamentais permanecem; nova execução necessária.
