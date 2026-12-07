@@ -6,3 +6,5 @@ Convite de instalação na entrada, prompt nativo somente após toque, instruç�
 
 ## HUD mobile fixo
 Tela de jogo limitada ao viewport visual (inclusive fora do PWA), sem scroll do documento, HUD compacto, controles 2×3, acesso direto a mochila/mapa/diário/menu. Detalhes e manual abrem no menu pausado; painéis longos têm paginação explícita interna. Teste de geometria e navegação no bundle publicado em 806×360, 640×280 e 360×640. Publicação depende desse smoke. Nenhuma mudança em saves/RNG; desktop permanece inalterado. A interface ainda precisa de teste físico.
+
+O primeiro gate do HUD compilou com sucesso, mas falhou na instalação do Chromium por ubuntu-latest resolver para 26.04, incompatível com Playwright fixado. Runner da publicação fixado em 24.04, mesma versão do smoke principal. Nenhuma publicação parcial.
