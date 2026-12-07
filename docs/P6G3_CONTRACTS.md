@@ -12,3 +12,5 @@ Diretor prioriza a sala necessária enquanto não foi oferecida, dentro da janel
 contractVersion=1, contractId nulo ou ID conhecido. Estado derivado do histórico, Custódio e final. Sem copiar contadores do combate. Crônicas schema 1 com contract opcional {id,status} e contractCompletions (até 5 IDs), persistência após evicção; backup valida IDs e estados terminais. Sem nova chave. Importação não reavalia meta. 
 ## QA
 300 mapas sem contrato comparados ao modo 15; 500 trajetórias geradas (2.500 estratos) e oportunidades, sem combate natural, teleportes controlados; ações reais para três objetivos narrativos, predicados isolados de Custódio/final, backup e idempotência. CI e navegador específico ainda pendentes. Valores/textos provisórios. Sem merge/publicação. Próximo P6G.4 modificadores voluntários.
+
+Segundo commit: teste de invocação e derrota real do Custódio, abate do chefe e escolha de Raiz via motor (fixtures com PV dos chefes reduzidos), mais smoke da escolha do contrato e diário offline. CI final pendente.

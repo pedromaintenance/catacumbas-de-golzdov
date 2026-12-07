@@ -61,3 +61,24 @@ test('P6G.3 guardian and final predicates, no reward before final choice, no dup
  assert.deepEqual(m.contractCompletions({contractCompletions:['jailer']},{id:'jailer',status:'completed'}),['jailer']);
  assert.deepEqual(m.contractCompletions({contractCompletions:['jailer']},{id:'monopoly',status:'failed'}),['jailer']);
 });
+
+test('P6G.3 actual guardian challenge and final choice complete contracts, without changing rewards',async()=>{
+ const m=await load();let r,e;
+ const {guardianSpawn}=await import('../phaser-src/src/preview-guardian.js');
+ for(let seed=1;seed<=200&&!r;seed++){
+  const q=m.initialPreviewRun(seed,2,'arcanista',options('jailer')),room=q.rooms.find(x=>x.authored==='bone-arena');if(!room)continue;
+  q.enemies=[];q.items=[];Object.assign(q.hero,{x:room.cx,y:room.cy,mana:q.hero.maxmana,nextXP:999999});
+  if(q.map[q.hero.y*35+q.hero.x]!==1||!guardianSpawn(q))continue;
+  assert.equal(m.previewAction(q,{type:'INTERACT'}).status,'room-event-opened');
+  assert.equal(m.previewAction(q,{type:'ROOM_EVENT_CHOOSE',id:'challenge'}).status,'room-event-resolved');r=q;e=q.enemies.find(x=>x.guardian);
+ }
+ assert.ok(r&&e);assert.equal(m.contractProjection(r).status,'active');
+ e.hp=1;const coins=r.hero.coins;
+ assert.equal(m.previewAction(r,{type:'SKILL',which:0,x:e.x,y:e.y}).consumesTurn,true);
+ assert.equal(r.guardianOutcome.status,'defeated');assert.equal(m.contractProjection(r).status,'completed');assert.equal(r.hero.coins-coins,26);assert.ok(m.validatePreviewRun(r));
+ const q=m.initialPreviewRun(77,5,'vigia',options('monopoly')),boss=q.enemies.find(x=>x.type==='boss');
+ q.map.fill(1);q.seen.fill(true);q.items=[];q.enemies=[boss];Object.assign(q.hero,{x:15,y:15,atk:100,nextXP:999999});Object.assign(boss,{x:16,y:15,hp:1});
+ for(let n=0;n<30&&!q.bossDown;n++)m.previewAction(q,{type:'ATTACK',enemyId:boss.id});
+ assert.ok(q.pendingFinalChoice);assert.equal(m.contractProjection(q).status,'active');
+ assert.equal(m.previewAction(q,{type:'CHOOSE_ENDING',ending:'raiz'}).status,'ending-chosen');assert.equal(m.contractProjection(q).status,'completed');assert.ok(m.validatePreviewRun(q));
+});

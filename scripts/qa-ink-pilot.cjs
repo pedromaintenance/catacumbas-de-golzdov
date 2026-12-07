@@ -262,6 +262,23 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   await wc.setOffline(true);await wp.reload();await wp.waitForSelector('#phaser-stage[data-hero-atlas="arcanista"]');
   assert.deepEqual(await saved(wp),chosen);assert.deepEqual(await wp.evaluate(k=>JSON.parse(localStorage.getItem(k)),historyKey),weaponMeta);
   report.cases.push('loadouts-locked-selection-offline');write();await wc.close();
+  // P6G.3: select a contract via real picker and verify offline journal.
+  const cc=await browser.newContext(options),cp=await cc.newPage();monitor(cp);
+  await cp.goto(url.replace('authored=8','authored=16'));await cp.waitForSelector('#class-selection:not(.hidden)');
+  assert.match(await cp.locator('#contract-picker').textContent(),/SEM CONTRATO/);
+  await cp.locator('#contract-picker').click();await cp.keyboard.press('c');
+  assert.match(await cp.locator('#contract-picker').textContent(),/Romper as Correntes/);
+  await cp.screenshot({path:path.join(dir,'p6g3-contract-picker.png')});
+  await cp.keyboard.press('1');await cp.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'null')?.contractId==='chains',key);
+  const accepted=await saved(cp);assert.equal(accepted.turn,0);assert.equal(accepted.loadoutVersion,1);
+  await cp.evaluate(async()=>{await navigator.serviceWorker.ready;});await cp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await cc.setOffline(true);await cp.reload();await cp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');
+  assert.deepEqual(await saved(cp),accepted);
+  await cp.locator('#settings-toggle').click();await cp.locator('#settings-inventory').click();await cp.locator('[data-inventory-tab="journal"]').click();
+  const journal=await cp.locator('#inventory-content').textContent();
+  assert.match(journal,/Contrato da Resistência/);assert.match(journal,/Romper as Correntes/);assert.match(journal,/Em andamento/);
+  assert.deepEqual(await saved(cp),accepted);
+  report.cases.push('resistance-contract-picker-offline');write();await cc.close();
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
   console.log('INK_PILOT_BROWSER_OK',report.cases);
  }finally{write();await browser.close();}
