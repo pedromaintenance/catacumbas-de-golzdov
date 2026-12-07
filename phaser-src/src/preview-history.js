@@ -4,10 +4,11 @@
  * Sem acesso a storage no import, sem relógio/RNG dentro da simulação.
  */
 import '../../core/endings.js';
+import {EXTRA_ENDINGS,TERMINAL_OUTCOMES} from './preview-conditional-endings.js';
 export const PREVIEW_HISTORY_KEY='carcaca_golzdov_phaser_history_v1';
 export const PREVIEW_HISTORY_LIMIT=20;
 const root=typeof window!=='undefined'?window:globalThis;
-const outcomes=Object.freeze(['death','luz','raiz']);
+const outcomes=TERMINAL_OUTCOMES;
 const fresh=()=>({schemaVersion:1,best:0,runs:0,wins:0,kills:0,luz:0,raiz:0,deaths:0,records:[]});
 const int=(x)=>Number.isSafeInteger(x)&&x>=0?x:0;
 let nonce=0;
@@ -25,6 +26,7 @@ export function readPreviewHistory(storage){
   if(parsed?.schemaVersion!==1||!Array.isArray(parsed.records))return fresh();
   const result=fresh();
   for(const k of ['best','runs','wins','kills','luz','raiz','deaths'])result[k]=int(parsed[k]);
+  for(const k of EXTRA_ENDINGS)if(Object.hasOwn(parsed,k))result[k]=int(parsed[k]);
   result.records=parsed.records.filter(x=>
    x&&typeof x.id==='string'&&outcomes.includes(x.outcome)&&
    typeof x.classId==='string'&&Number.isInteger(x.floor)&&
@@ -58,6 +60,7 @@ export function archivePreviewRun(storage,run,at=new Date().toISOString()){
  next.deaths=meta.deaths+(win?0:1);
  next.luz=meta.luz+(run.previewOutcome==='luz'?1:0);
  next.raiz=meta.raiz+(run.previewOutcome==='raiz'?1:0);
+ for(const k of EXTRA_ENDINGS)if(Object.hasOwn(meta,k)||run.previewOutcome===k)next[k]=int(meta[k])+(run.previewOutcome===k?1:0);
  next.records=[{
   id,outcome:run.previewOutcome,classId:run.hero.classId,floor:run.floor,
   level:int(run.hero.level),turns:int(run.turn),kills:int(run.kills),

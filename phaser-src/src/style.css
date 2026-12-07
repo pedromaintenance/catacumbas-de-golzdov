@@ -546,3 +546,7 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 #performance-output[hidden]{display:none!important}
 
 .backup-panel{display:grid;gap:8px;text-align:left}.backup-panel input{max-width:100%;color:#e6c9b0}.backup-panel label{font:600 11px var(--font-tech);color:#d9b081}.backup-panel button{width:100%}.backup-panel button:disabled{opacity:.45}.backup-panel #backup-message{overflow-wrap:anywhere;min-height:2em;color:#e5c9a1}
+
+/* P6F.2e: unavailable endings are readable, but visibly non-interactive. */
+.ending-choices button:disabled{opacity:.64;cursor:not-allowed;filter:none;border-style:dashed}
+.ending-choices button:disabled:hover{filter:none}

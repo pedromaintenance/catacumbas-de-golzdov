@@ -6,6 +6,7 @@ import {relicById} from './preview-relics.js';
 import {talentById} from './preview-talents.js';
 import {ENEMIES} from './world.js';
 import {AUTHORED_IDS} from './preview-authored.js';
+import {EXTRA_ENDINGS,TERMINAL_OUTCOMES} from './preview-conditional-endings.js';
 export const BACKUP_FORMAT='CATACUMBAS_DE_GOLZDOV_PHASER',BACKUP_VERSION=1,MAX_BACKUP_BYTES=512*1024;
 export const RECOVERY_KEY='carcaca_golzdov_phaser_recovery_v1',TX_KEY='carcaca_golzdov_phaser_restore_transaction_v1';
 const integer=(n,min=0,max=Number.MAX_SAFE_INTEGER)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -35,14 +36,14 @@ function strictRun(r){
  if(!arr(r.rooms,1225,q=>point(q)&&integer(q.w,1,35)&&integer(q.h,1,35)&&q.x+q.w<=35&&q.y+q.h<=35&&point({x:q.cx,y:q.cy}))||!arr(r.visitedRooms,1225,i=>integer(i,0,1224)))fail('Salas inválidas.');
  if(!optional(r.livingRoomsVersion,v=>v===1)||r.rooms.some(q=>!optional(q.authored,v=>AUTHORED_IDS.includes(v)))||r.rooms.filter(q=>q.authored).length>1)fail('Versão ou sala autoral inválida.');
  if(!arr(r.previewLog,7,v=>str(v,2000))||!Array.isArray(r.logs)||r.logs.length>70)fail('Diário inválido.');
- if(!optional(r.pendingTalentChoices,v=>arr(v,3,t))||!['pendingShrineChoice','pendingStairs','pendingShop','pendingFinalChoice'].every(k=>bool(r[k]))||!optional(r.previewOutcome,v=>['death','decision','luz','raiz'].includes(v)))fail('Escolha pendente inválida.');
+ if(!optional(r.pendingTalentChoices,v=>arr(v,3,t))||!['pendingShrineChoice','pendingStairs','pendingShop','pendingFinalChoice'].every(k=>bool(r[k]))||!optional(r.previewOutcome,v=>['decision',...TERMINAL_OUTCOMES].includes(v)))fail('Escolha pendente inválida.');
  const o=r.pendingRelicOffer;
  if(!optional(r.shopOffers,v=>arr(v,11,relic))||!optional(o,v=>obj(v)&&['altar','mercador','relicario'].includes(v.source)&&optional(v.offers,a=>arr(a,11,relic))&&optional(v.selection,relic)&&optional(v.removing,a=>arr(a,11,relic))&&optional(v.cost,integer)))fail('Oferta de relíquia inválida.');
  if(!optional(r.previewSessionId,v=>str(v,200))||!optional(r.previewArchivedId,v=>str(v,200)))fail('Identificador inválido.');
  return r;
 }
 function strictHistory(h){
- if(!obj(h)||h.schemaVersion!==1||!['best','runs','wins','kills','luz','raiz','deaths'].every(k=>integer(h[k]))||h.best>5||!arr(h.records,20,v=>obj(v)&&str(v.id,200)&&['death','luz','raiz'].includes(v.outcome)&&Object.hasOwn(PREVIEW_CLASSES,v.classId)&&integer(v.floor,1,5)&&['level','turns','kills','treasure','seed'].every(k=>integer(v[k]))&&str(v.at,100)))fail('Crônicas inválidas.');
+ if(!obj(h)||h.schemaVersion!==1||!['best','runs','wins','kills','luz','raiz','deaths'].every(k=>integer(h[k]))||h.best>5||!EXTRA_ENDINGS.every(k=>!Object.hasOwn(h,k)||integer(h[k]))||!arr(h.records,20,v=>obj(v)&&str(v.id,200)&&TERMINAL_OUTCOMES.includes(v.outcome)&&Object.hasOwn(PREVIEW_CLASSES,v.classId)&&integer(v.floor,1,5)&&['level','turns','kills','treasure','seed'].every(k=>integer(v[k]))&&str(v.at,100)))fail('Crônicas inválidas.');
  return h;
 }
 function migrateRun(run,classic=false){
@@ -52,7 +53,7 @@ function migrateRun(run,classic=false){
  if(classic){
   r.previewVersion=1;r.previewLog=(r.logs||[]).slice(0,7).reverse().map(v=>typeof v?.msg==='string'?v.msg:'Registro clássico');
   r.previewOutcome=null;r.pendingTalentChoices=null;r.pendingShrineChoice=false;r.pendingStairs=false;r.pendingShop=false;r.pendingFinalChoice=false;
-  delete r.previewSessionId;delete r.previewArchivedId;delete r.livingRoomsVersion;delete r.roomEventsVersion;delete r.roomEventHistory;delete r.pendingRoomEvent;delete r.tacticsVersion;delete r.elitesVersion;delete r.guardianVersion;delete r.guardianOutcome;delete r.directorVersion;delete r.directorHistory;delete r.narrativeVersion;delete r.inkState;delete r.memoryVersion;delete r.memoryDiscoveries;delete r.voicesVersion;delete r.voiceState;delete r.politicsVersion;delete r.purifications;delete r.scribeVersion;delete r.scribeState;
+  delete r.previewSessionId;delete r.previewArchivedId;delete r.livingRoomsVersion;delete r.roomEventsVersion;delete r.roomEventHistory;delete r.pendingRoomEvent;delete r.tacticsVersion;delete r.elitesVersion;delete r.guardianVersion;delete r.guardianOutcome;delete r.directorVersion;delete r.directorHistory;delete r.narrativeVersion;delete r.inkState;delete r.memoryVersion;delete r.memoryDiscoveries;delete r.voicesVersion;delete r.voiceState;delete r.politicsVersion;delete r.purifications;delete r.scribeVersion;delete r.scribeState;delete r.endingsVersion;
   if(Array.isArray(r.enemies))for(const e of r.enemies)if(obj(e)){delete e.tacticalReadyTurn;delete e.eliteAffix;delete e.eliteWard;delete e.guardian;delete e.guardianReadyTurn;delete e.guardianWarning;}
   if(Array.isArray(r.rooms))for(const room of r.rooms)if(obj(room))delete room.authored;
   if(r.pendingRelicOffer?.source==='mercador')r.pendingShop=true;

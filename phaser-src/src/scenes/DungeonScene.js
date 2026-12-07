@@ -10,6 +10,7 @@ import {memoryOptIn} from '../preview-memory.js';
 import {voicesOptIn} from '../preview-voices.js';
 import {politicsOptIn} from '../preview-politics.js';
 import {scribeOptIn} from '../preview-scribe.js';
+import {endingsOptIn,endingOptions,endingEpilogue,VICTORY_ENDINGS,EXTRA_ENDINGS} from '../preview-conditional-endings.js';
 import {authoredOptIn,livingOptIn} from '../preview-authored.js';
 import {loadPreview} from '../preview-save.js';
 import {recoverInterruptedRestore,saveWithRecovery} from '../preview-backup.js';
@@ -159,13 +160,13 @@ export class DungeonScene extends Phaser.Scene{
     return;
    }
    if(this.run.pendingFinalChoice){
-    if(key==='1'||key==='2'){e.preventDefault();this.chooseEnding(key==='1'?'luz':'raiz');}
+    if(/^[1-5]$/.test(key)){e.preventDefault();this.chooseEnding(endingOptions(this.run)[Number(key)-1]?.id);}
     else if(key==='arrowleft'||key==='arrowup'||key==='a'||key==='w'){
      e.preventDefault();this.selectEnding(-1);
     }else if(key==='arrowright'||key==='arrowdown'||key==='d'||key==='s'){
      e.preventDefault();this.selectEnding(1);
     }else if(key==='enter'||key===' '){
-     e.preventDefault();this.chooseEnding(this.finalSelectedIndex===0?'luz':'raiz');
+     e.preventDefault();this.chooseEnding(document.activeElement?.matches?.('button[data-preview-ending]:not(:disabled)')?document.activeElement.dataset.previewEnding:endingOptions(this.run)[this.finalSelectedIndex]?.id);
     }else if(key!=='tab')e.preventDefault();
     return;
    }
@@ -341,7 +342,7 @@ export class DungeonScene extends Phaser.Scene{
  }
  chooseClass(classId){
   if(this.entry?.open||!PREVIEW_CLASSES[classId])return;
-  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
+  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
   if(!saveWithRecovery(storage(),next,{replace:true})){const warning=document.querySelector('.class-warning');if(warning)warning.textContent='Não foi possível gravar a nova expedição. O save anterior foi preservado; verifique o armazenamento.';return;}
   this.entryClassSelection=false;
   this.tutorial?.reset();this.nextTutorialCheck=0;
@@ -562,16 +563,24 @@ export class DungeonScene extends Phaser.Scene{
     if(el('ending-story'))el('ending-story').textContent=decision?
      copy.intro:path?.story||copy.story;
     if(el('ending-substory'))el('ending-substory').textContent=decision?
-     copy.question:path?.story?PREVIEW_ENDING_COPY.sharedVictory:'';
+     copy.question:g.previewOutcome==='death'?'':(path?.after||PREVIEW_ENDING_COPY.sharedVictory)+(g.endingsVersion===1&&endingEpilogue(g)?' '+endingEpilogue(g):'');
     const options=el('ending-choices');
     if(options){
      options.classList.toggle('hidden',!decision);
-     const values=['luz','raiz'];
-     for(const [i,button] of [...options.querySelectorAll('[data-preview-ending]')].entries()){
-      const choice=PREVIEW_ENDING_COPY[values[i]];
-      setBoneLabel(button.querySelector('strong'),choice.icon==='光'?'focus':'thorns',choice.icon+' '+choice.label);
-      button.querySelector('span').textContent=choice.description;
+     const values=endingOptions(g);
+     for(const button of [...options.querySelectorAll('[data-preview-ending]')]){
+      if(!values.some(v=>v.id===button.dataset.previewEnding))button.remove();
      }
+     for(const value of values){
+      let button=options.querySelector('[data-preview-ending="'+value.id+'"]');
+      if(!button){button=document.createElement('button');button.type='button';button.dataset.previewEnding=value.id;button.append(document.createElement('strong'),document.createElement('span'));options.append(button);}
+      const choice=PREVIEW_ENDING_COPY[value.id];
+      setBoneLabel(button.querySelector('strong'),choice.icon==='光'?'focus':'thorns',choice.icon+' '+choice.label);
+      button.disabled=!value.available;
+      button.querySelector('span').textContent=choice.description+(value.available?'':' · Bloqueado: '+value.requirement);
+     }
+     if(!values[this.finalSelectedIndex]?.available)this.finalSelectedIndex=0;
+     if(el('ending-controls'))el('ending-controls').textContent=(g.endingsVersion===1?'1–5 para escolher (opções disponíveis)':'1/2 para escolher')+' · controle: direcional e A';
     }
     if(el('ending-restart'))el('ending-restart').classList.toggle('hidden',decision);
     if(el('ending-controls'))el('ending-controls').classList.toggle('hidden',!decision);
@@ -595,7 +604,7 @@ export class DungeonScene extends Phaser.Scene{
   if(el('scene-heading'))el('scene-heading').textContent=title[g.floor-1];
   if(el('scene-status'))el('scene-status').textContent=g.over
    ?g.pendingFinalChoice?'O ESCRIVÃO CAIU — escolha o destino do Nome.':
-    ['luz','raiz'].includes(g.previewOutcome)?'VITÓRIA · CAMINHO DA '+g.previewOutcome.toUpperCase():
+    VICTORY_ENDINGS.includes(g.previewOutcome)?(['luz','raiz'].includes(g.previewOutcome)?'VITÓRIA · CAMINHO DA '+g.previewOutcome.toUpperCase():PREVIEW_ENDING_COPY[g.previewOutcome].kicker):
     'FIM DA EXPEDIÇÃO — reinicie para tentar novamente.'
    :(g.pendingTalentChoices?.length?'ASCENSÃO: escolha um talento para continuar.':
    this.itemUI.active()?'Escolha uma opção no painel para continuar.':
@@ -662,7 +671,7 @@ export class DungeonScene extends Phaser.Scene{
   const meta=readPreviewHistory(storage());
   stats.textContent='EXPEDIÇÕES '+meta.runs+' · VITÓRIAS '+meta.wins+
    ' · DERROTAS '+meta.deaths+' · MELHOR ESTRATO '+meta.best+'/5 · ABATES '+meta.kills+
-   ' · LUZ 光 '+meta.luz+' · RAIZ 根 '+meta.raiz;
+   ' · LUZ 光 '+meta.luz+' · RAIZ 根 '+meta.raiz+(EXTRA_ENDINGS.some(k=>Object.hasOwn(meta,k))?' · SONHO 夢 '+(meta.sonho||0)+' · DECRETO § '+(meta.decreto||0)+' · NOME DESTRUÍDO '+(meta.destruido||0):'');
   // Evita reconstruir a lista em cada turno com o painel fechado.
   if(body.classList.contains('hidden'))return;
   const fingerprint=JSON.stringify(meta.records);
@@ -672,7 +681,7 @@ export class DungeonScene extends Phaser.Scene{
   for(const record of meta.records){
    const li=document.createElement('li');
    const title=document.createElement('strong'),details=document.createElement('span');
-   const result=record.outcome==='luz'?'光 LUZ':record.outcome==='raiz'?'根 RAIZ':'† DERROTA';
+   const result=record.outcome==='luz'?'光 LUZ':record.outcome==='raiz'?'根 RAIZ':record.outcome==='sonho'?'夢 SONHO':record.outcome==='decreto'?'§ DECRETO':record.outcome==='destruido'?'名 NOME DESTRUÍDO':'† DERROTA';
    const cls=PREVIEW_CLASSES[record.classId]?.name||record.classId;
    title.textContent=result+' · '+cls+' · Estrato '+record.floor+'/5';
    details.textContent='Nível '+record.level+' · '+record.turns+' turnos · '+
@@ -691,8 +700,10 @@ export class DungeonScene extends Phaser.Scene{
   if(result?.status==='ending-chosen')this.finalSelectedIndex=0;
  }
  selectEnding(direction){
-  this.finalSelectedIndex=(this.finalSelectedIndex+direction+2)%2;
+  const values=endingOptions(this.run);
+  for(let n=0;n<values.length;n++){this.finalSelectedIndex=(this.finalSelectedIndex+direction+values.length)%values.length;if(values[this.finalSelectedIndex].available)break;}
   this.highlightEnding();
+  el('ending-choices')?.querySelectorAll('[data-preview-ending]')[this.finalSelectedIndex]?.focus({preventScroll:false});
  }
  highlightEnding(){
   const buttons=[...(el('ending-choices')?.querySelectorAll('[data-preview-ending]')||[])];
@@ -786,7 +797,7 @@ export class DungeonScene extends Phaser.Scene{
    const pressed=i=>!!pad.buttons[i]?.pressed,axis=i=>pad.axes[i]||0;
    if(pressed(12)||pressed(14)||axis(0)<-.55||axis(1)<-.55)this.selectEnding(-1);
    else if(pressed(13)||pressed(15)||axis(0)>.55||axis(1)>.55)this.selectEnding(1);
-   else if(this.padLatch.consume(0))this.chooseEnding(this.finalSelectedIndex===0?'luz':'raiz');
+   else if(this.padLatch.consume(0))this.chooseEnding(endingOptions(this.run)[this.finalSelectedIndex]?.id);
    else return;
    this.lastPadAt=time;return;
   }
