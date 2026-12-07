@@ -27,6 +27,7 @@
   <div class="ending-content"><span class="marker" id="ending-kicker">SUA HISTÓRIA FOI INTERROMPIDA</span>
   <h2 id="ending-title">O osso vence.</h2>
   <p id="ending-story"></p><p id="ending-substory" class="ending-hint"></p>
+  <button type="button" class="reader-launch" id="read-ending" data-reader-kind="ending">LER EPÍLOGO / CENA · Y / L</button>
   <div id="ending-choices" class="ending-choices hidden" aria-label="Escolha o destino do Nome">
     <button type="button" data-preview-ending="luz"><strong data-bone-icon="focus">光 REVELAR O NOME</strong><span>Devolver a verdade à Carcaça.</span></button>
     <button type="button" data-preview-ending="raiz"><strong data-bone-icon="thorns">根 GUARDAR O NOME</strong><span>Proteger a verdade com os povos livres.</span></button>
@@ -41,6 +42,7 @@
   <h2 id="item-title">As inscrições despertam.</h2>
   <p id="item-desc" class="class-copy">Selecione uma opção para prosseguir.</p>
   <section id="relic-comparison" class="relic-comparison" aria-label="Comparação de relíquias" hidden></section>
+  <div class="reader-tools"><button type="button" class="reader-launch" id="read-scene" data-reader-kind="scene">LER CENA E OPÇÃO · Y / L</button><button type="button" class="reader-launch" id="read-comparison" data-reader-kind="comparison" hidden>COMPARAR RELÍQUIAS · X / K</button></div>
   <button id="item-inventory-toggle" type="button" class="item-inventory-toggle" aria-haspopup="dialog" aria-controls="settings-dialog">CONSULTAR FICHA E RELÍQUIAS · I</button>
   <div id="item-options" class="item-options" aria-label="Opções de interação"></div>
   <p class="class-warning">Teclado: 1–9, setas e Enter · Controle: direcional e A · Toque: escolha uma carta.</p>
@@ -204,6 +206,12 @@ Ações de botão no Xbox (A, B, X, Y, LB, RB) acontecem uma vez por pressioname
 <p>Iluminação atmosférica: <a href="?lighting=0">desativar efeitos de luz</a> · <a href="?lighting=1">reativar</a>. Não altera as regras de exploração.</p>
 <a href="../">Voltar ao jogo clássico</a></footer>
 </details>
+<dialog id="reader-dialog" class="settings-dialog reader-dialog" aria-labelledby="reader-title">
+ <h2 id="reader-title">Leitura</h2>
+ <div id="reader-body" role="region" aria-label="Página de leitura" aria-live="polite"></div>
+ <nav class="reader-nav" aria-label="Páginas de leitura"><button type="button" id="reader-prev">◀ ANTERIOR</button><span id="reader-page" aria-live="polite">1 / 1</span><button type="button" id="reader-next">PRÓXIMA ▶</button></nav>
+ <button type="button" id="reader-close">VOLTAR · B / ESC</button>
+</dialog>
 </main>
 <script type="module" src="./src/main.js"></script>
 </body></html>

@@ -979,3 +979,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Viewport fixa opt-in `?authored=18&ui=1`, inventário contextual desktop e compacto, páginas DOM e navegação de menu sem deslocamento.
 - [ ] CI de geometria/navegação; P6G.UI.2 conteúdo longo, comparação, foco e acessibilidade; P6G.UI.QA homologação completa e publicação.
 - [ ] P6G.3c loot/economia e P6G.4 retomados após interface. Ver [P6G_UI1_ZERO_SCROLL.md](P6G_UI1_ZERO_SCROLL.md).
+
+## P6G.UI.2 — O Espelho dos Mortos (candidata)
+- [x] Leitor de texto paginado por altura real, leitura de cena/opção, comparação de relíquias e epílogos com retorno de foco; atalhos Y/L, X/K e B/Esc.
+- [x] Grupos de páginas para registros, diário, crônicas, ajuda e backups, mantendo os elementos de ação originais. Textos simples maiores que a página abrem no leitor.
+- [ ] CI de leitura, foco, save, controle e matriz compacta. Auditoria de todas as opções e conteúdo composto em UI.QA antes da retomada do loot.

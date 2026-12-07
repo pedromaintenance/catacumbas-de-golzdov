@@ -39,6 +39,7 @@ jobs:
           node --check phaser-src/src/preview-pwa.js
           node --check phaser-src/src/preview-zero-scroll.js
           node --check phaser-src/src/preview-spatial-nav.js
+          node --check phaser-src/src/preview-reader.js
           node --check phaser-src/src/preview-context-pack.js
           node --check phaser-src/src/preview-gamepad-picker.js
           node --check phaser-src/src/preview-pad-latch.js

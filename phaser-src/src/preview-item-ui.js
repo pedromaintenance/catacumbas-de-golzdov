@@ -118,6 +118,7 @@ export class PreviewItemUI{
   if(key===this.cache)return;
   const previous=this.items[this.selection];this.cache=key;this.items=items;this.selection=0;
   const comparison=el('relic-comparison'),preview=relicComparison(run);
+  const compareButton=el('read-comparison');if(compareButton)compareButton.hidden=!preview;
   if(comparison){comparison.hidden=!preview;comparison.replaceChildren();if(preview){
    const add=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;comparison.append(n);};
    add('h3','NOVA RELÍQUIA · '+preview.wanted.name);add('p',preview.wanted.desc+' · '+preview.wanted.info.slots+' espaço(s)');

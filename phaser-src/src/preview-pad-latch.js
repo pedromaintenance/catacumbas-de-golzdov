@@ -27,6 +27,7 @@ export class PreviewPadLatch{
  reset(){this.previous.clear();this.pending.clear();this.context='';this.connected=false;}
 }
 export function previewInputContext(scene){
+ if(scene.reader?.open)return 'reader';
  if(scene.settings?.open)return 'settings';
  if(scene.entry?.open)return 'entry';
  if(scene.classSelectionOpen)return 'class';
