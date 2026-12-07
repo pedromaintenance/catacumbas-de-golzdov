@@ -163,10 +163,13 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   await sp.waitForFunction(k=>!!JSON.parse(localStorage.getItem(k))?.scribeState?.warning,key);
   const announced=await saved(sp);
   assert.equal(announced.scribeState.warning.phase,2);assert.equal(announced.hero.hp,scribeRun.hero.hp);
+  if(await sp.locator('#threat-list').evaluate(el=>el.classList.contains('hidden')))await sp.locator('#threat-toggle').click();
   assert.match(await sp.locator('#threat-list').textContent(),/ATAQUE ANUNCIADO: Luz Fraturada/);
   await sp.evaluate(async()=>{await navigator.serviceWorker.ready;});await sp.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await sc.setOffline(true);await sp.reload();await sp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');
-  assert.deepEqual(await saved(sp),announced);assert.match(await sp.locator('#threat-list').textContent(),/ATAQUE ANUNCIADO: Luz Fraturada/);
+  assert.deepEqual(await saved(sp),announced);
+  if(await sp.locator('#threat-list').evaluate(el=>el.classList.contains('hidden')))await sp.locator('#threat-toggle').click();
+  assert.match(await sp.locator('#threat-list').textContent(),/ATAQUE ANUNCIADO: Luz Fraturada/);
   await sp.screenshot({path:path.join(dir,'p6f2d-scribe-warning.png')});
   await sp.keyboard.press(escape.keyName);
   await sp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.scribeState?.warning===null,key);
