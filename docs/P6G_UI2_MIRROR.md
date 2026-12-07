@@ -4,3 +4,5 @@ Paginação por elementos existentes: diário, crônicas, ameaças, heranças, m
 Sem alteração de motor, loot, dependências, schema ou namespace de saves. Publicação somente por gate; regressão anterior de gamepad em execução no início do ciclo.
 
 Publicação anterior 47947203717: 8/8 viewports aprovados, gamepad falhou no retorno vertical ao cartão 0. Ajuste: exclui falsos vizinhos da mesma linha/coluna com tamanhos diferentes; repetição de direção após 400ms, depois 170ms, com bloqueio de direção mantida ao mudar contexto. Smoke registra geometria/seleção em falha. Causa exata ainda requer revalidação.
+
+Smoke de leitura: cena real e texto longo de estresse em 1366×768, 568×260 e 360×640; concatena páginas e compara texto integral, verifica dimensões de cada página, Y/B simulados, save idêntico; comparação real em 640×280 com duas poções marcadas e ocupação prevista. Revalidação pendente.
