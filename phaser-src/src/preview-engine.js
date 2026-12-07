@@ -6,6 +6,7 @@
 import './world.js';
 import {directFloor} from './preview-director.js';
 import {recordDiscovery} from './preview-memory.js';
+import {debtSkillDamage,debtEnemyDamage,purifyDebt} from './preview-politics.js';
 import {isGuardian,guardianStep,guardianDefinitions,finishGuardian,abandonGuardian,GUARDIAN_NAME} from './preview-guardian.js';
 import {assignFloorElite,eliteIncoming,eliteOutgoing,eliteDeath,eliteRewardDefinitions} from './preview-elites.js';
 import {executeTacticalAction} from './preview-tactics.js';
@@ -31,6 +32,7 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
+ if(options.politics===true)options={...options,voices:true};
  if(options.voices===true)options={...options,memory:true};
  if(options.memory===true)options={...options,narrative:true};
  if(options.narrative===true)options={...options,director:true};
@@ -47,6 +49,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.narrative===true){run.narrativeVersion=1;run.inkState={pending:null,history:[]};}
  if(options.memory===true){run.memoryVersion=1;run.memoryDiscoveries=[];}
  if(options.voices===true){run.voicesVersion=1;run.voiceState={pending:null,history:[]};}
+ if(options.politics===true){run.politicsVersion=1;run.purifications=[];}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -139,7 +142,7 @@ function applyHeroHit(run,enemy,damage,label,events,source='basic',critical=fals
  const hit=relicEvent(run,'onAttack',{
   enemy,damage,kind:source,critical,wasSmoldering:(enemy.smolder||0)>0
  },events);
- applyDamage(run,enemy,Math.max(1,Math.floor(hit.damage)),label,events,source,critical);
+ applyDamage(run,enemy,Math.max(1,Math.floor(debtSkillDamage(run,hit.damage,source))),label,events,source,critical);
 }
 function doAttack(run,enemy,melee,events){
  if(!enemy||enemy.hp<=0)return false;
@@ -221,9 +224,9 @@ function enemyStep(run,e,events){
     note(run,'Você esquiva de '+ENEMIES[foe.type].name+'.',events);
     events.push({type:'combat-feedback',kind:'dodge',x:run.hero.x,y:run.hero.y});
     relicEvent(run,'onDodge',{enemy:foe},events);
-   }else damageHero(run,eliteOutgoing(run,foe,roll.damage),ENEMIES[foe.type].name+' atinge você.',events);
+   }else damageHero(run,debtEnemyDamage(run,foe,eliteOutgoing(run,foe,roll.damage)),ENEMIES[foe.type].name+' atinge você.',events);
   },
-  onReceiveDamage:(damage,message,metadata)=>{events.push({type:'monster-motion',id:e.id,clip:e.type==='boss'&&metadata?.forbiddenWord?'forbidden':'attack',x:e.x,y:e.y});damageHero(run,eliteOutgoing(run,e,damage),message,events);}
+  onReceiveDamage:(damage,message,metadata)=>{events.push({type:'monster-motion',id:e.id,clip:e.type==='boss'&&metadata?.forbiddenWord?'forbidden':'attack',x:e.x,y:e.y});damageHero(run,debtEnemyDamage(run,e,eliteOutgoing(run,e,damage)),message,events);}
  };
  if(run.tacticsVersion===1&&(e.hp<=0||run.hero.hp<=0))return 'inactive';
  const guardian=guardianStep(run,e,ctx);
@@ -337,7 +340,9 @@ export function previewAction(run,action){
  if(type==='CHOOSE_SHRINE'){
   if(!run.pendingShrineChoice)return {status:'no-shrine',consumesTurn:false,events};
   const p=run.hero;
-  if(action.id==='heal')p.hp=Math.min(p.maxhp,p.hp+20);
+  if(action.id==='purify'){
+   if(!purifyDebt(run))return {status:'purification-unavailable',consumesTurn:false,events};
+  }else if(action.id==='heal')p.hp=Math.min(p.maxhp,p.hp+20);
   else if(action.id==='focus')p.mana=p.maxmana;
   else if(action.id==='relic'){
    if(host.GolzdovRelicOffers.available(PREVIEW_RELICS,p).length)
@@ -345,7 +350,7 @@ export function previewAction(run,action){
    else p.coins+=25;
   }else return {status:'invalid-shrine',consumesTurn:false,events};
   run.pendingShrineChoice=false;
-  note(run,action.id==='relic'?'O altar oferece inscrições antigas.':
+  note(run,action.id==='purify'?'O altar purifica parte da Dívida do Nome.':action.id==='relic'?'O altar oferece inscrições antigas.':
    action.id==='heal'?'A Raiz restaura até 20 PV.':'A Luz devolve todo o foco.',events);
   prepareInteractions(run,events);
   return {status:'shrine-used',consumesTurn:false,events};
