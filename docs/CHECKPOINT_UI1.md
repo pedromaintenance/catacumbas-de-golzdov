@@ -1,0 +1,2 @@
+# Playtest Zero Scroll UI — candidato isolado
+Fonte ca0fa7d5ab4500478395691c4d04cc11b6be153e. Rota /playtest-ui1/, modo 18, interface ui=1 padrão. Cache, manifesto e armazenamento independentes de /playtest-p6g3b/. Publicação condicionada ao build, verificação offline e matriz específica de oito viewports. Regressão completa continua na PR #88. Conteúdos longos e painéis aninhados ainda em tratamento no ciclo UI.2; não é release oficial. Importação de backup manual, sem sobrescrita de partidas anteriores.

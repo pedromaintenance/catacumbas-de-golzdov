@@ -181,3 +181,65 @@ jobs:
           else
             echo "Preview compilado já coincide com os arquivos publicados."
           fi
+
+  publicar-playtest-ui1:
+    name: Publicar checkpoint Zero Scroll UI em rota isolada
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feat/checkpoint-ui1-playtest'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar instalação e tela cheia antes de publicar
+        run: node --test tests/phaser-mobile-launch.test.cjs tests/phaser-p6b1a-immersive.test.cjs
+      - name: Compilar candidata isolada
+        run: |
+          node scripts/prepare-ui1-playtest.cjs
+          npm ci --prefix phaser-src --no-audit --no-fund
+          npm run --prefix phaser-src build
+          node scripts/verify-phaser-dist.cjs
+          grep -q 'golzdov-playtest-ui1-offline-' phaser-src/dist/sw.js
+          grep -q 'carcaca_golzdov_playtest_ui1_preview_run_v1' phaser-src/dist/assets/*.js
+          printf '%s\n' '{"source":"ca0fa7d5ab4500478395691c4d04cc11b6be153e","mode":18,"channel":"playtest","checkpoint":"Zero Scroll UI","mobileLaunch":1,"mobileHud":2,"zeroScroll":1}' > phaser-src/dist/build-info.json
+      - name: Validar inventário contextual em oito viewports antes de publicar
+        run: |
+          npm install --prefix "$RUNNER_TEMP/mobile-browser" --no-save --no-audit --no-fund playwright@1.56.1
+          "$RUNNER_TEMP/mobile-browser/node_modules/.bin/playwright" install --with-deps chromium
+          npm run --prefix phaser-src preview -- --port 4173 --strictPort &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/mobile-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-mobile-qa" node scripts/qa-zero-scroll.cjs
+      - name: Arquivar evidências de viewport mobile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golzdov-zero-scroll-evidence
+          path: ${{ runner.temp }}/golzdov-mobile-qa/
+          if-no-files-found: warn
+      - name: Guardar bundle do checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: golzdov-playtest-ui1
+          path: phaser-src/dist/
+          retention-days: 30
+      - name: Checkout separado da main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: publish-main
+          fetch-depth: 0
+      - name: Publicar somente a rota isolada
+        run: |
+          mkdir -p publish-main/playtest-ui1
+          rsync -a --delete phaser-src/dist/ publish-main/playtest-ui1/
+          cd publish-main
+          git add -A -f playtest-ui1/
+          if ! git diff --cached --quiet; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "build: publicar checkpoint Zero Scroll UI isolado [skip ci]"
+            git push origin HEAD:main
+          fi
+          git rev-parse HEAD
