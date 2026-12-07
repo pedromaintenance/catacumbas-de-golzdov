@@ -5,6 +5,7 @@
 import {WIDTH,HEIGHT,ENEMIES} from './world.js';
 import {tacticalRole,TACTICAL_ROLES} from './preview-tactics.js';
 import {eliteInfo} from './preview-elites.js';
+import {isGuardian,GUARDIAN_NAME} from './preview-guardian.js';
 const root=typeof window!=='undefined'?window:globalThis;
 const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const duration=n=>Number.isFinite(n)&&n>0?Math.ceil(n):0;
@@ -46,8 +47,9 @@ export function previewThreats(run,visible,limit=8){
    const d=distance(hero,e);
    const canAttack=!run.over&&d<=hero.range&&
     root.GolzdovNavigation.lineClear(run.map,WIDTH,HEIGHT,hero.x,hero.y,e.x,e.y);
-   const role=tacticalRole(run,e),elite=eliteInfo(run,e);
-   return {id:e.id,type:e.type,name:definition?.name||e.type,
+   const guardian=isGuardian(run,e),role=guardian?null:tacticalRole(run,e),elite=eliteInfo(run,e);
+   return {id:e.id,type:e.type,name:guardian?GUARDIAN_NAME:(definition?.name||e.type),
+    ...(guardian?{guardian:true,guardianDescription:e.guardianWarning?.turn===run.turn?'ATAQUE ANUNCIADO: saia das células marcadas ou interrompa o ritual.':'Chefe opcional · ataques anunciados; recupere-se entre golpes.'}:{}),
     ...(role?{role:TACTICAL_ROLES[role].label,roleDescription:TACTICAL_ROLES[role].description}:{}),
     ...(elite?{elite:elite.label,eliteDescription:elite.description+(e.eliteAffix==='spectral'?(e.eliteWard?' Véu intacto.':' Véu rompido.'):'')}:{}),
     x:e.x,y:e.y,distance:d,hp:Math.max(0,e.hp),
