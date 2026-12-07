@@ -4,6 +4,7 @@
  * P3B.3 traz o confronto final Luz/Raiz e encerramentos canônicos.
  */
 import './world.js';
+import {assignFloorElite,eliteIncoming,eliteOutgoing,eliteDeath,eliteRewardDefinitions} from './preview-elites.js';
 import {executeTacticalAction} from './preview-tactics.js';
 import {roomEventAvailable,tryOpenRoomEvent,resolveRoomEvent} from './preview-room-events.js';
 import {authoredRoomInfo,tryLivingRoom} from './preview-authored.js';
@@ -27,10 +28,11 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
- const withEvents=options.roomEvents===true||options.tactics===true;
+ const withEvents=options.roomEvents===true||options.tactics===true||options.elites===true;
  const {run}=createPreviewWorld(seed,floor,classId,withEvents?{...options,living:true}:options);
  if(withEvents){run.roomEventsVersion=1;run.roomEventHistory=[];run.pendingRoomEvent=null;}
- if(options.tactics===true)run.tacticsVersion=1;
+ if(options.tactics===true||options.elites===true)run.tacticsVersion=1;
+ if(options.elites===true){run.elitesVersion=1;assignFloorElite(run);}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -94,7 +96,9 @@ function applyDamage(run,enemy,damage,label,events,source='effect',critical=fals
  if(!enemy||enemy.hp<=0)return;
  const beforeHp=enemy.hp;
  const foe={id:enemy.id,enemyType:enemy.type,x:enemy.x,y:enemy.y,name:ENEMIES[enemy.type]?.name||enemy.type};
- const impacts=host.GolzdovCombat.damageEnemy(run,enemy,damage,label,ENEMIES,source);
+ const modified=eliteIncoming(run,enemy,damage,source);
+ if(modified.wardBroken&&host.GolzdovNavigation.visibleCells(run.map,WIDTH,HEIGHT,run.hero).has(idx(enemy.x,enemy.y)))note(run,'O véu espectral se rompe.',events);
+ const impacts=host.GolzdovCombat.damageEnemy(run,enemy,modified.damage,label,ENEMIES,source);
  const dealt=Math.max(0,beforeHp-enemy.hp);
  if(dealt>0&&source==='burn')events.push({type:'arcane-state',state:'smolder',x:foe.x,y:foe.y});
  if(dealt>0)events.push({type:'combat-feedback',kind:'enemy-hit',
@@ -103,12 +107,15 @@ function applyDamage(run,enemy,damage,label,events,source='effect',critical=fals
  for(const impact of impacts){
   if(impact.type==='log')note(run,impact.text,events);
   if(impact.type==='defeat-enemy'){
-   for(const reward of host.GolzdovRewards.defeat(run,enemy,ENEMIES,source)){
+   const rewardDefs=eliteRewardDefinitions(run,enemy,ENEMIES);
+   for(const reward of host.GolzdovRewards.defeat(run,enemy,rewardDefs,source)){
     if(reward.type==='log')note(run,reward.text,events);
     else if(reward.type==='relic-event')
      relicEvent(run,reward.event,{enemy:reward.enemy,kind:reward.kind},events);
     else if(reward.type==='boss-down')run.bossDown=true;
    }
+   const lost=eliteDeath(run,enemy);
+   if(lost)note(run,'A inscrição profanada se desfaz: −'+lost+' foco.',events);
   }
  }
 }
@@ -199,9 +206,9 @@ function enemyStep(run,e,events){
     note(run,'Você esquiva de '+ENEMIES[foe.type].name+'.',events);
     events.push({type:'combat-feedback',kind:'dodge',x:run.hero.x,y:run.hero.y});
     relicEvent(run,'onDodge',{enemy:foe},events);
-   }else damageHero(run,roll.damage,ENEMIES[foe.type].name+' atinge você.',events);
+   }else damageHero(run,eliteOutgoing(run,foe,roll.damage),ENEMIES[foe.type].name+' atinge você.',events);
   },
-  onReceiveDamage:(damage,message,metadata)=>{events.push({type:'monster-motion',id:e.id,clip:e.type==='boss'&&metadata?.forbiddenWord?'forbidden':'attack',x:e.x,y:e.y});damageHero(run,damage,message,events);}
+  onReceiveDamage:(damage,message,metadata)=>{events.push({type:'monster-motion',id:e.id,clip:e.type==='boss'&&metadata?.forbiddenWord?'forbidden':'attack',x:e.x,y:e.y});damageHero(run,eliteOutgoing(run,e,damage),message,events);}
  };
  if(run.tacticsVersion===1&&(e.hp<=0||run.hero.hp<=0))return 'inactive';
  const tactic=executeTacticalAction(run,e,ctx);
@@ -366,6 +373,7 @@ export function previewAction(run,action){
   run.floor++;run.pendingStairs=false;run.pendingShrineChoice=false;
   host.GolzdovDungeon.generateFloor(run,ENEMIES,WIDTH,HEIGHT);
   if(run.livingRoomsVersion===1)tryLivingRoom(run,WIDTH,HEIGHT);
+  if(run.elitesVersion===1)assignFloorElite(run);
   run.hero.hp=Math.min(run.hero.maxhp,run.hero.hp+5);
   run.hero.mana=Math.min(run.hero.maxmana,run.hero.mana+3);
   previewVisible(run);

@@ -893,3 +893,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Três papéis em cinco tipos de inimigo, opt-in persistente `?authored=4`; Bastião ocupa rotas, Escaramuçador recua, Perturbador drena 1 foco. Alternativa à ação normal, cooldown, respeita controle de grupo, colisão e visão; sem RNG adicional ou aumento de atributos.
 - [x] Painel de ameaças mostra papel apenas de inimigos visíveis; save e backup validados. Sem mudanças no core clássico.
 - [ ] CI final, teste específico de interação no Chromium/offline, playtest e equilíbrio de três builds por classe; não promover. Base #70: CI completo aprovado (47747636228). Próximo P6E.2d: afixos. Ver [P6E2C_TACTICS.md](P6E2C_TACTICS.md).
+
+## P6E.2d — Os Marcados (candidata)
+- [x] Quatro afixos, máximo de um elite por estrato 2–5, sem chefes ou spawn próximo; seleção por hash seed/estrato, RNG original intocado. Opt-in persistente `?authored=5`.
+- [x] Encouraçado (+4 PV/+2 DEF), Sanguinário (+2 dano bruto a meia vida), Espectral (primeiro golpe direto/habilidade reduzido), Profanado (dreno adjacente na morte); recompensa +4 âmbar. Sinais no mapa e painel visível; saves validados.
+- [ ] CI, teste específico offline/visual, equilíbrio e homologação física. Base #71 com CI completo aprovado (47748279569). Próximo P6E.2e: chefe opcional. Ver [P6E2D_ELITES.md](P6E2D_ELITES.md).
