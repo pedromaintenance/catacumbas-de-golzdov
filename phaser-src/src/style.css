@@ -544,3 +544,5 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 
 #performance-output{position:absolute;right:6px;bottom:6px;z-index:8;max-width:96%;pointer-events:none;background:#17131ee8;color:#e5c9a1;padding:4px 6px;font:11px/1.3 monospace;border:1px solid #695461}
 #performance-output[hidden]{display:none!important}
+
+.backup-panel{display:grid;gap:8px;text-align:left}.backup-panel input{max-width:100%;color:#e6c9b0}.backup-panel label{font:600 11px var(--font-tech);color:#d9b081}.backup-panel button{width:100%}.backup-panel button:disabled{opacity:.45}.backup-panel #backup-message{overflow-wrap:anywhere;min-height:2em;color:#e5c9a1}

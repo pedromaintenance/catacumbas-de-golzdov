@@ -1,6 +1,7 @@
 /* P6D.3 — entry presentation. No run writes or RNG. */
 import {PREVIEW_CLASSES} from './preview-classes.js';
 import {readPreviewHistory} from './preview-history.js';
+import {createBackupPanel,readRecovery} from './preview-backup.js';
 export const TUTORIAL_KEY='carcaca_golzdov_phaser_tutorial_v1';
 export function entryEnabled(search=''){return new URLSearchParams(search).get('entry')!=='skip';}
 export function readTutorial(storage){
@@ -48,13 +49,14 @@ export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen}){
  const focus=e=>e?.focus?.({preventScroll:true});
  const home=()=>{menu.hidden=false;page.hidden=true;focus(returnButton||(!resume.disabled?resume:doc.getElementById('entry-new')));returnButton=null;};
  const close=()=>{if(dialog.open)dialog.close();};
- const show=(saved)=>{resume.disabled=!saved;summary.textContent=saved?(PREVIEW_CLASSES[saved.hero.classId]?.name||saved.hero.classId)+' · Nível '+saved.hero.level+' · Estrato '+saved.floor+'/5 · Turno '+saved.turn+(saved.over?' · Desfecho registrado':''):'Nenhuma expedição salva.';if(!dialog.open)dialog.showModal();onOpen?.();home();};
+ const show=(saved)=>{resume.disabled=!saved;summary.textContent=saved?(PREVIEW_CLASSES[saved.hero.classId]?.name||saved.hero.classId)+' · Nível '+saved.hero.level+' · Estrato '+saved.floor+'/5 · Turno '+saved.turn+(saved.over?' · Desfecho registrado':''):(readRecovery(storage)?'Nenhuma expedição válida. Há uma cópia local em Saves e backups.':'Nenhuma expedição salva.');if(!dialog.open)dialog.showModal();onOpen?.();home();};
  const sub=(name,lines,trigger)=>{returnButton=trigger;menu.hidden=true;page.hidden=false;heading.textContent=name;body.replaceChildren();for(const line of lines){const p=doc.createElement('p');p.textContent=line;body.append(p);}focus(doc.getElementById('entry-back'));};
  listen(resume,'click',()=>{if(!resume.disabled){close();onContinue?.();}});
  listen(doc.getElementById('entry-new'),'click',()=>{close();onNew?.();});
  listen(doc.getElementById('entry-settings'),'click',()=>onSettings?.());
  listen(doc.getElementById('entry-chronicles'),'click',e=>{const m=readPreviewHistory(storage);sub('Crônicas das expedições',['Expedições: '+m.runs+' · Vitórias: '+m.wins+' · Derrotas: '+m.deaths+' · Melhor estrato: '+m.best+'/5',...m.records.map(v=>(PREVIEW_CLASSES[v.classId]?.name||v.classId)+' · '+v.outcome.toUpperCase()+' · Estrato '+v.floor+' · '+v.turns+' turnos')],e.currentTarget);});
  listen(doc.getElementById('entry-credits'),'click',e=>sub('Créditos e versão',['Catacumbas de Golzdov — prévia Phaser 4, universo Carcaça.','Arte em pixel, efeitos sonoros e música procedural originais do projeto.','Iconografia: Lorc e Delapouite, Game-icons.net, CC BY 3.0.','Tipografia: Cinzel Decorative, Alegreya, Pixelify Sans e Noto Serif JP, SIL OFL 1.1.','Licenças completas e instalação estão nas instruções do jogo.'],e.currentTarget));
+ listen(doc.getElementById('entry-backups'),'click',e=>{sub('Saves e backups',[],e.currentTarget);body.append(createBackupPanel(doc,storage));});
  listen(doc.getElementById('entry-back'),'click',home);
  listen(dialog,'cancel',e=>{e.preventDefault();if(!page.hidden)home();});
  listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();});

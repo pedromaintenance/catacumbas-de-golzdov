@@ -46,6 +46,7 @@ jobs:
           node --check phaser-src/src/preview-inventory.js
           node --check phaser-src/src/preview-entry.js
           node --check phaser-src/src/preview-performance.js
+          node --check phaser-src/src/preview-backup.js
           node --check scripts/optimize-phaser-art.cjs
           node --check scripts/qa-performance.cjs
           node --check phaser-src/src/preview-bone-icons.js

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import {initialPreviewRun,previewAction,previewVisible} from '../preview-engine.js';
-import {loadPreview,savePreview,clearPreview} from '../preview-save.js';
+import {loadPreview} from '../preview-save.js';
+import {recoverInterruptedRestore,saveWithRecovery} from '../preview-backup.js';
 import {WIDTH,HEIGHT} from '../world.js';
 import {PREVIEW_CLASSES,PREVIEW_CLASS_IDS} from '../preview-classes.js';
 import {drawClassicMap,drawClassicHero} from '../classic-art.js';
@@ -54,6 +55,7 @@ const startFloor=()=>{
 export class DungeonScene extends Phaser.Scene{
  constructor(){super('DungeonScene');this.run=null;this.lastPadAt=0;this.aim=null;this.classSelectionOpen=false;this.talentSelectedIndex=0;this.lastTalentKey='';this.itemUI=null;this.autoPath=[];this.routeTarget=null;this.routeGraphics=null;this.nextAutoAt=0;this.finalSelectedIndex=0;this.routeCancelUntilRelease=false;this.combatObjects=new Set();this.classPickerIndex=0;this.waitClassARelease=false;this.lastPadConnected=null;this.padLatch=new PreviewPadLatch();}
  create(){
+  recoverInterruptedRestore(storage());
   const existing=loadPreview(storage());
   this.run=existing||initialPreviewRun(fixedSeed(),startFloor());
   this.classSelectionOpen=!existing;
@@ -279,7 +281,7 @@ export class DungeonScene extends Phaser.Scene{
   });
   this.draw();this.sync();
   this.syncClassPicker();
-  if(existing)savePreview(storage(),this.run);
+  if(existing)saveWithRecovery(storage(),this.run);
   if(entryEnabled(location.search))this.showEntry();
  }
  showEntry(){this.entry?.show(loadPreview(storage()));}
@@ -333,14 +335,13 @@ export class DungeonScene extends Phaser.Scene{
   this.audio?.stopMusic();this.musicCombatUntil=0;
   this.clearCombatFeedback();
   if(el('combat-status'))el('combat-status').textContent='Nenhum confronto registrado nesta expedição.';
-  clearPreview(storage());
   this.run=initialPreviewRun(fixedSeed(),startFloor(),classId);
   this.run.previewSessionId=newPreviewSessionId();
   this.previewRun=this.run;this.visible=previewVisible(this.run);
   this.aim=null;this.classSelectionOpen=false;this.cancelAutoRoute();
   this.talentSelectedIndex=0;this.lastTalentKey='';this.finalSelectedIndex=0;
   this.syncClassPicker();
-  savePreview(storage(),this.run);
+  saveWithRecovery(storage(),this.run,{replace:true});
   this.draw();this.sync();this.audio?.play(['confirm']);
  }
  restart(){
@@ -415,7 +416,7 @@ export class DungeonScene extends Phaser.Scene{
   if(result.consumesTurn||result.events.length||[
    'relic-swap-required','relic-swap-pending','relic-back','relic-equipped',
    'relic-skipped','stairs-cancelled','descended','shrine-used','ending-chosen'
-  ].includes(result.status))savePreview(storage(),this.run);
+  ].includes(result.status))saveWithRecovery(storage(),this.run);
   if(result.status==='blocked')this.report('Uma parede de ossos impede a passagem.');
   if(result.status==='out-of-range')this.report('O inimigo está fora do alcance.');
   this.draw(result.events);this.sync();
@@ -517,7 +518,7 @@ export class DungeonScene extends Phaser.Scene{
   const g=this.run,p=g.hero;
   if(finishedPreviewRun(g)){
    const archive=archivePreviewRun(storage(),g);
-   if(archive.status==='archived')savePreview(storage(),g);
+   if(archive.status==='archived')saveWithRecovery(storage(),g);
   }
   this.syncHistory();
   this.syncAutoRoute();
