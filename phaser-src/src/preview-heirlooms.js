@@ -2,6 +2,7 @@
 import {PREVIEW_CLASSES} from './preview-classes.js';
 import {relicById} from './preview-relics.js';
 import '../../relic-effects.js';
+import {packOccupied,packCapacity} from './preview-pack.js';
 export const HEIRLOOM_IDS=Object.freeze(['fang','heart','chalice','moss','mirror','crown','rune','ash','chain','eye','omen','vigia-weapon','vigia-armor','arcanista-weapon','arcanista-armor','errante-weapon','errante-armor','weapon','armor','relic']);
 const host=typeof window!=='undefined'?window:globalThis;
 export function heirloomFrame(id){
@@ -34,7 +35,7 @@ export function equipmentProjection(hero){
  const cls=Object.hasOwn(PREVIEW_CLASSES,hero.classId)?hero.classId:'vigia',klass=PREVIEW_CLASSES[cls];
  const rules=host.GolzdovRelicOffers;
  return {equipment:[{id:cls+'-weapon',name:hero.weapon||klass.weapon,label:'ARMA · ATAQUE '+hero.atk},{id:cls+'-armor',name:hero.armor||klass.armor,label:'ARMADURA · DEFESA '+hero.def}],
-  slots:rules.occupied(hero)+' / '+rules.capacity(hero),
+  slots:packOccupied(hero)+' / '+packCapacity(hero),
   relics:[...new Set(hero.relics||[])].map(id=>{const r=relicById(id);return {id,name:r?.name||id,desc:r?.desc||'Relíquia de um save anterior.',info:rules.info(id)};}),
   synergies:(host.GolzdovRelicEffects?.synergiesFor(hero)||[]).map(({id,name,desc})=>({id,name,desc}))};
 }

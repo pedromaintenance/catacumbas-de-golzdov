@@ -968,4 +968,5 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 
 ## Feedback de playtest — Ficha e inventário
 - [x] Acesso direto, mapa com marcos conhecidos, comparação de relíquias com efeitos e sinergias. Ver [PLAYTEST_INVENTORY.md](PLAYTEST_INVENTORY.md).
-- [ ] Mochila compartilhada e economia de itens em candidata própria. Suspende P6G.4 até consolidar a interação.
+- [x] Mochila piloto compartilhada em `?authored=17`, oito espaços, coleta/compra/decisões e substituição com poções, descarte manual e grade.
+- [ ] CI, smoke, balanceamento e novos tipos de itens. Suspende P6G.4 até consolidar a interação.

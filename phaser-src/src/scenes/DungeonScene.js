@@ -13,6 +13,7 @@ import {scribeOptIn} from '../preview-scribe.js';
 import {endingsOptIn,endingOptions,endingEpilogue,VICTORY_ENDINGS,EXTRA_ENDINGS} from '../preview-conditional-endings.js';
 import {legacyOptIn,legacyProjection} from '../preview-legacy.js';
 import {loadoutsOptIn,loadoutOptions,loadoutById} from '../preview-loadouts.js';
+import {packOptIn,packEnabled,packOccupied,packCapacity} from '../preview-pack.js';
 import {contractsOptIn,CONTRACTS,contractById,contractProjection,contractStatusLabel,contractCompletions} from '../preview-contracts.js';
 import {authoredOptIn,livingOptIn} from '../preview-authored.js';
 import {loadPreview} from '../preview-save.js';
@@ -128,7 +129,7 @@ export class DungeonScene extends Phaser.Scene{
    onRestart:()=>this.restart(),
    onMainMenu:()=>this.showEntry(),
    onReturnFocus:()=>{if(this.entry?.open){this.entry.focus();return true;}if(this.itemUI?.active()){el('item-options')?.children[this.itemUI.selection]?.focus({preventScroll:true});return true;}return false;},
-   onInventoryTab:tab=>renderInventory(document,inventoryProjection(this.run,this.visible),tab,heirloomEnabled(location.search)),
+   onInventoryTab:tab=>renderInventory(document,inventoryProjection(this.run,this.visible),tab,heirloomEnabled(location.search),id=>{this.settings.close();this.perform({type:'PACK_DISCARD',id});}),
    getAudio:()=>this.audio.prefs,
    onAudioChange:prefs=>{this.audio.setPrefs(prefs);void this.audio.unlock().then(ok=>{if(ok)this.audio?.play(['select']);});},
    getFxLevel:()=>this.fxLevel,
@@ -150,7 +151,7 @@ export class DungeonScene extends Phaser.Scene{
    // Native keyboard activation for a genuinely keyboard-focused button; mouse/touch focus does not swallow Space.
    if(!modal&&[' ','enter'].includes(key)&&target?.closest('button,a,input,textarea,select,[contenteditable="true"]')&&target.matches(':focus-visible'))return;
    if(this.classSelectionOpen){
-    if(contractsOptIn(location.search)&&(key==='c'||target?.id==='contract-picker'&&['enter',' '].includes(key))){e.preventDefault();this.cycleContract(1);return;}
+    if((contractsOptIn(location.search)||packOptIn(location.search))&&(key==='c'||target?.id==='contract-picker'&&['enter',' '].includes(key))){e.preventDefault();this.cycleContract(1);return;}
     if(key==='escape'&&this.entryClassSelection){e.preventDefault();onClassBack();return;}
     if(target?.id==='class-back'&&[' ','enter'].includes(key))return;
     const cards=[...document.querySelectorAll('[data-preview-class]')];
@@ -199,7 +200,7 @@ export class DungeonScene extends Phaser.Scene{
    const listener=()=>this.command(button.dataset.previewAction);
    button.addEventListener('click',listener);buttons.push([button,listener]);
   }
-  if((loadoutsOptIn(location.search)||contractsOptIn(location.search))){
+  if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||packOptIn(location.search)))){
    const grid=document.querySelector('.class-cards');
    grid?.querySelectorAll('[data-loadout]').forEach(card=>card.remove());
    for(const d of loadoutOptions(readPreviewHistory(storage())).slice(3)){
@@ -213,7 +214,7 @@ export class DungeonScene extends Phaser.Scene{
   }
   let contractPicker=null;
   const onContract=()=>this.cycleContract(1);
-  if(contractsOptIn(location.search)){
+  if((contractsOptIn(location.search)||packOptIn(location.search))){
    el('contract-picker')?.remove();this.contractIndex=0;
    contractPicker=document.createElement('button');contractPicker.type='button';contractPicker.id='contract-picker';contractPicker.className='contract-picker';contractPicker.addEventListener('click',onContract);
    document.querySelector('.class-cards')?.before(contractPicker);
@@ -343,7 +344,7 @@ export class DungeonScene extends Phaser.Scene{
   if(command==='skill0'||command==='skill1')this.selectSkill(Number(command.slice(-1)));
  }
  cycleContract(delta){
-  if(!this.classSelectionOpen||!contractsOptIn(location.search))return;
+  if(!this.classSelectionOpen||!(contractsOptIn(location.search)||packOptIn(location.search)))return;
   this.contractIndex=((this.contractIndex||0)+delta+CONTRACTS.length+1)%(CONTRACTS.length+1);this.syncContractPicker();
  }
  syncContractPicker(){
@@ -357,7 +358,7 @@ export class DungeonScene extends Phaser.Scene{
   if(picker)picker.classList.toggle('hidden',!this.classSelectionOpen);
   const back=el('class-back');if(back)back.hidden=!this.entryClassSelection;
   const cards=[...document.querySelectorAll('[data-preview-class]')];
-  if((loadoutsOptIn(location.search)||contractsOptIn(location.search))&&this.classSelectionOpen){
+  if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||packOptIn(location.search)))&&this.classSelectionOpen){
    const choices=loadoutOptions(readPreviewHistory(storage()));
    for(const [index,button] of cards.entries())if(button.dataset.loadout){
     const choice=choices.find(d=>d.classId===button.dataset.previewClass&&d.id===button.dataset.loadout);
@@ -375,7 +376,7 @@ export class DungeonScene extends Phaser.Scene{
   const cards=[...document.querySelectorAll('[data-preview-class]')];
   for(let n=0;n<cards.length;n++){this.classPickerIndex=nextClassPickerIndex(this.classPickerIndex,delta,cards.length);if(!cards[this.classPickerIndex].disabled)break;}
   this.syncClassPicker();const chosen=cards[this.classPickerIndex];
-  if((loadoutsOptIn(location.search)||contractsOptIn(location.search)))chosen?.focus({preventScroll:false});
+  if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||packOptIn(location.search))))chosen?.focus({preventScroll:false});
   this.report('Classe selecionada: '+(loadoutById(chosen.dataset.previewClass,chosen.dataset.loadout)?.name||PREVIEW_CLASSES[chosen.dataset.previewClass].name)+'. Pressione A ou Enter para iniciar.');
  }
  syncGamepadState(connected){
@@ -391,9 +392,9 @@ export class DungeonScene extends Phaser.Scene{
  }
  chooseClass(classId,loadout='standard'){
   if(this.entry?.open||!PREVIEW_CLASSES[classId])return;
-  const enabled=(loadoutsOptIn(location.search)||contractsOptIn(location.search)),legacyMeta=enabled?readPreviewHistory(storage()):{};
+  const enabled=(loadoutsOptIn(location.search)||(contractsOptIn(location.search)||packOptIn(location.search))),legacyMeta=enabled?readPreviewHistory(storage()):{};
   if(loadout!=='standard'&&(!enabled||!loadoutOptions(legacyMeta).some(d=>d.classId===classId&&d.id===loadout&&d.available)))return;
-  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search),legacy:legacyOptIn(location.search),loadouts:enabled,loadout,legacyMeta,contracts:contractsOptIn(location.search),contractId:CONTRACTS[(this.contractIndex||0)-1]?.id??null});next.previewSessionId=newPreviewSessionId();
+  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search),legacy:legacyOptIn(location.search),loadouts:enabled,loadout,legacyMeta,contracts:(contractsOptIn(location.search)||packOptIn(location.search)),contractId:CONTRACTS[(this.contractIndex||0)-1]?.id??null,pack:packOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
   if(!saveWithRecovery(storage(),next,{replace:true})){const warning=document.querySelector('.class-warning');if(warning)warning.textContent='Não foi possível gravar a nova expedição. O save anterior foi preservado; verifique o armazenamento.';return;}
   this.entryClassSelection=false;
   this.tutorial?.reset();this.nextTutorialCheck=0;
@@ -578,6 +579,7 @@ export class DungeonScene extends Phaser.Scene{
   if(this.perf?.enabled)this.perf.draw(performance.now()-drawStart);
  }
  sync(){
+  const label=el('inventory-capacity-label');if(label)label.textContent=packEnabled(this.run?.hero)?'MOCHILA':'RELÍQUIAS';
   const g=this.run,p=g.hero;
   if(finishedPreviewRun(g)){
    const archive=archivePreviewRun(storage(),g);
@@ -595,7 +597,7 @@ export class DungeonScene extends Phaser.Scene{
    'hero-potions':String(p.potions),
    'run-kills':String(g.kills),
    'hero-coins':String(p.coins),
-   'hero-relic-slots':window.GolzdovRelicOffers.occupied(p)+' / '+window.GolzdovRelicOffers.capacity(p),
+   'hero-relic-slots':packOccupied(p)+' / '+packCapacity(p),
    'scene-seed':g.seed.toString(16).toUpperCase().padStart(8,'0')
   };
   for(const [id,value] of Object.entries(pairs))if(el(id))el(id).textContent=value;
@@ -742,7 +744,7 @@ export class DungeonScene extends Phaser.Scene{
     title.textContent=(d.unlocked?'DESBLOQUEADO · ':'BLOQUEADO · ')+d.title;copy.textContent=d.unlocked?d.text:d.requirement;
     detail.dataset.legacyDossier=d.id;detail.dataset.unlocked=String(d.unlocked);detail.append(title,copy);legacyPanel.append(detail);
    }
-   if(meta.contractCompletions||this.run?.contractVersion===1||contractsOptIn(location.search)){
+   if(meta.contractCompletions||this.run?.contractVersion===1||(contractsOptIn(location.search)||packOptIn(location.search))){
     const done=contractCompletions(meta),label=document.createElement('p');label.textContent='CONTRATOS DA RESISTÊNCIA · '+done.length+'/5 cumpridos';legacyPanel.append(label);
     for(const c of CONTRACTS){const p=document.createElement('p');p.textContent=(done.includes(c.id)?'CUMPRIDO · ':'NÃO CUMPRIDO · ')+c.title;legacyPanel.append(p);}
    }
@@ -847,7 +849,7 @@ export class DungeonScene extends Phaser.Scene{
   if(!this.classSelectionOpen&&this.padLatch.consume(8)){this.settings?.showInventory('character');return;}
   if(this.classSelectionOpen){
    if(!gamepad||time-this.lastPadAt<175)return;
-   if(contractsOptIn(location.search)){
+   if((contractsOptIn(location.search)||packOptIn(location.search))){
     if(this.padLatch.consume(4)){this.cycleContract(-1);this.lastPadAt=time;return;}
     if(this.padLatch.consume(5)){this.cycleContract(1);this.lastPadAt=time;return;}
    }
@@ -857,7 +859,7 @@ export class DungeonScene extends Phaser.Scene{
    if(input.type==='move')this.moveClassPicker(input.delta);
    if(input.type==='confirm'&&this.padLatch.consume(0)){
     this.waitClassARelease=true;
-    if((loadoutsOptIn(location.search)||contractsOptIn(location.search)))this.chooseClassCard(document.querySelectorAll('[data-preview-class]')[this.classPickerIndex]);
+    if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||packOptIn(location.search))))this.chooseClassCard(document.querySelectorAll('[data-preview-class]')[this.classPickerIndex]);
     else this.chooseClass(PREVIEW_CLASS_IDS[this.classPickerIndex]);
    }
    return;

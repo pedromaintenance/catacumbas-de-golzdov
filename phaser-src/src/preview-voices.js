@@ -1,3 +1,4 @@
+import {packCanGain} from './preview-pack.js';
 /* P6F.2b: Ink branches for the four remaining encounters. Typed IDs/effects, bounded replay. */
 import {Story} from 'inkjs';
 import story0 from './narrative/shadowless-prisoner.generated.json' with {type:'json'};
@@ -223,7 +224,8 @@ const labels={hp:'PV',mana:'foco',coins:'âmbar',potions:'poção(ões)'};
 function amounts(hero,id,choice){
  const rule=DATA[id].rules[choice],actual=Object.fromEntries(Object.entries(rule.benefit).map(([k,n])=>[k,k==='hp'?Math.max(0,Math.min(n,hero.maxhp-hero.hp)):k==='mana'?Math.max(0,Math.min(n,hero.maxmana-hero.mana)):n]));
  const pay=Object.entries(rule.cost).every(([k,n])=>Number.isSafeInteger(hero[k])&&hero[k]>=n+(k==='hp'?1:0));
- return {rule,actual,pay,available:pay&&(choice==='skip'||Object.values(actual).some(n=>n>0))};
+ const space=packCanGain(hero,(actual.potions||0)-(rule.cost.potions||0));
+ return {rule,actual,pay,space,available:pay&&space&&(choice==='skip'||Object.values(actual).some(n=>n>0))};
 }
 export function voiceProjection(run){
  const id=run.pendingRoomEvent,p=run.voiceState?.pending;
@@ -233,7 +235,7 @@ export function voiceProjection(run){
   if(c.id==='inspect')return {...c,type:'ROOM_EVENT_CHOOSE',desc:'Examinar sem custo; abre nova decisão.',available:true};
   if(c.id==='challenge')return {...c,type:'ROOM_EVENT_CHOOSE',desc:'Invoca chefe opcional. Vitória: '+GUARDIAN_REWARD.xp+' XP e '+GUARDIAN_REWARD.gold+' âmbar.',available:!!guardianSpawn(run)};
   const a=amounts(run.hero,id,c.id),fmt=(o,s)=>Object.entries(o).map(([k,n])=>s+n+' '+labels[k]).join(' · ');
-  return {...c,type:c.id==='skip'?'ROOM_EVENT_SKIP':'ROOM_EVENT_CHOOSE',desc:c.id==='skip'?'Encerra sem custo ou ganho.':fmt(a.rule.cost,'−')+' → '+fmt(a.actual,'+')+(a.available?'':' · Indisponível.'),available:a.available};
+  return {...c,type:c.id==='skip'?'ROOM_EVENT_SKIP':'ROOM_EVENT_CHOOSE',desc:c.id==='skip'?'Encerra sem custo ou ganho.':fmt(a.rule.cost,'−')+' → '+fmt(a.actual,'+')+(a.available?'':a.space?' · Indisponível.':' · Mochila cheia.'),available:a.available};
  })};
 }
 export function resolveVoice(run,choice){

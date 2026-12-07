@@ -2,6 +2,7 @@
  * Catálogo copiado do shopModal do HTML. Ações puras, sem DOM/storage/RNG.
  * Mercado e oferta permanecem nas propriedades já existentes do save preview.
  */
+import {packCanGain} from './preview-pack.js';
 export const PREVIEW_SHOP_GOODS=Object.freeze([
  {id:'potion',icon:'✚',name:'POÇÃO DE SEIVA',cost:20,desc:'Adiciona uma poção curativa.'},
  {id:'heal',icon:'♥',name:'OSSOS RESTAURADOS',cost:16,desc:'Recupera 18 pontos de vida.'},
@@ -15,6 +16,7 @@ export function buyPreviewShopGood(run,id){
  const good=shopGood(id);
  if(!run?.pendingShop||!good||good.id==='relic')return {status:'invalid-shop-item'};
  const p=run.hero;
+ if(id==='potion'&&!packCanGain(p))return {status:'pack-full',good};
  if(p.coins<good.cost)return {status:'insufficient-coins',good};
  switch(id){
   case 'potion':p.potions++;break;
