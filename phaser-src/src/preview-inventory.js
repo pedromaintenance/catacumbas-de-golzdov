@@ -6,6 +6,7 @@ import {equipmentProjection,makeHeirloomArt} from './preview-heirlooms.js';
 import {WIDTH,HEIGHT} from './world.js';
 import {memoryProjection} from './preview-memory.js';
 import {politicsProjection,FACTIONS} from './preview-politics.js';
+import {contractProjection,contractStatusLabel} from './preview-contracts.js';
 export const INVENTORY_TABS=Object.freeze(['character','equipment','skills','journal','map']);
 const statusCopy={guarded:'Guarda rúnica: reduz o dano recebido.',riposte:'Muralha Viva: +3 de dano por carga no próximo ataque.',weakened:'Último Juramento: −1 de defesa efetiva até descer.'};
 export function exploredMap(run,visible){
@@ -26,7 +27,7 @@ export function inventoryProjection(run,visible){
   talents:[...counts].map(([id,count])=>{const t=talentById(id,p.classId);return {id,title:t?.title||id,desc:t?.desc||'Talento de um save anterior.',count};}),
   skills:cls.skills.map((s,i)=>({name:s.name,desc:s.desc,key:i===0?'Q':'E',cost:s.cost,target:s.target,range:s.target?s.range:p.classId==='errante'?2:null,affordable:p.mana>=s.cost})),
   equipment:equipmentProjection(p),
-  journal:{entries:[...(run.previewLog||[])].slice(-7).reverse(),kills:run.kills,steps:run.steps,treasure:run.treasure,...(run.memoryVersion===1?{memory:memoryProjection(run)}:{}),...(run.politicsVersion===1?{politics:politicsProjection(run)}:{})},
+  journal:{entries:[...(run.previewLog||[])].slice(-7).reverse(),kills:run.kills,steps:run.steps,treasure:run.treasure,...(run.memoryVersion===1?{memory:memoryProjection(run)}:{}),...(run.politicsVersion===1?{politics:politicsProjection(run)}:{}),...(run.contractVersion===1?{contract:contractProjection(run)}:{})},
   map:exploredMap(run,visible)};
 }
 function node(doc,tag,text,cls){const n=doc.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
@@ -66,6 +67,7 @@ export function renderInventory(doc,data,tab,artEnabled=true){
   para('Abates: '+data.journal.kills+' · Passos: '+data.journal.steps+' · Tesouro: '+data.journal.treasure);
   const log=node(doc,'ol',null,'inventory-journal');for(const e of data.journal.entries)log.append(node(doc,'li',String(e)));root.append(log);
   para('Até sete registros recentes, conforme o diário já salvo. As crônicas de expedições concluídas continuam nos painéis.');
+  if(data.journal.contract){const c=data.journal.contract;heading('Contrato da Resistência');card(c.title,c.objective,contractStatusLabel(c.status));}
   if(data.journal.politics){
    const p=data.journal.politics;heading('Relações e compromissos');
    for(const [k,v] of Object.entries(p.relations))card(FACTIONS[k],v>=1?'Apoio em decisões relacionadas.':v<=-1?'Relação desfavorável.':'Sem compromisso registrado.',(v>0?'+':'')+v+' / 3');
