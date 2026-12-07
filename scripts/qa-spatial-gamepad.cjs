@@ -1,0 +1,44 @@
+'use strict';
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const m=await import('../phaser-src/src/preview-engine.js'),{PREVIEW_SAVE_KEY:key,validatePreviewRun}=await import('../phaser-src/src/preview-save.js');
+ let run;
+ for(let seed=1;seed<=200;seed++){
+  const r=m.initialPreviewRun(seed,1,'vigia',{spoils:true,contractId:'names'}),room=r.rooms.find(x=>x.authored==='funerary-archive');if(!room)continue;
+  r.enemies=[];r.items=[];Object.assign(r.hero,{x:room.cx,y:room.cy,mana:r.hero.maxmana,coins:50});
+  if(m.previewAction(structuredClone(r),{type:'INTERACT'}).status==='room-event-opened'&&validatePreviewRun(r)){run=r;break;}
+ }
+ assert.ok(run);
+ const browser=await chromium.launch({headless:true,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ try{
+ const ctx=await browser.newContext({viewport:{width:1366,height:768},reducedMotion:'reduce'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
+ await ctx.addInitScript(({key,value})=>{
+  if(!localStorage.getItem(key))localStorage.setItem(key,value);
+  const pad={connected:true,id:'QA Xbox',index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+  Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});window.__qaPad=pad;
+ },{key,value:JSON.stringify(run)});
+ await p.goto('http://127.0.0.1:4173/?authored=18&ui=1&entry=skip&renderer=canvas');
+ await p.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');
+ const press=async(i)=>{await p.evaluate(i=>{window.__qaPad.buttons[i]={pressed:true,value:1};},i);await p.waitForTimeout(210);await p.evaluate(i=>{window.__qaPad.buttons[i]={pressed:false,value:0};},i);await p.waitForTimeout(210);};
+ const saved=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+ await press(4);await p.waitForSelector('#item-selection:not(.hidden)');assert.equal((await saved()).pendingRoomEvent,'erased-name');
+ const card=i=>p.locator('[data-preview-interaction="'+i+'"]');
+ await p.waitForFunction(()=>document.querySelectorAll('#item-options button').length>=4);
+ const sel=async i=>{await p.waitForFunction(i=>document.querySelector('[data-preview-interaction="'+i+'"]')?.classList.contains('pad-selected'),i);};
+ await sel(0);await press(13);await sel(3);await press(12);await sel(0);await press(15);await sel(1);await press(14);await sel(0);
+ // No simulation action occurred when inspecting directional neighbors.
+ assert.equal((await saved()).turn,run.turn);assert.equal((await saved()).rngState,run.rngState);
+ await p.evaluate(()=>{window.__qaPad.buttons[0]={pressed:true,value:1};});
+ await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.roomEventHistory?.some(x=>x.id==='erased-name'&&x.choice==='restore'),key);
+ await p.waitForTimeout(450);assert.equal((await saved()).turn,run.turn);assert.equal((await saved()).roomEventHistory.length,1);
+ await p.evaluate(()=>{window.__qaPad.buttons[0]={pressed:false,value:0};});await p.waitForTimeout(200);
+ await press(8);await p.waitForSelector('#settings-dialog[open]');await p.locator('[data-inventory-tab="equipment"]').click();
+ await p.locator('[data-pack-index="0"]').focus();await press(15);
+ assert.equal(await p.evaluate(()=>document.activeElement?.dataset.packIndex),'1');
+ await press(13);assert.equal(await p.evaluate(()=>document.activeElement?.dataset.packIndex),'5');
+ assert.equal((await saved()).turn,run.turn);assert.deepEqual(errors,[]);
+ console.log('SPATIAL_GAMEPAD_OK: LB real archive interaction, 4 directions, held A, inventory 4x2');
+ await ctx.close();
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

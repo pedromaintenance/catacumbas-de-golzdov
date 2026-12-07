@@ -38,6 +38,7 @@ jobs:
           node --check phaser-src/src/preview-status.js
           node --check phaser-src/src/preview-pwa.js
           node --check phaser-src/src/preview-zero-scroll.js
+          node --check phaser-src/src/preview-spatial-nav.js
           node --check phaser-src/src/preview-context-pack.js
           node --check phaser-src/src/preview-gamepad-picker.js
           node --check phaser-src/src/preview-pad-latch.js
@@ -129,6 +130,7 @@ jobs:
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-catacumbas-vivas.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-ink-pilot.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-zero-scroll.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" node scripts/qa-spatial-gamepad.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" AXE_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/axe-core/axe.min.js" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-evidence.cjs
       - name: Arquivar evidências do Crivo dos Ossos
         if: always()
@@ -196,7 +198,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verificar instalação e tela cheia antes de publicar
-        run: node --test tests/phaser-mobile-launch.test.cjs tests/phaser-p6b1a-immersive.test.cjs
+        run: node --test tests/phaser-mobile-launch.test.cjs tests/phaser-p6b1a-immersive.test.cjs tests/phaser-spatial-nav.test.cjs
       - name: Compilar candidata isolada
         run: |
           node scripts/prepare-ui1-playtest.cjs
@@ -205,7 +207,7 @@ jobs:
           node scripts/verify-phaser-dist.cjs
           grep -q 'golzdov-playtest-ui1-offline-' phaser-src/dist/sw.js
           grep -q 'carcaca_golzdov_playtest_ui1_preview_run_v1' phaser-src/dist/assets/*.js
-          printf '%s\n' '{"source":"ca0fa7d5ab4500478395691c4d04cc11b6be153e","mode":18,"channel":"playtest","checkpoint":"Zero Scroll UI","mobileLaunch":1,"mobileHud":2,"zeroScroll":1}' > phaser-src/dist/build-info.json
+          printf '%s\n' '{"source":"f36ede50745c633c20e6b9b15fe57667bffe69a6","mode":18,"channel":"playtest","checkpoint":"Zero Scroll UI","mobileLaunch":1,"mobileHud":2,"zeroScroll":1,"spatialGamepad":1}' > phaser-src/dist/build-info.json
       - name: Validar inventário contextual em oito viewports antes de publicar
         run: |
           npm install --prefix "$RUNNER_TEMP/mobile-browser" --no-save --no-audit --no-fund playwright@1.56.1
@@ -213,6 +215,7 @@ jobs:
           npm run --prefix phaser-src preview -- --port 4173 --strictPort &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/mobile-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-mobile-qa" node scripts/qa-zero-scroll.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/mobile-browser/node_modules/playwright" node scripts/qa-spatial-gamepad.cjs
       - name: Arquivar evidências de viewport mobile
         if: always()
         uses: actions/upload-artifact@v4

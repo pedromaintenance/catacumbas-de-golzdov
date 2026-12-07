@@ -1,3 +1,4 @@
+import {focusDirection,keyDirection} from './preview-spatial-nav.js';
 import {zeroScrollActive,visibleMenuButtons} from './preview-zero-scroll.js';
 import {FX_LABELS,nextFxLevel} from './preview-graphics.js';
 import {AUDIO_DEFAULT,nextVolume} from './preview-audio.js';
@@ -64,7 +65,7 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  listen(inventoryResume,'click',close);
  for(const b of inventory?.querySelectorAll('[data-inventory-tab]')||[])listen(b,'click',()=>selectInventory(b.dataset.inventoryTab));
  listen(dialog,'cancel',e=>{if(inventory&&!inventory.hidden){e.preventDefault();backInventory();}});
- listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();});
+ listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();const dir=keyDirection(e.key.toLowerCase());if(dir&&!e.target?.closest('input,textarea,select,[contenteditable]')){e.preventDefault();focusDirection(visibleMenuButtons(dialog),doc.activeElement,dir);}});
  listen(restart,'click',()=>{menu.hidden=true;confirm.hidden=false;focus(back);});
  listen(back,'click',()=>{reset();focus(restart);});
  listen(yes,'click',()=>{if(!dialog.open||confirm.hidden)return;close();onRestart();});
@@ -80,8 +81,7 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
   const buttons=zeroScrollActive(doc)?visibleMenuButtons(dialog):[...(inInventory?inventory:secondary&&!secondary.hidden?secondary:confirm.hidden?menu:confirm).querySelectorAll('button:not([disabled]),a[href]')];
   if(!buttons.length)return;
   const i=buttons.indexOf(doc.activeElement);
-  if(latch.consume(12)||latch.consume(14)){focus(buttons[(Math.max(0,i)-1+buttons.length)%buttons.length]);return;}
-  if(latch.consume(13)||latch.consume(15)){focus(buttons[(i+1)%buttons.length]);return;}
+  const dir=latch.consumeDirection();if(dir){focusDirection(buttons,doc.activeElement,dir);return;}
   if(latch.consume(0)&&i>=0)buttons[i].click();
  };
  return {get open(){return dialog.open;},show,showInventory,close,pad,destroy(){close();for(const [el,type,fn] of listeners)el.removeEventListener(type,fn);}};
