@@ -929,3 +929,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Memória de descobertas persistente por expedição, projeção de decisões e Custódio no diário, sem duplicação de histórico ou revelação de conteúdo oculto; opt-in `?authored=9`.
 - [x] Testes de ações reais, três classes, cinco eventos, descida/backup e validação de estado.
 - [ ] CI, smoke específico do diário, confirmação final InkJS/lock e homologação humana. Ver [P6F2A_MEMORY.md](P6F2A_MEMORY.md). Próximo P6F.2b: As Vozes da Carcaça.
+
+## P6F.2b — As Vozes da Carcaça (candidata)
+- [x] Quatro encontros convertidos para Ink, 30 caminhos terminais novos, memória textual derivada das escolhas anteriores, custos e Custódio preservados; opt-in `?authored=10`.
+- [x] Diário e save/backup, testes de 90 replays e 90 caminhos reais em fixtures. Base #77: 298 testes e diário offline aprovados.
+- [ ] CI desta candidata, smoke específico dos novos eventos, revisão humana de lore e equilíbrio. Ver [P6F2B_VOICES.md](P6F2B_VOICES.md). Próximo: P6F.2c — A Dívida dos Vivos.

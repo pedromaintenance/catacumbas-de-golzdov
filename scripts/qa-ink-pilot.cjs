@@ -81,6 +81,34 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   await mp.evaluate(async()=>{await navigator.serviceWorker.ready;});await mp.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await mc.setOffline(true);await mp.reload();await mp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');await journal();
   report.cases.push('memory-journal-offline');write();await mc.close();
+  // P6F.2b: follow a new branch in the real offline browser bundle.
+  let voice;
+  for(let seed=1;seed<=300;seed++){
+   const c=initialPreviewRun(seed,3,'vigia',{voices:true}),room=c.rooms.find(r=>r.authored==='root-sanctuary');if(!room)continue;
+   c.enemies=[];c.items=[];c.hero.x=room.cx;c.hero.y=room.cy;
+   if(c.map[room.cy*35+room.cx]!==1)continue;
+   Object.assign(c.hero,{coins:50,potions:3,maxhp:40,hp:20,maxmana:30,mana:15});
+   if(previewAction(c,{type:'INTERACT'}).status==='room-event-opened'){voice=c;break;}
+  }
+  assert.ok(voice&&validatePreviewRun(voice));
+  const vc=await browser.newContext(options),vp=await vc.newPage();monitor(vp);
+  await vc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key,value:JSON.stringify(voice)});
+  await vp.goto(url.replace('authored=8','authored=10'));await vp.waitForSelector('#item-selection:not(.hidden)');
+  assert.match(await vp.locator('#item-title').textContent(),/Oferenda da Raiz/i);
+  await vp.locator('[data-preview-interaction="1"]').click();
+  await vp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.voiceState?.pending?.[0]==='inspect',key);
+  const beforeVoice=await saved(vp);
+  await vp.evaluate(async()=>{await navigator.serviceWorker.ready;});await vp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await vc.setOffline(true);await vp.reload();await vp.waitForSelector('#item-selection:not(.hidden)');
+  assert.deepEqual(await saved(vp),beforeVoice);assert.match(await vp.locator('[data-preview-interaction="1"]').textContent(),/Honrar o fundamento/);
+  await vp.screenshot({path:path.join(dir,'p6f2b-root-inquiry.png')});
+  await vp.keyboard.press('2');await vp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.voiceState?.history?.some(h=>h.path.at(-1)==='remember'),key);
+  const afterVoice=await saved(vp);
+  assert.equal(afterVoice.hero.coins,beforeVoice.hero.coins-4);assert.equal(afterVoice.hero.hp,beforeVoice.hero.hp+4);assert.equal(afterVoice.hero.mana,beforeVoice.hero.mana+3);
+  assert.equal(afterVoice.turn,beforeVoice.turn);assert.equal(afterVoice.rngState,beforeVoice.rngState);
+  await vp.locator('#settings-toggle').click();await vp.locator('#settings-inventory').click();await vp.locator('[data-inventory-tab="journal"]').click();
+  assert.match(await vp.locator('#inventory-content').textContent(),/Honrou o fundamento/);assert.deepEqual(await saved(vp),afterVoice);
+  report.cases.push('voices-root-offline-journal');write();await vc.close();
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
   console.log('INK_PILOT_BROWSER_OK',report.cases);
  }finally{write();await browser.close();}

@@ -1,0 +1,11 @@
+# P6F.2b — As Vozes da Carcaça
+Base #77: CI 47752870854 completo, 298 testes, diário offline aprovado. Variante cumulativa `?authored=10`. Modos 1–9 intactos. Quatro novos roteiros Ink, piloto O Nome Riscado preservado. Sem nova dependência.
+## Lore
+Referências do projeto: Ambientação - A Carcaça - Visão Geral (ocupação shadow fey, resistência de Ironwood/Thargrid); Apêndice I - Trelohim, Uln-Shayr, Yokai, Kuo-Toa, seções 10–15 (Yokai antigos, linguagem ritual, Sonho/Raiz/Luz como pilares, não deuses). Textos locais são propostas ficcionais, não novos fatos históricos canônicos.
+## Regras
+Cada encontro mantém as duas transações originais e recusa. Examinar sem custo abre uma alternativa adicional: testemunho (2 foco → 6 âmbar), fundamento (4 âmbar → até 3 foco/4 PV), juramento (2 foco → 6 âmbar), possibilidade (2 foco → 6 âmbar). O Custódio permanece opcional em ambas as etapas da arena, com mesma validação e recompensa. Custos de PV nunca letais; benefícios limitados aos máximos. Sem turno/RNG adicional. 7 caminhos terminais por encontro, 9 na arena: 30 novos, mais 7 do piloto.
+Memória: variável Ink numérica 0/1/2, derivada da última decisão anterior significativa (preservação/vínculo ou apagamento); recusa/transação neutra não apaga memória. Não é reputação nem alinhamento moral, não altera economia; só texto inicial. Nenhuma prosa é interpretada como comando. IDs, contratos de estágio/desfecho, regras JS e replay limitado. Histórico de caminhos com ID/estrato, validado em conjunto com histórico de eventos e diário; sem migração silenciosa. O Nome Riscado mantém seu piloto original.
+## QA
+90 replays (30 caminhos x 3 memórias), 90 caminhos de ações reais (30 x 3 classes), custos, invocação, persistência e ausência de mutação inválida; fixtures controladas, não campanhas naturais. CI e smoke específico dos quatro novos eventos pendentes. A adoção definitiva continua condicionada a testes humanos e decisão de integração. Próximo: P6F.2c reputação, compromissos e Dívida do Nome.
+
+Segundo commit: teste de escolha anterior real e descida para outro encontro (fixtures controladas com teleporte/limpeza para isolar diálogo); smoke de Oferenda da Raiz no Chromium, investigação, recarga offline, consequência econômica e diário. CI específico a confirmar.

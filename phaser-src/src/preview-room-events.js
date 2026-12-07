@@ -1,4 +1,5 @@
 /* P6E.2b — deterministic, explicit room encounters; no RNG or turn simulation. */
+import {voiceEnabled,voiceProjection,resolveVoice,voiceTerminalAllowed} from './preview-voices.js';
 import {inkEnabled,inkProjection,resolveInk,narrativeEcho} from './preview-narrative.js';
 import {guardianSpawn,summonGuardian,GUARDIAN_NAME,GUARDIAN_REWARD} from './preview-guardian.js';
 const def=(id,room,title,text,options)=>Object.freeze({id,room,title,text,options:Object.freeze(options.map(Object.freeze))});
@@ -31,6 +32,7 @@ export function roomEventsOptIn(search=''){return new URLSearchParams(search).ge
 export function activeRoomEvent(run){
  const r=currentRoom(run),d=lookup(run.pendingRoomEvent);
  if(!(run.roomEventsVersion===1&&d&&r?.authored===d.room&&!onFloor(run)))return null;
+ const voice=voiceProjection(run);if(voice)return {...d,text:voice.text};
  const ink=inkProjection(run);
  if(ink)return {...d,text:ink.text};
  return d.id==='shadowless-prisoner'?{...d,text:d.text+narrativeEcho(run)}:d;
@@ -47,6 +49,7 @@ export function tryOpenRoomEvent(run){
  if(run.enemies.some(e=>e.hp>0&&(inRoom(room,e)||Math.abs(e.x-run.hero.x)+Math.abs(e.y-run.hero.y)<=3)))return {status:'room-event-danger'};
  run.pendingRoomEvent=d.id;
  if(inkEnabled(run)&&d.id==='erased-name')run.inkState.pending=[];
+ if(voiceEnabled(run,d.id))run.voiceState.pending=[];
  return {status:'room-event-opened',event:activeRoomEvent(run)};
 }
 const labels={hp:'PV',mana:'foco',coins:'âmbar',potions:'poção(ões)'};
@@ -55,6 +58,7 @@ const canPay=(hero,cost)=>Object.entries(cost).every(([k,n])=>Number.isSafeInteg
 const gain=(hero,k,n)=>k==='hp'?Math.max(0,Math.min(n,hero.maxhp-hero.hp)):k==='mana'?Math.max(0,Math.min(n,hero.maxmana-hero.mana)):n;
 export function roomEventChoices(run){
  const d=activeRoomEvent(run);if(!d)return [];
+ const voice=voiceProjection(run);if(voice)return voice.choices;
  const ink=inkProjection(run);if(ink)return ink.choices;
  return [...d.options.map(o=>{
   const actual=Object.fromEntries(Object.entries(o.benefit).map(([k,n])=>[k,gain(run.hero,k,n)]));
@@ -66,6 +70,7 @@ export function resolveRoomEvent(run,choice){
  const d=activeRoomEvent(run);
  if(!d||run.over||otherChoice(run))return {status:'room-event-unavailable'};
  if(inkEnabled(run)&&d.id==='erased-name')return resolveInk(run,choice);
+ if(voiceEnabled(run,d.id))return resolveVoice(run,choice);
  if(choice==='challenge'){
   if(d.id!=='broken-oath'||!summonGuardian(run))return {status:'room-event-unavailable'};
   run.roomEventHistory.push({floor:run.floor,id:d.id,choice});run.pendingRoomEvent=null;
@@ -92,7 +97,7 @@ export function validRoomEventState(run){
  const floors=new Set();
  for(const h of run.roomEventHistory){
   const d=lookup(h?.id);
-  if(!d||!Number.isInteger(h.floor)||h.floor<1||h.floor>run.floor||floors.has(h.floor)||!(h.choice==='skip'||d.options.some(o=>o.id===h.choice)||(h.choice==='record'&&d.id==='erased-name'&&inkEnabled(run))||(h.choice==='challenge'&&d.id==='broken-oath'&&run.guardianVersion===1&&h.floor>=2&&h.floor<=4)))return false;
+  if(!d||!Number.isInteger(h.floor)||h.floor<1||h.floor>run.floor||floors.has(h.floor)||!(h.choice==='skip'||d.options.some(o=>o.id===h.choice)||voiceTerminalAllowed(run,d.id,h.choice)||(h.choice==='record'&&d.id==='erased-name'&&inkEnabled(run))||(h.choice==='challenge'&&d.id==='broken-oath'&&run.guardianVersion===1&&h.floor>=2&&h.floor<=4)))return false;
   floors.add(h.floor);
  }
  if(run.pendingRoomEvent===null)return true;
