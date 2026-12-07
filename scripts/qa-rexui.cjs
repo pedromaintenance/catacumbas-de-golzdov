@@ -461,6 +461,16 @@ async function verifyFonts(page){
   await mp.locator('#settings-resume').click();assert.equal(await mp.locator('#phaser-stage').getAttribute('data-music-banks'),'0');
   await mc.close();
   console.log('MUSIC_BROWSER_OK: cinco estratos por catálogo, boss visível, pausa, música independente, persistência e offline.');
+  // First use of the optional RexUI chunk after installing the PWA cache.
+  const lc=await browser.newContext({viewport:{width:960,height:640},reducedMotion:'reduce'});
+  const lp=await lc.newPage();lp.on('pageerror',e=>errors.push(String(e)));
+  const lr=initialPreviewRun(77,1,'vigia');
+  await lc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key:PREVIEW_SAVE_KEY,value:JSON.stringify(lr)});
+  await lp.goto(url+'&seed=77');await lp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');
+  await lp.evaluate(async()=>{await navigator.serviceWorker.ready;});await lp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  assert.equal(await lp.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.initiatorType==='script'&&e.name.includes('RexHudScene-')).length),0);
+  await lc.setOffline(true);await lp.goto(url+'&seed=77&rexui=1');await lp.waitForSelector('#phaser-stage[data-rexui="ready"]');
+  await lc.close();console.log('LAZY_REX_BROWSER_OK: optional import and first use offline.');
   assert.deepEqual(remote,[]);
   assert.deepEqual(errors,[]);
   console.log('ATMOSPHERE_BROWSER_OK: filtro WebGL, Canvas, opt-out, turno e save.');

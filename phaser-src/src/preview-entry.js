@@ -29,7 +29,7 @@ export function createTutorial(doc,storage){
  let prefs=readTutorial(storage),until=0,pending=[];
  const box=doc.getElementById('context-tutorial'),text=doc.getElementById('context-tutorial-text');
  const persist=()=>{try{storage?.setItem(TUTORIAL_KEY,JSON.stringify(prefs));}catch(_){}};
- const hide=()=>{if(box)box.hidden=true;until=0;};
+ const hide=()=>{if(box&&!box.hidden)box.hidden=true;until=0;};
  const refresh=()=>{for(const b of doc.querySelectorAll('[data-tutorial-toggle]')){b.textContent='DICAS: '+(prefs.enabled?'ATIVAS':'DESATIVADAS');b.setAttribute('aria-pressed',String(prefs.enabled));}};
  const toggle=()=>{prefs.enabled=!prefs.enabled;pending=[];persist();hide();refresh();};
  const buttons=[...doc.querySelectorAll('[data-tutorial-toggle]')];for(const b of buttons)b.addEventListener('click',toggle);

@@ -32,6 +32,7 @@ import {createPreviewAudio,audioCues} from '../preview-audio.js';
 import {musicMood,combatMusicEvent} from '../preview-music.js';
 import {inventoryProjection,renderInventory} from '../preview-inventory.js';
 import {entryEnabled,createEntry,createTutorial,tutorialCandidates} from '../preview-entry.js';
+import {createPerformanceProbe,performanceMode} from '../preview-performance.js';
 const TILE=36;
 const P={
  rock:0x11131d,wall:0x2c3343,floor:0x302b38,grid:0x4f4555,
@@ -83,6 +84,9 @@ export class DungeonScene extends Phaser.Scene{
   this.atmosphere=installAtmosphereFilter(this.cameras.main,this.game.renderer.type===Phaser.WEBGL,this.atmosphereEnabled);
   const stage=el('phaser-stage');
   this.audio=createPreviewAudio(window,document,stage,storage());
+  const perfMode=performanceMode(location.search);const perfOutput=el('performance-output');
+  this.perf=createPerformanceProbe(stage,perfOutput,perfMode);if(perfOutput)perfOutput.hidden=!this.perf.enabled;
+  this.fxQueryOff=new URLSearchParams(location.search).get('particles')==='0';
   this.musicCombatUntil=0;this.musicNextCheck=0;
   if(stage)stage.dataset.lighting=this.atmosphere.mode;
   this.dressedTerrain=dressedTerrainEnabled(location.search);
@@ -95,7 +99,7 @@ export class DungeonScene extends Phaser.Scene{
   this.motionPreference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   this.ambient=createAmbientLayer(this,stage,TILE);
   this.heroPilot=createHeroPilot(this,this.hero,stage,TILE,vigiaEnabled(location.search));
-  this.bestiary=createBestiary(this,stage,TILE,vigiaEnabled(location.search));
+  this.bestiary=createBestiary(this,stage,TILE,vigiaEnabled(location.search),this.perf.baseline);
   this.objects=objectSheet(this,vigiaEnabled(location.search));
   if(stage)stage.dataset.objectArt=this.objects?'ready':'classic';
   const motionChanged=()=>{this.clearCombatFeedback();this.refreshAmbient();};
@@ -251,7 +255,7 @@ export class DungeonScene extends Phaser.Scene{
   this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{
    this.settings?.destroy();
    this.entry?.destroy();this.tutorial?.destroy();classBack?.removeEventListener('click',onClassBack);
-   this.audio?.destroy();
+   this.audio?.destroy();this.perf?.destroy();
    document.removeEventListener('keydown',onKey);
    for(const [button,listener] of buttons)button.removeEventListener('click',listener);
    for(const [button,listener] of classButtons)button.removeEventListener('click',listener);
@@ -491,12 +495,13 @@ export class DungeonScene extends Phaser.Scene{
   }
  }
  report(message){if(el('scene-status'))el('scene-status').textContent=message;}
- currentFxLevel(){return effectiveFxLevel(this.fxLevel,location.search,this.motionPreference?.matches??false);}
+ currentFxLevel(){return this.fxQueryOff||this.motionPreference?.matches?'off':this.fxLevel;}
  refreshAmbient(){
   const level=this.currentFxLevel();
   this.ambient?.setPlan(ambientPlan(this.run,this.visible,WIDTH,HEIGHT,level,this.dressedTerrain,this.atmosphereEnabled),level);
  }
  draw(events=[]){
+  const drawStart=this.perf?.enabled?performance.now():0;
   this.bestiary?.sync(this.run,this.visible,WIDTH,HEIGHT,events,this.currentFxLevel()!=='off');
   const count=drawClassicMap(this.worldCtx,this.run,this.visible,TILE,this.atmosphereEnabled,this.dressedTerrain,this.bestiary?.available,this.objects,this.architecture);
   const stage=el('phaser-stage');if(stage)stage.dataset.objectCount=String(count);
@@ -506,6 +511,7 @@ export class DungeonScene extends Phaser.Scene{
   this.hero.setPosition((this.run.hero.x+.5)*TILE,(this.run.hero.y+.5)*TILE);
   this.heroPilot?.sync(this.run);
   this.refreshAmbient();
+  if(this.perf?.enabled)this.perf.draw(performance.now()-drawStart);
  }
  sync(){
   const g=this.run,p=g.hero;
@@ -718,17 +724,21 @@ export class DungeonScene extends Phaser.Scene{
   list.querySelector('button')?.focus({preventScroll:true});
  }
  update(time){
-  const tutorialBlocked=document.hidden||this.entry?.open||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active();
+  const modal=document.hidden||this.entry?.open||this.settings?.open||this.classSelectionOpen;
+  const choice=!!this.run.pendingTalentChoices?.length||this.itemUI.active();
+  const tutorialBlocked=modal||this.run.over||choice;
+  const quality=this.currentFxLevel(),animate=quality!=='off';
+  this.perf?.tick(time,tutorialBlocked,quality,this.game.renderer.type===Phaser.WEBGL?'WebGL':'Canvas');
   this.tutorial?.update(time,tutorialBlocked);
   if(!tutorialBlocked&&this.tutorial?.needsHints&&time>=this.nextTutorialCheck){this.nextTutorialCheck=time+250;this.tutorial.offer(tutorialCandidates(this.run,this.visible),time);}
   if(time>=this.musicNextCheck){
    this.musicNextCheck=time+200;
-   const paused=document.hidden||this.entry?.open||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active();
+   const paused=tutorialBlocked;
    this.audio?.updateMusic(this.run.floor,musicMood(this.run,this.visible,time<this.musicCombatUntil,WIDTH,HEIGHT),paused);
   }
-  this.bestiary?.update(time,document.hidden||this.entry?.open||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active(),this.currentFxLevel()!=='off');
-  this.heroPilot?.update(time,document.hidden||this.entry?.open||this.settings?.open||this.classSelectionOpen||(!this.run.over&&(!!this.run.pendingTalentChoices?.length||this.itemUI.active())),this.currentFxLevel()!=='off');
-  this.ambient?.update(time,document.hidden||this.entry?.open||this.settings?.open||this.classSelectionOpen||this.run.over||!!this.run.pendingTalentChoices?.length||this.itemUI.active());
+  this.bestiary?.update(time,tutorialBlocked,animate);
+  this.heroPilot?.update(time,modal||(!this.run.over&&choice),animate);
+  this.ambient?.update(time,tutorialBlocked);
   const gamepad=navigator.getGamepads?.()?.find(p=>p&&p.connected);
   this.syncGamepadState(!!gamepad);
   this.padLatch.sample(gamepad,previewInputContext(this));
@@ -755,7 +765,7 @@ export class DungeonScene extends Phaser.Scene{
   }
   if(this.run.pendingFinalChoice){
    if(time-this.lastPadAt<175)return;
-   const pad=navigator.getGamepads?.()?.find(p=>p&&p.connected);
+   const pad=gamepad;
    if(!pad)return;
    const pressed=i=>!!pad.buttons[i]?.pressed,axis=i=>pad.axes[i]||0;
    if(pressed(12)||pressed(14)||axis(0)<-.55||axis(1)<-.55)this.selectEnding(-1);
@@ -767,19 +777,19 @@ export class DungeonScene extends Phaser.Scene{
   if(this.run.over)return;
   if(this.itemUI.active()&&!this.run.pendingTalentChoices?.length){
    if(time-this.lastPadAt<175)return;
-   const pad=navigator.getGamepads?.()?.find(p=>p&&p.connected);
+   const pad=gamepad;
    if(pad&&this.itemUI.pad(pad,this.padLatch))this.lastPadAt=time;
    return;
   }
   // Entradas físicas têm precedência sobre a rota automática. Xbox B
   // interrompe sem ativar a habilidade 2 enquanto permanecer pressionado.
   if(this.routeCancelUntilRelease){
-   const pad=navigator.getGamepads?.()?.find(p=>p&&p.connected);
+   const pad=gamepad;
    if(pad?.buttons[1]?.pressed)return;
    this.routeCancelUntilRelease=false;
   }
   if(!this.run.pendingTalentChoices?.length&&this.autoPath.length){
-   const pad=navigator.getGamepads?.()?.find(p=>p&&p.connected);
+   const pad=gamepad;
    if(pad&&time-this.lastPadAt>=175){
     const pressed=i=>!!pad.buttons[i]?.pressed,axis=i=>pad.axes[i]||0;
     if(this.padLatch.consume(1)){
@@ -812,7 +822,7 @@ export class DungeonScene extends Phaser.Scene{
    return;
   }
   if(time-this.lastPadAt<175)return;
-  const pad=navigator.getGamepads?.()?.find(p=>p&&p.connected);
+  const pad=gamepad;
   if(!pad)return;
   const pressed=i=>!!pad.buttons[i]?.pressed;
   const axis=(a)=>pad.axes[a]||0;

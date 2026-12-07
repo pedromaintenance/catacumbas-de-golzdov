@@ -57,10 +57,10 @@ export function createMusicLayer(ctx,stage){
  return {volume,stop,update(f,mood,allowed=true){
   if(disposed)return;
   const now=ctx.currentTime;
-  for(const b of [...banks])if(now>=b.retire)remove(b);
+  let retired=false;for(const b of [...banks])if(now>=b.retire){remove(b);retired=true;}
   if(!allowed||ctx.state!=='running'||mood==='silent'){if(banks.length||mode!=='silent')stop();return;}
+  const key=f+':'+mood;if(active?.key===key){if(retired)mark();return;}
   const spec=musicSpec(f,mood);if(!spec){stop();return;}
-  const key=f+':'+mood;if(active?.key===key){mark();return;}
   // Keep only the current bank before introducing a new one.
   for(const b of [...banks])if(b!==active)remove(b);
   if(active){const g=active.g.gain;

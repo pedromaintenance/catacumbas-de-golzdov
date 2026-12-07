@@ -3,7 +3,7 @@ import {gsap} from 'gsap';
 import {initPreviewMenuMotion} from './preview-menu-motion.js';
 import {BootScene} from './scenes/BootScene.js';
 import {DungeonScene} from './scenes/DungeonScene.js';
-import {RexHudScene} from './scenes/RexHudScene.js';
+import {rexHudEnabled} from './preview-rex-hud.js';
 import './typography.css';
 import './style.css';
 import {initBoneIcons} from './preview-bone-icons.js';
@@ -16,6 +16,9 @@ initPreviewPwa();
 initBoneIcons(document);
 const immersive=initImmersiveLayout();
 const menuMotion=initPreviewMenuMotion({document,window,gsap});
+async function boot(){
+const scenes=[BootScene,DungeonScene];
+if(rexHudEnabled(location.search)){const {RexHudScene}=await import('./scenes/RexHudScene.js');scenes.push(RexHudScene);}
 const game=new Phaser.Game({
   type:new URLSearchParams(location.search).get('renderer')==='canvas'?Phaser.CANVAS:Phaser.AUTO,
   parent:'phaser-canvas',
@@ -24,6 +27,9 @@ const game=new Phaser.Game({
   backgroundColor:'#0b0c11',
   render:{pixelArt:true,antialias:false},
   scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},
-  scene:[BootScene,DungeonScene,RexHudScene]
+  scene:scenes
 });
 window.addEventListener('pagehide',()=>{immersive.destroy();menuMotion.destroy();game.destroy(true);},{once:true});
+
+}
+void boot();
