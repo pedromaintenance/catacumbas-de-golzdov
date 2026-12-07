@@ -1,3 +1,4 @@
+import {packCanGain} from './preview-pack.js';
 /* P6E.2b — deterministic, explicit room encounters; no RNG or turn simulation. */
 import {annotatePoliticalChoices,decisionConsequences} from './preview-politics.js';
 import {voiceEnabled,voiceProjection,resolveVoice,voiceTerminalAllowed} from './preview-voices.js';
@@ -63,7 +64,7 @@ export function roomEventChoices(run){
  const ink=inkProjection(run);if(ink)return annotatePoliticalChoices(run,d.id,ink.choices);
  return [...d.options.map(o=>{
   const actual=Object.fromEntries(Object.entries(o.benefit).map(([k,n])=>[k,gain(run.hero,k,n)]));
-  const available=canPay(run.hero,o.cost)&&Object.values(actual).some(n=>n>0);
+  const available=canPay(run.hero,o.cost)&&packCanGain(run.hero,(actual.potions||0)-(o.cost.potions||0))&&Object.values(actual).some(n=>n>0);
   return {type:'ROOM_EVENT_CHOOSE',id:o.id,title:o.title,desc:describe(o.cost,'−')+' → '+describe(actual,'+')+(available?'':' · Indisponível (recursos insuficientes ou benefício cheio).'),available};
  }),...(d.id==='broken-oath'&&run.guardianVersion===1&&run.floor>=2&&run.floor<=4&&!run.guardianOutcome?[{type:'ROOM_EVENT_CHOOSE',id:'challenge',title:'Desafiar '+GUARDIAN_NAME,desc:'Invoca um adversário opcional. Vitória: '+GUARDIAN_REWARD.xp+' XP e '+GUARDIAN_REWARD.gold+' âmbar. Ataques anunciados; pode fugir. '+(guardianSpawn(run)?'':'Sem espaço seguro para invocar.'),available:!!guardianSpawn(run)}]:[]),{type:'ROOM_EVENT_SKIP',title:'Recusar e seguir',desc:'Nenhum custo ou ganho. Encerra o encontro neste estrato.',available:true}];
 }
@@ -91,6 +92,7 @@ function resolveRoomEventBase(run,choice){
   if(!o)return {status:'invalid-room-event-choice'};
   const hero=run.hero;
   if(!canPay(hero,o.cost))return {status:'room-event-insufficient'};
+  if(!packCanGain(hero,(o.benefit.potions||0)-(o.cost.potions||0)))return {status:'room-event-full'};
   const benefits=Object.entries(o.benefit).map(([k,n])=>[k,gain(hero,k,n)]);
   if(!benefits.some(([,n])=>n>0))return {status:'room-event-full'};
   for(const [k,n] of Object.entries(o.cost))hero[k]-=n;

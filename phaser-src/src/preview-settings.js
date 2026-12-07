@@ -25,13 +25,14 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  const focus=node=>node?.focus?.({preventScroll:true});
  const reset=()=>{menu.hidden=false;confirm.hidden=true;if(inventory)inventory.hidden=true;dialog.classList.remove('inventory-open');if(title)title.textContent='Configurações';};
  const selectInventory=tab=>{for(const b of inventory?.querySelectorAll('[data-inventory-tab]')||[])b.setAttribute('aria-pressed',String(b.dataset.inventoryTab===tab));onInventoryTab(tab);};
- const openInventory=()=>{if(!inventory)return;menu.hidden=true;confirm.hidden=true;inventory.hidden=false;dialog.classList.add('inventory-open');if(title)title.textContent='O Inventário dos Mortos';selectInventory('character');focus(inventory.querySelector('[data-inventory-tab="character"]'));};
+ const openInventory=(tab='character')=>{if(!inventory)return;menu.hidden=true;confirm.hidden=true;inventory.hidden=false;dialog.classList.add('inventory-open');if(title)title.textContent='O Inventário dos Mortos';selectInventory(tab);focus(inventory.querySelector('[data-inventory-tab="'+tab+'"]'));};
  const backInventory=()=>{reset();focus(inventoryButton);};
  const show=()=>{
   if(dialog.open)return;
   destination=null;reset();syncFx();syncAudio();dialog.showModal();
   toggle.setAttribute('aria-expanded','true');onOpen();focus(resume);
  };
+ const showInventory=(tab='character')=>{if(!dialog.open)show();openInventory(tab);};
  const close=()=>{if(dialog.open)dialog.close();};
  const onClose=()=>{
   if(dialog.open)return;
@@ -48,7 +49,9 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  listen(music,'click',()=>{const p=getAudio();onAudioChange({...p,music:nextVolume(p.music)});syncAudio();});
  listen(mute,'click',()=>{const p=getAudio();onAudioChange({...p,muted:!p.muted});syncAudio();});
  listen(dialog,'close',onClose);
- listen(inventoryButton,'click',openInventory);
+ listen(inventoryButton,'click',()=>openInventory());
+ listen(doc.getElementById('inventory-toggle'),'click',()=>showInventory());
+ listen(doc.getElementById('item-inventory-toggle'),'click',()=>showInventory('equipment'));
  listen(inventoryBack,'click',backInventory);
  listen(inventoryResume,'click',close);
  for(const b of inventory?.querySelectorAll('[data-inventory-tab]')||[])listen(b,'click',()=>selectInventory(b.dataset.inventoryTab));
@@ -72,5 +75,5 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
   if(latch.consume(13)||latch.consume(15)){focus(buttons[(i+1)%buttons.length]);return;}
   if(latch.consume(0)&&i>=0)buttons[i].click();
  };
- return {get open(){return dialog.open;},show,close,pad,destroy(){close();for(const [el,type,fn] of listeners)el.removeEventListener(type,fn);}};
+ return {get open(){return dialog.open;},show,showInventory,close,pad,destroy(){close();for(const [el,type,fn] of listeners)el.removeEventListener(type,fn);}};
 }

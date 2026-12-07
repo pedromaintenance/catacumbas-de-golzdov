@@ -11,6 +11,7 @@ import {scribeStep,finishScribe,SCRIBE_PATTERNS} from './preview-scribe.js';
 import {EXTRA_ENDING_COPY} from './preview-conditional-endings.js';
 import {applyStartingLoadout} from './preview-loadouts.js';
 import {initContract} from './preview-contracts.js';
+import {packEnabled,packCanGain,canDiscardPack} from './preview-pack.js';
 import {isGuardian,guardianStep,guardianDefinitions,finishGuardian,abandonGuardian,GUARDIAN_NAME} from './preview-guardian.js';
 import {assignFloorElite,eliteIncoming,eliteOutgoing,eliteDeath,eliteRewardDefinitions} from './preview-elites.js';
 import {executeTacticalAction} from './preview-tactics.js';
@@ -28,7 +29,7 @@ import '../../relic-effects.js';
 import {createPreviewWorld,ENEMIES,WIDTH,HEIGHT} from './world.js';
 import {PREVIEW_CLASSES} from './preview-classes.js';
 import {beginPreviewLevelUp,choosePreviewTalent} from './preview-talents.js';
-import {PREVIEW_RELICS,ensurePreviewRelicOffer,resolvePreviewRelicChoice} from './preview-relics.js';
+import {PREVIEW_RELICS,ensurePreviewRelicOffer,resolvePreviewRelicChoice,discardPreviewRelic,relicById} from './preview-relics.js';
 import {buyPreviewShopGood,shopGood} from './preview-shop.js';
 import {beginPreviewFinalDecision,choosePreviewEnding,normalizePreviewEnding} from './preview-endings.js';
 const host=typeof window!=='undefined'?window:globalThis;
@@ -36,6 +37,7 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
+ if(options.pack===true)options={...options,contracts:true};
  if(options.contracts===true)options={...options,loadouts:true};
  if(options.loadouts===true)options={...options,legacy:true};
  if(options.legacy===true)options={...options,endings:true};
@@ -64,6 +66,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.endings===true)run.endingsVersion=1;
  if(options.legacy===true)run.legacyVersion=1;
  if(options.loadouts===true)applyStartingLoadout(run,options.loadout??'standard',options.legacyMeta??{});
+ if(options.pack===true)run.hero.packVersion=1;
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -298,6 +301,7 @@ function stepWorld(run,events){
 function collectAtPlayer(run,events){
  const item=run.items.find(i=>i.x===run.hero.x&&i.y===run.hero.y);
  if(!item)return false;
+ if(item.kind==='potion'&&!packCanGain(run.hero)){note(run,'Mochila cheia: a poção permanece no chão. Use ou descarte um item e interaja novamente.',events);return false;}
  const result=host.GolzdovActions.dispatch(run,{
   type:'COLLECT',hasRelicOffers:host.GolzdovRelicOffers.available(PREVIEW_RELICS,run.hero).length>0
  });
@@ -341,6 +345,12 @@ export function previewAction(run,action){
   return {status:'ending-chosen',consumesTurn:false,events};
  }
  if(normalizePreviewOutcome(run)||run.over)return {status:'inactive',consumesTurn:false,events};
+ if(type==='PACK_DISCARD'){
+  if(!canDiscardPack(run))return {status:'pack-discard-unavailable',consumesTurn:false,events};
+  const p=run.hero,id=action.id;
+  if(id==='potion'&&p.potions>0)p.potions--;else if(!discardPreviewRelic(p,id))return {status:'pack-invalid-item',consumesTurn:false,events};
+  note(run,(id==='potion'?'Uma poção':relicById(id).name)+' descartada permanentemente.',events);return {status:'pack-discarded',consumesTurn:false,events};
+ }
  if(run.pendingRoomEvent&&type!=='ROOM_EVENT_CHOOSE'&&type!=='ROOM_EVENT_SKIP')return {status:'room-event-choice-required',consumesTurn:false,events};
  if(type==='CHOOSE_TALENT'){
   const picked=choosePreviewTalent(run,action.talentId);
@@ -355,7 +365,7 @@ export function previewAction(run,action){
   if(out.status==='relic-equipped'){
    events.push({type:'arcane-relic',trigger:'equip',x:run.hero.x,y:run.hero.y});
    note(run,out.relic.name+' equipada.'+(out.cost?' ◈ '+out.cost+' pagos.':'')+
-    (out.removed.length?' Substituídas: '+out.removed.join(', ')+'.':''),events);
+    (out.removed.length?' Substituídas: '+out.removed.join(', ')+'.':'')+(out.removedPotions?' Poções descartadas: '+out.removedPotions+'.':''),events);
    for(const synergy of out.synergies)note(run,'Sinergia: '+synergy.name+'.',events);
   }else if(out.status==='relic-skipped')note(run,'Você abandona o relicário.',events);
   return {status:out.status,consumesTurn:false,events};
@@ -397,6 +407,7 @@ export function previewAction(run,action){
  if(type==='SHOP_BUY'){
   const out=buyPreviewShopGood(run,action.id);
   if(out.status==='shop-bought')note(run,'Compra: '+out.good.name+'. ◈ '+out.good.cost+' pagos.',events);
+  if(out.status==='pack-full')note(run,'Mochila cheia. Nenhum âmbar foi gasto.',events);
   return {status:out.status,consumesTurn:false,events};
  }
  if(type==='SHOP_RELIC'){

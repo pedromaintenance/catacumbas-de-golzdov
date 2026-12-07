@@ -965,3 +965,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 ## P6G.3 — Os Contratos da Resistência (candidata)
 - [x] Cinco missões voluntárias, prioridade procedural com fallback, diário e Crônicas, sem vantagem vertical; opt-in `?authored=16`.
 - [x] Testes de 300 mapas livres e 500 trajetórias controladas, efeitos e backup. CI, smoke e homologação pendentes. Ver [P6G3_CONTRACTS.md](P6G3_CONTRACTS.md).
+
+## Feedback de playtest — Ficha e inventário
+- [x] Acesso direto, mapa com marcos conhecidos, comparação de relíquias com efeitos e sinergias. Ver [PLAYTEST_INVENTORY.md](PLAYTEST_INVENTORY.md).
+- [x] Mochila piloto compartilhada em `?authored=17`, oito espaços, coleta/compra/decisões e substituição com poções, descarte manual e grade.
+- [ ] CI, smoke, balanceamento e novos tipos de itens. Suspende P6G.4 até consolidar a interação.
