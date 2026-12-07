@@ -5,3 +5,5 @@ QA: 60 mapas equivalentes à mochila, compra, troca, retorno, turno, capacidade,
 Segundo commit: compatibilidade de equipamento calculada sem bônus de relíquias removíveis; smoke de compra, troca e pergaminho offline em fixture de mercador. CI pendente.
 
 Ajuste mobile: convite de instalação e fullscreen por gesto, ativados no playtest publicado por data-mobile-launch=1, ou em desenvolvimento por ?mobileLaunch=1. Manifesto fullscreen é transformação isolada da publicação; fonte geral mantém standalone. Testes focados incluídos; sem alterações de save.
+
+Feedback mobile: HUD de viewport fixo, controles laterais 2×3, acesso direto a mapa/diário/mochila, navegação explícita por páginas nos painéis, sem scroll do documento. Ativado no playtest dedicado ou ?mobileLaunch=1 em dispositivo touch. QA específico em scripts/qa-mobile-hud.cjs. Sem mudanças de estado de jogo.
