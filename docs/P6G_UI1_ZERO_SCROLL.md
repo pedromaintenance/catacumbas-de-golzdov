@@ -6,3 +6,5 @@ Viewport fixa desktop/mobile; atalhos mapa/diário; inventário de até 1480×10
 Não é homologação zero-scroll universal: conteúdo individual maior que a página é marcado data-page-oversize e ainda precisa de divisão semântica. Crônicas/ajuda/backup aninhados, comparação muito extensa, textos de desfecho e controles/foco completos são escopo P6G.UI.2; não declarar resolvidos. Candidata não substitui a rota existente antes de UI.QA. 
 ## Gates
 Unitários: agrupamento de linhas, projeção de slots. Smoke em 8 viewports (1920×1080,1366×768,2560×1440,1024×768,844×390,640×280,568×260,360×640), mapa/atalhos no viewport, 8 slots visíveis, dimensão modal desktop, inspeção, save intacto, diário paginado, scroll documento zero. Capturas/JSON se QA_REPORT_DIR. CI pendente. Próximo P6G.UI.2 — O Espelho dos Mortos; depois UI.QA e P6G.3c.
+
+Revalidação: CI 47942578262 falhou na asserção imediata de remoção do pager ao retornar à mochila (1 elemento ainda presente antes do frame de atualização). Smoke aguarda a remoção efetiva, sem dispensar a asserção; registra cada viewport aprovado. Publicação experimental em rota independente, condicionada à matriz específica.

@@ -27,11 +27,11 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await p.locator('[data-inventory-tab="journal"]').click();await p.waitForSelector('#inventory-content.game-page-root');
   const next=p.locator('#inventory-content + .game-pager button').last();
   if(await next.isVisible()&&await next.isEnabled()){const a=await p.locator('#inventory-content > :not(.game-offpage)').allTextContents();await next.click();const b=await p.locator('#inventory-content > :not(.game-offpage)').allTextContents();assert.notDeepEqual(a,b);assert.equal(await p.locator('#inventory-content').evaluate(e=>e.scrollTop),0);}
-  await p.locator('[data-inventory-tab="equipment"]').click();await p.waitForSelector('#inventory-content[data-contextual="1"]');assert.equal(await p.locator('.pack-slot:visible').count(),8);assert.equal(await p.locator('#inventory-content + .game-pager').count(),0);
+  await p.locator('[data-inventory-tab="equipment"]').click();await p.waitForSelector('#inventory-content[data-contextual="1"]');assert.equal(await p.locator('.pack-slot:visible').count(),8);await p.waitForFunction(()=>!document.querySelector('#inventory-content + .game-pager'));
   await p.locator('#inventory-resume').click();
   const v=await p.evaluate(()=>({x:scrollX,y:scrollY,w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight}));
   assert.ok(v.x===0&&v.y===0&&v.sw<=v.w+1&&v.sh<=v.h+1,JSON.stringify(v));assert.deepEqual(errors,[]);
-  results.push({width,height,slots:8,unchangedSave:true,documentScroll:0});await ctx.close();
+  results.push({width,height,slots:8,unchangedSave:true,documentScroll:0});console.log('ZERO_SCROLL_VIEWPORT_OK',width,height);await ctx.close();
  }
  console.log('ZERO_SCROLL_INVENTORY_OK',JSON.stringify(results));if(process.env.QA_REPORT_DIR)fs.writeFileSync(path.join(process.env.QA_REPORT_DIR,'zero-scroll.json'),JSON.stringify(results,null,2));
  }finally{await browser.close();}
