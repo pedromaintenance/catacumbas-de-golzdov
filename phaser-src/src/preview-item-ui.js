@@ -17,9 +17,15 @@ export class PreviewItemUI{
    if(button&&this.list?.contains(button))
     this.choose(Number(button.dataset.previewInteraction));
   };
+  this.onFocus=event=>{
+   if(!this.scene.run?.pendingRoomEvent)return;
+   const button=event.target.closest('button[data-preview-interaction]');
+   if(button&&this.list?.contains(button)&&!button.disabled){this.selection=Number(button.dataset.previewInteraction);this.highlight();}
+  };
+  this.list?.addEventListener('focusin',this.onFocus);
   this.list?.addEventListener('click',this.onClick);
  }
- destroy(){this.list?.removeEventListener('click',this.onClick);}
+ destroy(){this.list?.removeEventListener('click',this.onClick);this.list?.removeEventListener('focusin',this.onFocus);}
  active(){
   const run=this.scene.run;
   return !!(run?.pendingRelicOffer||run?.pendingShrineChoice||run?.pendingShop||run?.pendingStairs||run?.pendingRoomEvent);
@@ -107,7 +113,7 @@ export class PreviewItemUI{
    const button=document.createElement('button');
    button.type='button';button.className='item-card';
    button.dataset.previewInteraction=String(i);
-   if(item.available===false)button.setAttribute('aria-disabled','true');
+   if(item.available===false){button.disabled=true;button.setAttribute('aria-disabled','true');}
    const strong=document.createElement('strong');
    setBoneLabel(strong,itemBoneIcon(item),item.title.replace(/^[✚♥✧⚔◆✥×←↓◈] /u,''));
    const summary=document.createElement('span');summary.textContent=item.desc;
@@ -125,8 +131,9 @@ export class PreviewItemUI{
    }
    button.append(strong,summary,number);this.list.append(button);
   }
+  if(encounter)this.selection=Math.max(0,items.findIndex(item=>item.available!==false));
   this.highlight();
-  this.list.querySelector('button')?.focus({preventScroll:true});
+  this.list.children[this.selection]?.focus({preventScroll:true});
  }
  highlight(){
   for(const [i,button] of [...(this.list?.children||[])].entries()){
@@ -139,8 +146,12 @@ export class PreviewItemUI{
  move(delta,fromGamepad=false){
   if(!this.items.length)return;
   this.gamepadNavigation=fromGamepad;
-  this.selection=(this.selection+delta+this.items.length)%this.items.length;
+  for(let n=0;n<this.items.length;n++){
+   this.selection=(this.selection+delta+this.items.length)%this.items.length;
+   if(this.items[this.selection].available!==false)break;
+  }
   this.highlight();
+  if(this.scene.run?.pendingRoomEvent&&!fromGamepad)this.list.children[this.selection]?.focus({preventScroll:true});
   this.gamepadNavigation=false;
  }
  choose(index){

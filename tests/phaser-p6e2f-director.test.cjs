@@ -1,6 +1,8 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const load=async()=>({...await import('../phaser-src/src/preview-director.js'),...await import('../phaser-src/src/preview-engine.js'),...await import('../phaser-src/src/preview-authored.js'),...await import('../phaser-src/src/preview-save.js'),...await import('../phaser-src/src/preview-backup.js'),...await import('../phaser-src/src/preview-talents.js'),...await import('../phaser-src/src/preview-classes.js')});
+const fs=require('node:fs'),path=require('node:path');
+function evidence(name,data){if(process.env.QA_REPORT_DIR){fs.mkdirSync(process.env.QA_REPORT_DIR,{recursive:true});fs.writeFileSync(path.join(process.env.QA_REPORT_DIR,name+'.json'),JSON.stringify(data,null,2)+'\n');}}
 const d=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 test('P6E.2f: 1000 directed floors, deterministic budgets, safe placement and unchanged original RNG',async()=>{
  const m=await load();const stats={floors:0,rooms:0,arenas:0,eligible:0,removed:0,moved:0,elites:0,converted:0};
@@ -23,7 +25,7 @@ test('P6E.2f: 1000 directed floors, deterministic budgets, safe placement and un
   const snap=structuredClone(a);assert.equal(m.directFloor(a),null);assert.deepEqual(a,snap);
   stats.floors++;stats.rooms+=Number(!!h.room);stats.eligible+=Number(f>=2&&f<=4);stats.arenas+=Number(h.room==='bone-arena'&&f>=2&&f<=4);stats.removed+=h.removed;stats.moved+=h.moved;stats.elites+=Number(!!h.elite);stats.converted+=Number(h.supplyConverted);
  }
- assert.ok(stats.arenas>0&&stats.rooms>0);console.log('P6E.2f generation:',JSON.stringify(stats));
+ assert.ok(stats.arenas>0&&stats.rooms>0);console.log('P6E.2f generation:',JSON.stringify(stats));evidence('p6e-generation',stats);
 });
 test('P6E.2f: actual descent, backup, invalid report and previous modes',async()=>{
  const m=await load(),r=m.initialPreviewRun(42,1,'vigia',{director:true});
@@ -73,12 +75,19 @@ function duel(m,cls,talents,seed,scenario){
 test('P6E.2f: 9 two-talent builds × 2 controlled encounters × 12 seeds, deterministic outcomes',async()=>{
  const m=await load(),rows=[];
  for(const [cls,ts] of Object.entries(m.PREVIEW_CLASS_TALENTS))for(const [i,j] of [[0,1],[0,2],[1,2]]){
-  const ids=[ts[i].id,ts[j].id],row={cls,ids,win:0,death:0,timeout:0,turns:0};
+  const ids=[ts[i].id,ts[j].id],row={cls,ids,win:0,death:0,timeout:0,turns:0,scenarios:{elite:{win:0,death:0,timeout:0},mixed:{win:0,death:0,timeout:0}}};
   for(let seed=1;seed<=12;seed++)for(const scenario of ['elite','mixed']){
    const result=duel(m,cls,ids,seed,scenario);assert.deepEqual(result,duel(m,cls,ids,seed,scenario));
-   row[result.outcome]++;row.turns+=result.turn;assert.ok(result.hp>=0);
+   row[result.outcome]++;row.scenarios[scenario][result.outcome]++;row.turns+=result.turn;assert.ok(result.hp>=0);
   }
   assert.equal(row.win+row.death+row.timeout,24);rows.push(row);
  }
- assert.equal(rows.length,9);console.log('P6E.2f controlled build matrix:',JSON.stringify(rows));
+ assert.equal(rows.length,9);console.log('P6E.2f controlled build matrix:',JSON.stringify(rows));evidence('p6e-build-matrix',{kind:'controlled-duels-not-natural-campaigns',seeds:12,scenarios:['elite','mixed'],rows});
+});
+
+test('P6E.QA: arena before eligible floors does not consume guardian priority',async()=>{
+ const m=await load(),ids=m.AUTHORED_IDS;
+ assert.notEqual(m.directorRoomOrder(1,null,[],ids)[0],'bone-arena');
+ assert.equal(m.directorRoomOrder(2,null,[{floor:1,room:'bone-arena'}],ids)[0],'bone-arena');
+ assert.notEqual(m.directorRoomOrder(3,{status:'defeated'},[{floor:2,room:'bone-arena'}],ids)[0],'bone-arena');
 });

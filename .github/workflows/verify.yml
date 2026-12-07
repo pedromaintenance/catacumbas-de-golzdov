@@ -74,8 +74,15 @@ jobs:
           node --check scripts/generate-vigia-atlas.cjs
           node --check scripts/generate-class-atlases.cjs
           node --check phaser-src/src/preview-terrain.js
+          node --check phaser-src/src/preview-authored.js
+          node --check phaser-src/src/preview-room-events.js
+          node --check phaser-src/src/preview-tactics.js
+          node --check phaser-src/src/preview-elites.js
+          node --check phaser-src/src/preview-guardian.js
+          node --check phaser-src/src/preview-director.js
+          node --check scripts/qa-catacumbas-vivas.cjs
       - name: Testar RNG, saves, cache e geração de mapas
-        run: node --test tests/*.test.cjs
+        run: QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node --test tests/*.test.cjs
 
       - name: Instalar Phaser/Vite para validar o preview jogável P2B
         run: npm ci --prefix phaser-src --no-audit --no-fund
@@ -97,6 +104,7 @@ jobs:
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" node scripts/qa-rexui.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-performance.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" node scripts/qa-pwa-upgrade.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-catacumbas-vivas.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" AXE_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/axe-core/axe.min.js" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-evidence.cjs
       - name: Arquivar evidências do Crivo dos Ossos
         if: always()
