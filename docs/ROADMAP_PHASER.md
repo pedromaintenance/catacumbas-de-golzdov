@@ -871,3 +871,10 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] SW não força ativação de atualização, HTML da build ativa acompanha chunks em cache; aviso para fechar todas as abas. Teste Chromium de duas versões reduzidas usando o template real (aba antiga, espera, fechamento, v2 offline); primeira migração a partir do SW antigo e atualização entre builds completas ainda requerem teste.
 - [x] Testes unitários e Chromium de download, rejeição, cancelamento, confirmação e recuperação. Sem novas dependências.
 - [ ] CI final; atualização real entre versões SW, runs naturais das três classes, hardware, triagem de acessibilidade e revisão do candidato. Não promover rota principal, não criar release oficial sem decisão explícita. Próximo: P6E.1 após resolver gates de lançamento.
+
+
+## P6E.1 — A Arquitetura dos Ossos (candidata experimental)
+- [x] Comparar Tiled/LDtk; Tiled apenas como editor de dados JSON próprios, sem biblioteca de runtime.
+- [x] Sala piloto Câmara dos Ecos Sepultados, opt-in `?authored=1` em nova expedição, fallback seguro, sem alterar gerador clássico, RNG ou chaves de save.
+- [x] Implementar testes de 1.000 casos seed/estrato e round-trip de backup; execução CI ainda a confirmar.
+- [ ] Revisar CI, reexportação Tiled, smoke offline específico e playtest; não promover automaticamente. Base P6D.5 ainda em PR #67. Ver [P6E1_ARCHITECTURE.md](P6E1_ARCHITECTURE.md).

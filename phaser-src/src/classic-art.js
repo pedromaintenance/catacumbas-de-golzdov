@@ -1,4 +1,5 @@
 import {drawObject} from './preview-objects.js';
+import {paintAuthoredDecor} from './preview-authored.js';
 /* P3 visual: fórmulas de pixels e paletas diretamente adaptadas do
  * renderer Canvas legado (index.html / build 1.3.6). Não altera regras,
  * RNG de simulação ou saves. A composição visual é consumida pelo Phaser.
@@ -40,6 +41,7 @@ export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=fals
     }else if(run.map[key]===1)drawFloor(c,run.floor,x*tile,y*tile,tile,x,y,theme,vis);
     else drawWall(c,run.floor,x*tile,y*tile,tile,x,y,theme,vis);
   }
+  paintAuthoredDecor(c,run,visible,tile);
   // Terrain only: sprites, status markers and HP bars are drawn after light.
   if(lighting)paintAtmosphere(c,lightPlan(run,visible,width,height),width,height,tile);
   let objectCount=0;
