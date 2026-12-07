@@ -3,7 +3,7 @@ import {mobileLaunchEnabled} from './preview-pwa.js';
 export function initMobileHud(win=window,doc=document){
  if(!mobileLaunchEnabled(win,doc))return {destroy(){}};
  const root=doc.documentElement;root.dataset.mobileHud='1';
- const app=doc.getElementById('game-app'), listeners=[],observers=[],bars=[];
+ const listeners=[],observers=[],bars=[];
  const listen=(el,type,fn)=>{el?.addEventListener(type,fn);listeners.push([el,type,fn]);};
  const viewport=()=>{const h=win.visualViewport?.height||win.innerHeight;root.style.setProperty('--game-height',Math.floor(h)+'px');};
  viewport();listen(win,'resize',viewport);listen(win.visualViewport,'resize',viewport);listen(doc,'fullscreenchange',viewport);
@@ -20,16 +20,19 @@ export function initMobileHud(win=window,doc=document){
   let content=null;
   const update=()=>{
    const el=active();if(!el){bar.hidden=true;return;}
+   if(bar.hidden)bar.hidden=false;
    if(content!==el){content?.removeEventListener('scroll',update);content=el;content.addEventListener('scroll',update,{passive:true});}
    const max=Math.max(0,el.scrollHeight-el.clientHeight),step=Math.max(1,el.clientHeight-20);
    prev.disabled=el.scrollTop<=2;next.disabled=el.scrollTop>=max-2;
-   label.textContent='PÁGINA '+(Math.min(Math.ceil(max/step),Math.ceil(el.scrollTop/step))+1)+' / '+(Math.ceil(max/step)+1);
+   const text='PÁGINA '+(Math.min(Math.ceil(max/step),Math.ceil(el.scrollTop/step))+1)+' / '+(Math.ceil(max/step)+1);
+   if(label.textContent!==text)label.textContent=text;
    // Keep reserved footer height stable, including on short panels.
    bar.dataset.needed=String(max>2);
   };
   const turn=delta=>{const el=active();if(el){el.scrollTop+=delta*Math.max(1,el.clientHeight-20);update();}};
   listen(prev,'click',()=>turn(-1));listen(next,'click',()=>turn(1));
-  const observer=new win.MutationObserver(()=>{win.requestAnimationFrame(update);});
+  let queued=false;
+  const observer=new win.MutationObserver(()=>{if(!queued){queued=true;win.requestAnimationFrame(()=>{queued=false;update();});}});
   observer.observe(host,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','open','data-inventory-tab']});observers.push(observer);
   const ro=new win.ResizeObserver(update);ro.observe(host);observers.push(ro);
   listen(win,'resize',update);win.requestAnimationFrame(update);

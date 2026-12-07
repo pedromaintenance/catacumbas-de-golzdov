@@ -674,3 +674,7 @@ html[data-mobile-hud="1"] .mobile-pager button:disabled{opacity:.4}
  html[data-mobile-hud="1"] .item-options{grid-template-columns:repeat(3,minmax(0,1fr))}
  html[data-mobile-hud="1"] .inventory-stats{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+
+/* Keep focus from scrolling the entire viewport; panel footers remain separate. */
+html[data-mobile-hud="1"] .mobile-pager{touch-action:manipulation}
+html[data-mobile-hud="1"] .view-tools button{touch-action:manipulation}
