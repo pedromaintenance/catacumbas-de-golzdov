@@ -198,6 +198,7 @@ export class DungeonScene extends Phaser.Scene{
   }
   if(loadoutsOptIn(location.search)){
    const grid=document.querySelector('.class-cards');
+   grid?.querySelectorAll('[data-loadout]').forEach(card=>card.remove());
    for(const d of loadoutOptions(readPreviewHistory(storage())).slice(3)){
     const card=document.createElement('button');card.type='button';card.className='class-card loadout-card';card.dataset.previewClass=d.classId;card.dataset.loadout=d.id;
     const title=document.createElement('strong'),cls=document.createElement('small'),stats=document.createElement('span'),equipment=document.createElement('em'),delta=document.createElement('span'),status=document.createElement('b');
