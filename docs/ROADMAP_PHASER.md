@@ -915,3 +915,5 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Revisar cadeia #67–74 sem promoção automática; corrigir prioridade da arena fora dos estratos elegíveis e foco/seleção de escolhas indisponíveis no modal.
 - [x] Exportar relatórios estruturados de geração e matriz de duelos no artefato de QA; ampliar sintaxe e smoke Chromium para `?authored=7`, recusa por teclado, invocação por toque e recarga offline de escolha/aviso.
 - [ ] CI desta candidata, leitura dos resultados, campanhas naturais, Tiled GUI, hardware, acessibilidade e decisão de integração/publicação. Ver [P6E_QA_BONE_JUDGMENT.md](P6E_QA_BONE_JUDGMENT.md).
+
+- [x] Baseline #74 recuperada do CI 47750591241: 290/290 testes, Chromium aprovado; 971 salas/1.000 estratos, 1.856 inimigos reposicionados, zero removidos, 800 elites, 237 arenas/600 estratos elegíveis, 216/216 vitórias controladas. Valores da versão anterior às correções P6E.QA, não homologação de equilíbrio.

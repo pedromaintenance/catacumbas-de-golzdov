@@ -1,0 +1,121 @@
+{
+  "source": {
+    "run": 47750591241,
+    "job": 146402269702,
+    "commit": "9e6cced593c2a9d9215eb3b7635f2ff1e1ad4fd2",
+    "tests": 290,
+    "fail": 0
+  },
+  "scope": "isolated floors and controlled duels, before P6E.QA changes",
+  "generation": {
+    "floors": 1000,
+    "rooms": 971,
+    "arenas": 237,
+    "eligible": 600,
+    "removed": 0,
+    "moved": 1856,
+    "elites": 800,
+    "converted": 19
+  },
+  "builds": [
+    {
+      "cls": "vigia",
+      "ids": [
+        "v_muralha",
+        "v_runa"
+      ],
+      "win": 24,
+      "death": 0,
+      "timeout": 0,
+      "turns": 167
+    },
+    {
+      "cls": "vigia",
+      "ids": [
+        "v_muralha",
+        "v_juramento"
+      ],
+      "win": 24,
+      "death": 0,
+      "timeout": 0,
+      "turns": 193
+    },
+    {
+      "cls": "vigia",
+      "ids": [
+        "v_runa",
+        "v_juramento"
+      ],
+      "win": 24,
+      "death": 0,
+      "timeout": 0,
+      "turns": 167
+    },
+    {
+      "cls": "arcanista",
+      "ids": [
+        "a_ricochete",
+        "a_faminto"
+      ],
+      "win": 24,
+      "death": 0,
+      "timeout": 0,
+      "turns": 91
+    },
+    {
+      "cls": "arcanista",
+      "ids": [
+        "a_ricochete",
+        "a_sonho"
+      ],
+      "win": 24,
+      "death": 0,
+      "timeout": 0,
+      "turns": 91
+    },
+    {
+      "cls": "arcanista",
+      "ids": [
+        "a_faminto",
+        "a_sonho"
+      ],
+      "win": 24,
+      "death": 0,
+      "timeout": 0,
+      "turns": 91
+    },
+    {
+      "cls": "errante",
+      "ids": [
+        "e_predador",
+        "e_drenante"
+      ],
+      "win": 24,
+      "death": 0,
+      "timeout": 0,
+      "turns": 107
+    },
+    {
+      "cls": "errante",
+      "ids": [
+        "e_predador",
+        "e_tiro"
+      ],
+      "win": 24,
+      "death": 0,
+      "timeout": 0,
+      "turns": 97
+    },
+    {
+      "cls": "errante",
+      "ids": [
+        "e_drenante",
+        "e_tiro"
+      ],
+      "win": 24,
+      "death": 0,
+      "timeout": 0,
+      "turns": 97
+    }
+  ]
+}
