@@ -1,6 +1,7 @@
 import {drawObject} from './preview-objects.js';
 import {eliteInfo} from './preview-elites.js';
 import {isGuardian,guardianWarnings} from './preview-guardian.js';
+import {scribeWarnings,isReactiveScribe,SCRIBE_PATTERNS} from './preview-scribe.js';
 import {paintAuthoredDecor} from './preview-authored.js';
 /* P3 visual: fórmulas de pixels e paletas diretamente adaptadas do
  * renderer Canvas legado (index.html / build 1.3.6). Não altera regras,
@@ -51,6 +52,11 @@ export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=fals
     c.strokeStyle='#ffb08a';c.lineWidth=2;c.strokeRect(p.x*tile+2,p.y*tile+2,tile-4,tile-4);
     c.restore();
   }
+  for(const p of scribeWarnings(run,visible)){
+    c.save();c.fillStyle='#af4a7666';c.fillRect(p.x*tile,p.y*tile,tile,tile);
+    c.strokeStyle=SCRIBE_PATTERNS[run.scribeState.warning.pattern].color;c.lineWidth=2;c.strokeRect(p.x*tile+2,p.y*tile+2,tile-4,tile-4);
+    c.restore();
+  }
   let objectCount=0;
   const pin=(point,symbol,color,kind)=>{
     if(!point||!visible.has(cell(point.x,point.y,width)))return;
@@ -78,6 +84,7 @@ export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=fals
     // lookup inteiro de visibilidade, que nunca as desenhava. O inimigo
     // já passou pelo filtro visible: desenhar os sinais aqui é seguro.
     const marks=[];
+    if(isReactiveScribe(run,e)&&run.scribeState?.warning?.turn===run.turn)marks.push(['!','#ff9bbb']);
     if(guardian)marks.push([e.guardianWarning?.turn===run.turn?'!':'♜','#e9b66f']);
     if(elite)marks.push([elite.symbol,elite.color]);
     if(e.stun>0)marks.push(['✧','#eac9a0']);

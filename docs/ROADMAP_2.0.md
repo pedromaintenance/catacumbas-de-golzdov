@@ -220,3 +220,5 @@ Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-r
 **P6F.2b — As Vozes da Carcaça:** quatro encontros Ink interconectados por memória textual, 30 caminhos novos (candidata experimental). Reputação, Dívida, chefe reativo e finais ainda pendentes.
 
 **P6F.2c — A Dívida dos Vivos:** relações políticas derivadas, apoio e Dívida do Nome 0–6 com bônus/riscos e purificação (candidata experimental). Hostilidade dinâmica, contratos, chefe reativo e finais ainda pendentes.
+
+**P6F.2d — O Nome Proibido:** Escrivão reativo, padrões de duas fases, telegráficos e derivados de história, dívida e relíquias (candidata experimental). Finais originais preservados; novos desfechos pendentes.
