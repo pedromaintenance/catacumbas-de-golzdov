@@ -130,6 +130,7 @@ jobs:
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-catacumbas-vivas.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-ink-pilot.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-zero-scroll.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" node scripts/qa-spatial-gamepad.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" AXE_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/axe-core/axe.min.js" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-evidence.cjs
       - name: Arquivar evidências do Crivo dos Ossos
         if: always()

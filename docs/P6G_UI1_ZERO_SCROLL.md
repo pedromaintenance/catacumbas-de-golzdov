@@ -11,3 +11,5 @@ Revalidação: CI 47942578262 falhou na asserção imediata de remoção do page
 
 ## P6G.UI.2 — navegação espacial e interação
 LB interage durante exploração (inclusive cancela rota para executar interação); RB espera; demais mapeamentos preservados. Menus usam retângulos reais, prioridade de alinhamento e vizinho direcional, sem wrap horizontal. Cima/baixo atravessam páginas de cartões quando necessário. Seleção de classes, talentos, finais e eventos com direcional, analógico e teclado; configurações e entrada usam foco direcional. Botões bloqueados e ocultos ignorados. Nenhuma mudança de save/RNG. Testes e publicação pendentes.
+
+Smoke dedicado: controle Xbox simulado por Gamepad API, LB abre evento real do arquivo, baixo/cima alternam linhas, direita/esquerda colunas, A segurado confirma uma vez, grade 4×2 da mochila navegável, sem turno/RNG na inspeção. CI pendente.
