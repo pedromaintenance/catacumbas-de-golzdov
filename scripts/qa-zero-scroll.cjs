@@ -18,6 +18,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await bounds('#phaser-stage,#inventory-toggle,#settings-toggle');
   await p.locator('#inventory-toggle').click();await p.locator('[data-inventory-tab="equipment"]').click();
   await p.waitForSelector('#inventory-content[data-contextual="1"]');assert.equal(await p.locator('.pack-slot:visible').count(),8);await bounds('.pack-slot,#inventory-resume');
+  assert.ok(await p.locator('.context-bag').evaluate(e=>[...e.querySelectorAll('.pack-slot')].every(n=>{const a=n.getBoundingClientRect(),b=e.getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1&&a.left>=b.left-1&&a.right<=b.right+1;})));
   const size=await p.locator('#settings-dialog').boundingBox();if(!touch)assert.ok(size.width>=Math.min(width*.9,1400),JSON.stringify(size));
   const screenshot=(name)=>process.env.QA_REPORT_DIR?p.screenshot({path:path.join(process.env.QA_REPORT_DIR,name+'-'+width+'x'+height+'.png')}):Promise.resolve();
   if(process.env.QA_REPORT_DIR)fs.mkdirSync(process.env.QA_REPORT_DIR,{recursive:true});await screenshot('zero-pack');
@@ -25,7 +26,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   assert.equal(await p.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY),before);
   await p.locator('[data-inventory-tab="journal"]').click();await p.waitForSelector('#inventory-content.game-page-root');
   const next=p.locator('#inventory-content + .game-pager button').last();
-  if(await next.isVisible()&&await next.isEnabled()){await next.click();assert.equal(await p.locator('#inventory-content').evaluate(e=>e.scrollTop),0);}
+  if(await next.isVisible()&&await next.isEnabled()){const a=await p.locator('#inventory-content > :not(.game-offpage)').allTextContents();await next.click();const b=await p.locator('#inventory-content > :not(.game-offpage)').allTextContents();assert.notDeepEqual(a,b);assert.equal(await p.locator('#inventory-content').evaluate(e=>e.scrollTop),0);}
+  await p.locator('[data-inventory-tab="equipment"]').click();await p.waitForSelector('#inventory-content[data-contextual="1"]');assert.equal(await p.locator('.pack-slot:visible').count(),8);assert.equal(await p.locator('#inventory-content + .game-pager').count(),0);
   await p.locator('#inventory-resume').click();
   const v=await p.evaluate(()=>({x:scrollX,y:scrollY,w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight}));
   assert.ok(v.x===0&&v.y===0&&v.sw<=v.w+1&&v.sh<=v.h+1,JSON.stringify(v));assert.deepEqual(errors,[]);

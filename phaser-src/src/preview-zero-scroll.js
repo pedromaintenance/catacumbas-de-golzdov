@@ -37,6 +37,7 @@ export function initZeroScroll(win=window,doc=document){
   for(const s of states.values())if(!s.el.isConnected||s.el.dataset.contextual==='1'){
    s.nodes.forEach(n=>n.classList.remove('game-offpage'));s.el.classList.remove('game-page-root');s.bar.remove();states.delete(s.el);
   }
+  for(const s of states.values())if(!s.el.getClientRects().length){s.bar.hidden=true;s.signature='';}
   for(const selector of specs){
    const el=doc.querySelector(selector);if(!el||!el.getClientRects().length)continue;
    const s=states.get(el)||make(el);
@@ -45,9 +46,12 @@ export function initZeroScroll(win=window,doc=document){
    const signature=[el.clientWidth,el.clientHeight,...nodes.map(n=>n.textContent)].join('\u0001');
    const changed=signature!==s.signature||nodes.length!==s.nodes.length||nodes.some((n,i)=>n!==s.nodes[i]);
    if(!changed){
+    s.bar.hidden=s.pages.length<=1;
     if(selected&&selected!==s.selected){const p=s.pages.findIndex(v=>v.includes(selected));if(p>=0){s.page=p;paint(s);}}
     s.selected=selected;continue;
    }
+   const replaced=nodes.length>0&&!nodes.some(n=>s.nodes.includes(n));
+   if(replaced)s.page=0;
    const anchor=nodes.find(n=>n.contains(doc.activeElement))||selected||s.pages[s.page]?.[0];
    s.nodes=nodes;s.selected=selected;s.bar.hidden=false;
    for(const n of nodes)n.classList.remove('game-offpage');

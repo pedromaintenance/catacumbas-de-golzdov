@@ -90,3 +90,8 @@ html[data-zero-scroll="1"] .game-pager button:disabled{opacity:.45}
  html[data-zero-scroll="1"] .contract-picker{min-height:32px;font-size:10px;padding:4px;margin:0}
 }
 @media(max-width:620px){html[data-zero-scroll="1"] :is(.class-cards,.talent-options,.item-options,.ending-choices,#settings-menu,#entry-menu){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Ensure the inspector stays readable on compact displays; the eight slots are a separate view. */
+@media(max-height:420px){.context-inspector h3{flex:none}.context-inspector .context-desc{font-size:12px!important;line-height:1.25;margin:0!important}.context-inspector button{flex:none}.context-inspector .context-meta{margin:0!important}.context-pack>section{gap:3px}}
+html[data-zero-scroll="1"] .game-page-root:has(+.game-pager:not([hidden])){flex-shrink:1}
+html[data-zero-scroll="1"] .game-pager button:focus-visible,.context-pack button:focus-visible{outline:2px solid #f4d7a5;outline-offset:-2px}
