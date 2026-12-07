@@ -4,7 +4,7 @@ Acesse Menu principal → Saves e backups. Exportar salva JSON local; importar m
 
 A cópia local usa chave própria; um arquivo externo é a única proteção contra limpeza do navegador. Evite jogar em várias abas durante restauração; localStorage não oferece transação multi-chave nativa. O journal permite rollback de uma restauração interrompida, não garante recuperação de falhas persistentes de quota/disco. Não há autenticação, criptografia, nuvem ou anticheat. Dados omitidos (null) não apagam o progresso correspondente.
 
-Atualizações do PWA: nova instalação completa aguarda o fechamento dos clientes antigos; o HTML servido pertence ao cache ativo. A nova política protege as atualizações posteriores à sua instalação; o SW antigo ainda tem seu comportamento anterior.
+Atualizações do PWA: nova instalação completa aguarda o fechamento dos clientes antigos; o HTML servido pertence ao cache ativo. A nova política protege as atualizações posteriores à sua instalação; o SW antigo ainda tem seu comportamento anterior. Adicionado teste Chromium de duas versões reduzidas com o template real; ainda não são duas builds completas do jogo.
 
 ## Gate de release candidata (não publicada)
 - [ ] CI da revisão e publicação isolada /phaser/.

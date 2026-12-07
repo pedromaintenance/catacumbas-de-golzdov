@@ -38,3 +38,13 @@ test('P6D.5: fail safely before replacing valid save when recovery quota exhaust
  const old=s.setItem;s.setItem=(k,v)=>{if(k===m.RECOVERY_KEY)throw Error('quota');old(k,v);};
  assert.equal(m.saveWithRecovery(s,m.initialPreviewRun(88),{replace:true}),false);assert.deepEqual(m.loadPreview(s),a);
 });
+
+test('P6D.5: reopening imported turn five does not overwrite rollback snapshot',async()=>{
+ const m=await modules(),s=store(),a=m.initialPreviewRun(77),b=m.initialPreviewRun(88);b.turn=5;m.savePreview(s,a);m.restoreBackup(s,{run:b,history:null});
+ m.saveWithRecovery(s,b);assert.deepEqual(m.readRecovery(s).run,a);
+ b.turn=10;m.saveWithRecovery(s,b,{checkpointTurn:true});assert.deepEqual(m.readRecovery(s).run,b);
+});
+test('P6D.5: a malformed history does not prevent rescuing a valid run',async()=>{
+ const m=await modules(),s=store(),a=m.initialPreviewRun(77);m.savePreview(s,a);s.setItem(m.PREVIEW_HISTORY_KEY,'{');
+ assert.equal(m.checkpoint(s),true);const p=m.readRecovery(s);assert.deepEqual(p.run,a);assert.equal(p.history,null);
+});

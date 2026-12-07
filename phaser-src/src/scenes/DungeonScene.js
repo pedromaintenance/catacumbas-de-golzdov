@@ -416,7 +416,7 @@ export class DungeonScene extends Phaser.Scene{
   if(result.consumesTurn||result.events.length||[
    'relic-swap-required','relic-swap-pending','relic-back','relic-equipped',
    'relic-skipped','stairs-cancelled','descended','shrine-used','ending-chosen'
-  ].includes(result.status)){if(!saveWithRecovery(storage(),this.run))this.report('Não foi possível salvar. Exporte o progresso anterior antes de fechar.');}
+  ].includes(result.status)){if(!saveWithRecovery(storage(),this.run,{checkpointTurn:result.consumesTurn}))this.report('Não foi possível salvar. Exporte o progresso anterior antes de fechar.');}
   if(result.status==='blocked')this.report('Uma parede de ossos impede a passagem.');
   if(result.status==='out-of-range')this.report('O inimigo está fora do alcance.');
   this.draw(result.events);this.sync();

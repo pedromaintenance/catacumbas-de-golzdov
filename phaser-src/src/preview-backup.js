@@ -71,8 +71,15 @@ export function captureBackup(storage){
  const raw=JSON.stringify({game:BACKUP_FORMAT,version:BACKUP_VERSION,run:runRaw===null?null:JSON.parse(runRaw),history:historyRaw===null?null:JSON.parse(historyRaw)});
  const p=parseBackup(raw);return JSON.stringify({game:BACKUP_FORMAT,version:BACKUP_VERSION,run:p.run,history:p.history});
 }
+function captureRecoverable(storage){
+ let run=null,history=null;
+ try{const raw=read(storage,PREVIEW_SAVE_KEY);if(raw!==null){const value=JSON.parse(raw);safeTree(value);run=migrateRun(value);}}catch(_){}
+ try{const raw=read(storage,PREVIEW_HISTORY_KEY);if(raw!==null){const value=JSON.parse(raw);safeTree(value);history=strictHistory(value);}}catch(_){}
+ if(!run&&!history)fail('Nenhum dado válido para recuperação.');
+ return JSON.stringify({game:BACKUP_FORMAT,version:BACKUP_VERSION,run,history});
+}
 export function checkpoint(storage){
- try{const raw=captureBackup(storage);storage.setItem(RECOVERY_KEY,raw);return true;}catch(_){return false;}
+ try{const raw=captureRecoverable(storage);storage.setItem(RECOVERY_KEY,raw);return true;}catch(_){return false;}
 }
 export function readRecovery(storage){try{const raw=read(storage,RECOVERY_KEY);return raw?parseBackup(raw):null;}catch(_){return null;}}
 function writeRaw(s,key,raw){if(raw===null)s.removeItem(key);else s.setItem(key,raw);}
@@ -87,7 +94,7 @@ export function restoreBackup(s,payload){
  if(!recoverInterruptedRestore(s))fail('Recuperação de transação pendente falhou.');
  const previous={run:read(s,PREVIEW_SAVE_KEY),history:read(s,PREVIEW_HISTORY_KEY)};
  if(previous.run!==null||previous.history!==null){
-  let valid=null;try{valid=captureBackup(s);}catch(_){}
+  let valid=null;try{valid=captureRecoverable(s);}catch(_){}
   if(valid)s.setItem(RECOVERY_KEY,valid);
  }
  s.setItem(TX_KEY,JSON.stringify(previous));
@@ -98,11 +105,11 @@ export function restoreBackup(s,payload){
  }catch(e){if(!recoverInterruptedRestore(s))fail('Falha de armazenamento; recuperação pendente. Não limpe os dados do navegador.');throw e;}
  return p;
 }
-export function saveWithRecovery(s,run,{replace=false}={}){
+export function saveWithRecovery(s,run,{replace=false,checkpointTurn=false}={}){
  try{if(!s||read(s,TX_KEY)!==null)return false;
-  if(replace&&read(s,PREVIEW_SAVE_KEY)!==null){let old=null;try{old=captureBackup(s);}catch(_){}if(old)s.setItem(RECOVERY_KEY,old);}
+  if(replace&&read(s,PREVIEW_SAVE_KEY)!==null){let old=null;try{old=captureRecoverable(s);}catch(_){}if(old)s.setItem(RECOVERY_KEY,old);}
   if(!savePreview(s,run))return false;
-  if(!replace&&run.turn>0&&run.turn%5===0){const prior=readRecovery(s);if(prior?.run?.previewSessionId!==run.previewSessionId||prior?.run?.turn!==run.turn)checkpoint(s);}
+  if(!replace&&checkpointTurn&&run.turn>0&&run.turn%5===0){const prior=readRecovery(s);if(prior?.run?.previewSessionId!==run.previewSessionId||prior?.run?.turn!==run.turn)checkpoint(s);}
   return true;
  }catch(_){return false;}
 }
