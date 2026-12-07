@@ -947,3 +947,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 ## P6F.2e — Os Nomes que Restam (candidata)
 - [x] Três finais condicionais e epílogos derivados; Luz/Raiz preservados; opções bloqueadas explícitas, navegação teclado/toque/controle. Opt-in `?authored=13`.
 - [x] Crônicas e backups compatíveis retroativamente, testes de condições e ações reais. CI, QA narrativa 2.0 e homologação humana pendentes. Ver [P6F2E_ENDINGS.md](P6F2E_ENDINGS.md).
+
+## P6F.QA — O Julgamento dos Nomes (candidata)
+- [x] Revisão da cadeia #67–81; correção do foco no smoke do Escrivão, validação de outcome modo 13.
+- [x] Auditoria de 480 expedições narrativas controladas e matriz de 216 duelos isolados; relatórios JSON. Não são campanhas naturais.
+- [ ] CI, leitura dos indicadores, balanceamento/hardware e decisão de integração. Ver [P6F_QA_NAME_JUDGMENT.md](P6F_QA_NAME_JUDGMENT.md). Próximo P6G.1.
