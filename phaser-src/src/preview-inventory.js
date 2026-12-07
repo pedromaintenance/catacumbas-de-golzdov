@@ -1,3 +1,5 @@
+import {renderContextualPack} from './preview-context-pack.js';
+import {zeroScrollActive} from './preview-zero-scroll.js';
 import {spoilsById,spoilsEnabled,spoilActions} from './preview-spoils.js';
 /* P6D.2: read-only character journal. No simulation, storage or RNG writes. */
 import {PREVIEW_CLASSES} from './preview-classes.js';
@@ -36,7 +38,8 @@ export function inventoryProjection(run,visible){
 function node(doc,tag,text,cls){const n=doc.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
 export function renderInventory(doc,data,tab,artEnabled=true,onDiscard=null,onSpoil=null){
  const root=doc.getElementById('inventory-content');if(!root||!data||!INVENTORY_TABS.includes(tab))return;
- root.replaceChildren();root.dataset.inventoryTab=tab;root.scrollTop=0;
+ root.replaceChildren();root.dataset.inventoryTab=tab;root.scrollTop=0;delete root.dataset.contextual;
+ if(tab==='equipment'&&data.pack&&zeroScrollActive(doc)){root.dataset.contextual='1';renderContextualPack(doc,root,data,artEnabled,onDiscard,onSpoil);return;}
  const heading=t=>root.append(node(doc,'h3',t));
  const para=t=>root.append(node(doc,'p',t));
  const card=(title,desc,meta,art,rarity)=>{

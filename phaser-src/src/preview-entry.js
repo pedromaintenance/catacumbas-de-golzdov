@@ -1,3 +1,5 @@
+import {focusDirection,keyDirection} from './preview-spatial-nav.js';
+import {zeroScrollActive,visibleMenuButtons} from './preview-zero-scroll.js';
 /* P6D.3 — entry presentation. No run writes or RNG. */
 import {PREVIEW_CLASSES} from './preview-classes.js';
 import {readPreviewHistory} from './preview-history.js';
@@ -13,7 +15,7 @@ export const TIPS=Object.freeze({
  hurt:'Poções recuperam vida: tecla 2, botão de poção ou X no controle.',
  loot:'Caminhe sobre o âmbar e outros objetos para coletá-los. Confira seus recursos no inventário.',
  relic:'Relíquias ocupam espaços e podem formar sinergias. Confira os efeitos no inventário.',
- interact:'Use 3 ou INTERAGIR perto da escada ou do altar para abrir suas opções.',
+ interact:'Use 3, LB no controle ou INTERAGIR perto da escada ou do altar para abrir suas opções.',
  level:'A ascensão oferece talentos. Escolha antes de voltar ao combate.'
 });
 export function tutorialCandidates(run,visible,result=null){
@@ -59,14 +61,13 @@ export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen}){
  listen(doc.getElementById('entry-backups'),'click',e=>{sub('Saves e backups',[],e.currentTarget);body.append(createBackupPanel(doc,storage));});
  listen(doc.getElementById('entry-back'),'click',home);
  listen(dialog,'cancel',e=>{e.preventDefault();if(!page.hidden)home();});
- listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();});
+ listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();const dir=keyDirection(e.key.toLowerCase());if(dir&&!e.target?.closest('input,textarea,select,[contenteditable]')){e.preventDefault();focusDirection(visibleMenuButtons(dialog),doc.activeElement,dir);}});
  return {get open(){return dialog.open;},show,focus(){home();},pad(latch){
   if(!dialog.open)return;
   if(latch.consume(1)){if(!page.hidden)home();return;}
-  const buttons=[...(page.hidden?menu:page).querySelectorAll('button:not([disabled])')];
+  const buttons=zeroScrollActive(doc)?visibleMenuButtons(dialog,'button:not([disabled])'):[...(page.hidden?menu:page).querySelectorAll('button:not([disabled])')];
   const i=buttons.indexOf(doc.activeElement);if(!buttons.length)return;
-  if(latch.consume(12)||latch.consume(14)){focus(buttons[(Math.max(0,i)-1+buttons.length)%buttons.length]);return;}
-  if(latch.consume(13)||latch.consume(15)){focus(buttons[(i+1)%buttons.length]);return;}
+  const dir=latch.consumeDirection();if(dir){focusDirection(buttons,doc.activeElement,dir);return;}
   if(latch.consume(0)&&i>=0)buttons[i].click();
  },destroy(){close();for(const [el,type,fn] of listeners)el.removeEventListener(type,fn);}};
 }

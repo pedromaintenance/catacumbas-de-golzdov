@@ -1,3 +1,4 @@
+import {keyDirection,padDirection,spatialIndex} from '../preview-spatial-nav.js';
 import {spoilsOptIn} from '../preview-spoils.js';
 import Phaser from 'phaser';
 import {initialPreviewRun,previewAction,previewVisible} from '../preview-engine.js';
@@ -157,10 +158,8 @@ export class DungeonScene extends Phaser.Scene{
     if(target?.id==='class-back'&&[' ','enter'].includes(key))return;
     const cards=[...document.querySelectorAll('[data-preview-class]')];
     if(/^[1-9]$/.test(key)&&cards[Number(key)-1]){e.preventDefault();this.chooseClassCard(cards[Number(key)-1]);return;}
-    if(['arrowleft','arrowup','a','w'].includes(key)){
-     e.preventDefault();this.moveClassPicker(-1);
-    }else if(['arrowright','arrowdown','d','s'].includes(key)){
-     e.preventDefault();this.moveClassPicker(1);
+    if(keyDirection(key)){
+     e.preventDefault();this.moveClassPicker(keyDirection(key));
     }else if(key==='enter'||key===' '){
      e.preventDefault();this.chooseClassCard(target?.closest('[data-preview-class]')||cards[this.classPickerIndex]);
     }
@@ -168,10 +167,8 @@ export class DungeonScene extends Phaser.Scene{
    }
    if(this.run.pendingFinalChoice){
     if(/^[1-5]$/.test(key)){e.preventDefault();this.chooseEnding(endingOptions(this.run)[Number(key)-1]?.id);}
-    else if(key==='arrowleft'||key==='arrowup'||key==='a'||key==='w'){
-     e.preventDefault();this.selectEnding(-1);
-    }else if(key==='arrowright'||key==='arrowdown'||key==='d'||key==='s'){
-     e.preventDefault();this.selectEnding(1);
+    else if(keyDirection(key)){
+     e.preventDefault();this.selectEnding(keyDirection(key));
     }else if(key==='enter'||key===' '){
      e.preventDefault();this.chooseEnding(document.activeElement?.matches?.('button[data-preview-ending]:not(:disabled)')?document.activeElement.dataset.previewEnding:endingOptions(this.run)[this.finalSelectedIndex]?.id);
     }else if(key!=='tab')e.preventDefault();
@@ -180,7 +177,9 @@ export class DungeonScene extends Phaser.Scene{
    if(this.run.pendingTalentChoices?.length){
     if(['1','2','3'].includes(key)){
      e.preventDefault();this.chooseTalentAt(Number(key)-1);
-    }else if(key==='tab'){return;}
+    }else if(keyDirection(key)){e.preventDefault();this.moveTalentPicker(keyDirection(key));}
+    else if(key==='enter'||key===' '){e.preventDefault();this.chooseTalentAt(this.talentSelectedIndex);}
+    else if(key==='tab'){return;}
     else e.preventDefault();
     return;
    }
@@ -376,16 +375,16 @@ export class DungeonScene extends Phaser.Scene{
  }
  moveClassPicker(delta){
   const cards=[...document.querySelectorAll('[data-preview-class]')];
-  for(let n=0;n<cards.length;n++){this.classPickerIndex=nextClassPickerIndex(this.classPickerIndex,delta,cards.length);if(!cards[this.classPickerIndex].disabled)break;}
+  if(typeof delta==='string'){const i=spatialIndex(cards,this.classPickerIndex,delta);if(i>=0)this.classPickerIndex=i;}else for(let n=0;n<cards.length;n++){this.classPickerIndex=nextClassPickerIndex(this.classPickerIndex,delta,cards.length);if(!cards[this.classPickerIndex].disabled)break;}
   this.syncClassPicker();const chosen=cards[this.classPickerIndex];
-  if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))))chosen?.focus({preventScroll:false});
+  if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))))chosen?.focus({preventScroll:document.documentElement.dataset.zeroScroll==='1'});
   this.report('Classe selecionada: '+(loadoutById(chosen.dataset.previewClass,chosen.dataset.loadout)?.name||PREVIEW_CLASSES[chosen.dataset.previewClass].name)+'. Pressione A ou Enter para iniciar.');
  }
  syncGamepadState(connected){
   if(this.lastPadConnected===connected)return;
   this.lastPadConnected=connected;
   const node=el('gamepad-status');
-  if(node)node.textContent=connected?'CONTROLE CONECTADO · DIRECIONAL + A PARA ESCOLHER CLASSE':
+  if(node)node.textContent=connected?'CONTROLE CONECTADO · LB INTERAGIR · RB ESPERAR · A ATACAR/CONFIRMAR':
    'CONTROLE DESCONECTADO · USE TECLADO OU TOQUE';
  }
  chooseClassCard(card){
@@ -776,9 +775,9 @@ export class DungeonScene extends Phaser.Scene{
  }
  selectEnding(direction){
   const values=endingOptions(this.run);
-  for(let n=0;n<values.length;n++){this.finalSelectedIndex=(this.finalSelectedIndex+direction+values.length)%values.length;if(values[this.finalSelectedIndex].available)break;}
+  if(typeof direction==='string'){const i=spatialIndex([...el('ending-choices').querySelectorAll('[data-preview-ending]')],this.finalSelectedIndex,direction);if(i>=0)this.finalSelectedIndex=i;}else for(let n=0;n<values.length;n++){this.finalSelectedIndex=(this.finalSelectedIndex+direction+values.length)%values.length;if(values[this.finalSelectedIndex].available)break;}
   this.highlightEnding();
-  el('ending-choices')?.querySelectorAll('[data-preview-ending]')[this.finalSelectedIndex]?.focus({preventScroll:false});
+  el('ending-choices')?.querySelectorAll('[data-preview-ending]')[this.finalSelectedIndex]?.focus({preventScroll:document.documentElement.dataset.zeroScroll==='1'});
  }
  highlightEnding(){
   const buttons=[...(el('ending-choices')?.querySelectorAll('[data-preview-ending]')||[])];
@@ -797,6 +796,7 @@ export class DungeonScene extends Phaser.Scene{
   const choices=this.run.pendingTalentChoices||[];
   if(choices[index])this.chooseTalent(choices[index]);
  }
+ moveTalentPicker(dir){const buttons=[...(el('talent-options')?.children||[])],i=spatialIndex(buttons,this.talentSelectedIndex,dir);if(i>=0)this.talentSelectedIndex=i;buttons.forEach((b,j)=>b.classList.toggle('pad-selected',j===this.talentSelectedIndex));buttons[this.talentSelectedIndex]?.focus({preventScroll:true});}
  syncTalentPicker(){
   const modal=el('talent-selection'),list=el('talent-options');
   if(!modal||!list)return;
@@ -858,7 +858,7 @@ export class DungeonScene extends Phaser.Scene{
    const input=classPickerInput(gamepad);
    if(!input)return;
    this.lastPadAt=time;
-   if(input.type==='move')this.moveClassPicker(input.delta);
+   if(input.type==='move'){const dir=padDirection(gamepad);if(dir)this.moveClassPicker(dir);else this.moveClassPicker(input.delta);}
    if(input.type==='confirm'&&this.padLatch.consume(0)){
     this.waitClassARelease=true;
     if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))))this.chooseClassCard(document.querySelectorAll('[data-preview-class]')[this.classPickerIndex]);
@@ -876,8 +876,7 @@ export class DungeonScene extends Phaser.Scene{
    const pad=gamepad;
    if(!pad)return;
    const pressed=i=>!!pad.buttons[i]?.pressed,axis=i=>pad.axes[i]||0;
-   if(pressed(12)||pressed(14)||axis(0)<-.55||axis(1)<-.55)this.selectEnding(-1);
-   else if(pressed(13)||pressed(15)||axis(0)>.55||axis(1)>.55)this.selectEnding(1);
+   const dir=padDirection(pad);if(dir)this.selectEnding(dir);
    else if(this.padLatch.consume(0))this.chooseEnding(endingOptions(this.run)[this.finalSelectedIndex]?.id);
    else return;
    this.lastPadAt=time;return;
@@ -909,6 +908,7 @@ export class DungeonScene extends Phaser.Scene{
     else if(pressed(13)||axis(1)>.55)manual='down';
     else if(pressed(14)||axis(0)<-.55)manual='left';
     else if(pressed(15)||axis(0)>.55)manual='right';
+    else if(this.padLatch.consume(4))manual='interact';
     else if(this.padLatch.consume(0))manual='attack';
     if(manual){
      this.lastPadAt=time;this.command(manual);return;
@@ -936,11 +936,8 @@ export class DungeonScene extends Phaser.Scene{
   const axis=(a)=>pad.axes[a]||0;
   if(this.run.pendingTalentChoices?.length){
    const options=this.run.pendingTalentChoices;
-   if(pressed(12)||pressed(14)||axis(1)<-.55){
-    this.talentSelectedIndex=(this.talentSelectedIndex+options.length-1)%options.length;
-   }else if(pressed(13)||pressed(15)||axis(1)>.55){
-    this.talentSelectedIndex=(this.talentSelectedIndex+1)%options.length;
-   }else if(this.padLatch.consume(0))this.chooseTalentAt(this.talentSelectedIndex);
+   const dir=padDirection(pad);if(dir)this.moveTalentPicker(dir);
+   else if(this.padLatch.consume(0))this.chooseTalentAt(this.talentSelectedIndex);
    else return;
    this.lastPadAt=time;
    for(const [i,button] of [...(el('talent-options')?.children||[])].entries())
@@ -956,6 +953,7 @@ export class DungeonScene extends Phaser.Scene{
   else if(this.padLatch.consume(3))cmd='skill0';
   else if(this.padLatch.consume(1))cmd=this.aim===null?'skill1':'cancel-aim';
   else if(this.padLatch.consume(2))cmd='potion';
+  else if(this.padLatch.consume(4))cmd='interact';
   else if(this.padLatch.consume(5))cmd='wait';
   if(cmd){this.lastPadAt=time;if(cmd==='cancel-aim'){this.aim=null;this.syncAim();}else this.command(cmd);}
  }

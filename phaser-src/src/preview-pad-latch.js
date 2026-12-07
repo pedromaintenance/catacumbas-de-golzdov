@@ -1,3 +1,4 @@
+import {padDirection} from './preview-spatial-nav.js';
 /* P5B.2 — ações de botão (borda de pressionamento) vs. movimento contínuo.
  * O estado é efêmero da interface, sem escrita no save ou no RNG.
  */
@@ -11,6 +12,7 @@ export class PreviewPadLatch{
   const current=new Set();
   for(const [index,button] of (pad.buttons||[]).entries())
    if(button?.pressed)current.add(index);
+  const dir=padDirection(pad);if(dir)current.add('menu:'+dir);
   const changed=this.connected&&context!==this.context;
   if(changed||!this.connected)this.pending.clear();
   for(const index of current)
@@ -21,6 +23,7 @@ export class PreviewPadLatch{
   if(!this.pending.has(button))return false;
   this.pending.delete(button);return true;
  }
+ consumeDirection(){for(const d of ['up','down','left','right'])if(this.consume('menu:'+d))return d;return null;}
  reset(){this.previous.clear();this.pending.clear();this.context='';this.connected=false;}
 }
 export function previewInputContext(scene){

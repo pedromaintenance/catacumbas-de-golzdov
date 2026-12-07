@@ -11,7 +11,7 @@ export function initMobileHud(win=window,doc=document){
   const b=doc.getElementById(id);if(b){b.setAttribute('aria-label',b.textContent);b.textContent=text;}
  }
  function paging(host,active){
-  if(!host)return;
+  if(!host||root.dataset.zeroScroll==='1')return;
   const bar=doc.createElement('nav');bar.className='mobile-pager';bar.setAttribute('aria-label','Páginas do painel');
   const prev=doc.createElement('button'),next=doc.createElement('button'),label=doc.createElement('span');
   for(const b of [prev,next])b.type='button';
