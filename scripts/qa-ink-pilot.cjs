@@ -208,6 +208,42 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
   await fp.reload();await fp.waitForSelector('#run-ending:not(.hidden)');
   assert.deepEqual(await saved(fp),finalSaved);assert.deepEqual(await fp.evaluate(k=>JSON.parse(localStorage.getItem(k)),historyKey),chronicle);
   report.cases.push('conditional-ending-offline-chronicle');write();await fc.close();
+  // P6G.1: archive an actual narrative choice on death, reopen the dossier offline.
+  let legacyRun;
+  for(let seed=1;seed<=300;seed++){
+   const c=initialPreviewRun(seed,1,'vigia',{legacy:true}),room=c.rooms.find(r=>r.authored==='funerary-archive');if(!room)continue;
+   c.enemies=[];c.items=[];Object.assign(c.hero,{x:room.cx,y:room.cy,mana:c.hero.maxmana});
+   if(c.map[c.hero.y*35+c.hero.x]!==1)continue;
+   if(previewAction(c,{type:'INTERACT'}).status!=='room-event-opened')continue;
+   if(previewAction(c,{type:'ROOM_EVENT_CHOOSE',id:'restore'}).status!=='room-event-resolved')continue;
+   c.hero.hp=0;c.over=true;c.previewOutcome='death';c.previewSessionId='qa-legacy-witness';legacyRun=c;break;
+  }
+  assert.ok(legacyRun&&validatePreviewRun(legacyRun));
+  const lc=await browser.newContext(options),lp=await lc.newPage();monitor(lp);
+  await lc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key,value:JSON.stringify(legacyRun)});
+  await lp.goto(url.replace('authored=8','authored=14'));await lp.waitForSelector('#run-ending:not(.hidden)');
+  await lp.waitForFunction(k=>JSON.parse(localStorage.getItem(k)||'null')?.legacy?.testimony===true,historyKey);
+  const legacyMeta=await lp.evaluate(k=>JSON.parse(localStorage.getItem(k)),historyKey);
+  assert.equal(legacyMeta.runs,1);assert.equal(legacyMeta.wins,0);
+  // A fresh expedition uses the same history without inherited attributes.
+  const fresh=initialPreviewRun(77,1,'vigia',{legacy:true});fresh.previewSessionId='qa-legacy-next';
+  await lp.evaluate(({key,value})=>localStorage.setItem(key,value),{key,value:JSON.stringify(fresh)});
+  await lp.reload();await lp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');
+  assert.deepEqual(await saved(lp),fresh);
+  async function openLegacy(){
+   if(await lp.locator('#chronicle-body').evaluate(el=>el.classList.contains('hidden')))await lp.locator('#chronicle-toggle').click();
+   await lp.waitForSelector('#chronicle-legacy');
+   const witness=lp.locator('[data-legacy-dossier="witness"]');
+   assert.equal(await witness.getAttribute('data-unlocked'),'true');
+   assert.equal(await lp.locator('[data-legacy-dossier="first-name"]').getAttribute('data-unlocked'),'false');
+   await witness.locator('summary').click();assert.match(await witness.locator('p').textContent(),/raspado/);
+   assert.deepEqual(await lp.evaluate(k=>JSON.parse(localStorage.getItem(k)),historyKey),legacyMeta);
+   assert.deepEqual(await saved(lp),fresh);
+  }
+  await openLegacy();await lp.screenshot({path:path.join(dir,'p6g1-legacy-dossiers.png')});
+  await lp.evaluate(async()=>{await navigator.serviceWorker.ready;});await lp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await lc.setOffline(true);await lp.reload();await lp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');await openLegacy();
+  report.cases.push('legacy-offline-cross-expedition');write();await lc.close();
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
   console.log('INK_PILOT_BROWSER_OK',report.cases);
  }finally{write();await browser.close();}
