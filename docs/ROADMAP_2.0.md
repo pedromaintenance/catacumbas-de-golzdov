@@ -176,7 +176,7 @@ Esta entrega é **independente das versões de conteúdo 1.2/1.3**, e não alter
 
 - [ ] 6 tipos de salas especiais (P6E.2a: implementação experimental em revisão; não publicada).
 - [ ] 5 eventos com escolhas e consequências (P6E.2b: implementação experimental em revisão; não publicada).
-- [ ] 3 papéis táticos de inimigos existentes.
+- [ ] 3 papéis táticos de inimigos existentes (P6E.2c: implementação experimental em revisão; não publicada).
 - [ ] 4 afixos de elite.
 - [ ] 1 chefe intermediário opcional.
 - [ ] Diretor de salas e encontros com limites de equilíbrio.

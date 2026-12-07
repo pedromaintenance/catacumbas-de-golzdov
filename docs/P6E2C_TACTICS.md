@@ -1,0 +1,9 @@
+# P6E.2c — A Inteligência dos Ossos
+Base #70 em validação. Nova expedição com `?authored=4` ativa salas, eventos e táticas. Saves anteriores e modos 1–3 não são inscritos automaticamente. Sem dependência, sem mudança no core clássico ou no catálogo de atributos.
+| Papel | Criaturas | Ação substitutiva | Intervalo |
+| --- | --- | --- | --- |
+| Bastião | Sentinela Óssea, Cavaleiro Vazio | manter ou ocupar célula caminhável sobre rota ortogonal mínima entre jogador e aliado vulnerável próximo, sem interceptar dano ou bloquear projéteis | 3 turnos |
+| Escaramuçador | Arqueiro da Corte | recuar uma célula a distância 1–2, com linha de visão, sem atacar simultaneamente | 3 turnos |
+| Perturbador | Kappa-Escriba, Eco Sem Nome | drenar 1 foco a distância 2–3 com linha de visão, sem dano adicional | 4 turnos |
+Uma ação por turno de inimigo. Stun/raiz preservados pelo fallback clássico; inimigos mortos e herói morto não agem na variante nova. Empates seguem ordem N/E/S/W, aliados por distância/id. Sem sorteio adicional; decisões podem substituir sorteios normais, logo o replay da variante é determinístico, não idêntico ao modo anterior após a primeira tática. Sem bônus de HP, ataque, defesa ou recompensa. Cooldown absoluto por inimigo, persistente e validado; reset natural na descida. Painel de ameaças só exibe papel de inimigos visíveis. Logs táticos filtrados por FOV. Valores provisórios; papel Bastião controla ocupação de célula, não altera linha de visão nem transfere dano.
+QA: testes unitários de planos, obstáculos, estados, cooldown, turno único, três classes, saves/backup, regressão de modos anteriores e 1000 mapas. CI e teste específico no Chromium/offline ainda a confirmar; não é simulação de balanceamento completo de três builds por classe, nem playtest. Próximo: elites, chefe intermediário e diretor em PRs separadas.

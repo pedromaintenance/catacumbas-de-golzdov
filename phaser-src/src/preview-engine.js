@@ -4,6 +4,7 @@
  * P3B.3 traz o confronto final Luz/Raiz e encerramentos canônicos.
  */
 import './world.js';
+import {executeTacticalAction} from './preview-tactics.js';
 import {roomEventAvailable,tryOpenRoomEvent,resolveRoomEvent} from './preview-room-events.js';
 import {authoredRoomInfo,tryLivingRoom} from './preview-authored.js';
 import '../../core/combat.js';
@@ -26,8 +27,10 @@ const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
 export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
- const {run}=createPreviewWorld(seed,floor,classId,options.roomEvents===true?{...options,living:true}:options);
- if(options.roomEvents===true){run.roomEventsVersion=1;run.roomEventHistory=[];run.pendingRoomEvent=null;}
+ const withEvents=options.roomEvents===true||options.tactics===true;
+ const {run}=createPreviewWorld(seed,floor,classId,withEvents?{...options,living:true}:options);
+ if(withEvents){run.roomEventsVersion=1;run.roomEventHistory=[];run.pendingRoomEvent=null;}
+ if(options.tactics===true)run.tacticsVersion=1;
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -185,7 +188,7 @@ function damageHero(run,value,message,events){
 }
 function enemyStep(run,e,events){
  const before={x:e.x,y:e.y};
- const result=host.GolzdovEnemies.step(run,e,ENEMIES,{
+ const ctx={
   walkable:(x,y)=>cell(run,x,y),
   lineClear:(x0,y0,x1,y1)=>host.GolzdovNavigation.lineClear(run.map,WIDTH,HEIGHT,x0,y0,x1,y1),
   enemyAt:(x,y)=>run.enemies.find(q=>q.hp>0&&q.x===x&&q.y===y),
@@ -199,7 +202,17 @@ function enemyStep(run,e,events){
    }else damageHero(run,roll.damage,ENEMIES[foe.type].name+' atinge você.',events);
   },
   onReceiveDamage:(damage,message,metadata)=>{events.push({type:'monster-motion',id:e.id,clip:e.type==='boss'&&metadata?.forbiddenWord?'forbidden':'attack',x:e.x,y:e.y});damageHero(run,damage,message,events);}
- });
+ };
+ if(run.tacticsVersion===1&&(e.hp<=0||run.hero.hp<=0))return 'inactive';
+ const tactic=executeTacticalAction(run,e,ctx);
+ let result;
+ if(tactic){
+  result=tactic.kind;
+  const lines={retreat:' recua para manter distância.',screen:' ocupa uma rota de aproximação.',hold:' sustenta a posição de guarda.',drain:' perturba sua concentração: −1 foco.'};
+  // No revelation of hidden foes: tactical log only if visible from hero now.
+  if(host.GolzdovNavigation.visibleCells(run.map,WIDTH,HEIGHT,run.hero).has(idx(e.x,e.y)))note(run,ENEMIES[e.type].name+lines[result],events);
+  if(result==='drain')events.push({type:'monster-motion',id:e.id,clip:'attack',x:e.x,y:e.y});
+ }else result=host.GolzdovEnemies.step(run,e,ENEMIES,ctx);
  if(before.x!==e.x||before.y!==e.y)events.push({type:'monster-motion',id:e.id,clip:'walk',x:e.x,y:e.y});
  return result;
 }

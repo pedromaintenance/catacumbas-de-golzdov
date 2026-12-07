@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import {initialPreviewRun,previewAction,previewVisible} from '../preview-engine.js';
 import {roomEventsOptIn} from '../preview-room-events.js';
+import {tacticsOptIn} from '../preview-tactics.js';
 import {authoredOptIn,livingOptIn} from '../preview-authored.js';
 import {loadPreview} from '../preview-save.js';
 import {recoverInterruptedRestore,saveWithRecovery} from '../preview-backup.js';
@@ -332,7 +333,7 @@ export class DungeonScene extends Phaser.Scene{
  }
  chooseClass(classId){
   if(this.entry?.open||!PREVIEW_CLASSES[classId])return;
-  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
+  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
   if(!saveWithRecovery(storage(),next,{replace:true})){const warning=document.querySelector('.class-warning');if(warning)warning.textContent='Não foi possível gravar a nova expedição. O save anterior foi preservado; verifique o armazenamento.';return;}
   this.entryClassSelection=false;
   this.tutorial?.reset();this.nextTutorialCheck=0;
@@ -619,6 +620,7 @@ export class DungeonScene extends Phaser.Scene{
    const sub=document.createElement('span');sub.className='threat-distance';
    sub.textContent='DISTÂNCIA '+target.distance+' · '+target.x+','+target.y;
    info.append(heading,sub);
+   if(target.role){const role=document.createElement('span');role.className='threat-distance';role.textContent=target.role+' · '+target.roleDescription;info.append(role);}
    if(target.conditions.length){
     const states=document.createElement('div');states.className='threat-states';
     for(const condition of target.conditions){
