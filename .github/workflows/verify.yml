@@ -192,6 +192,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verificar instalação e tela cheia antes de publicar
+        run: node --test tests/phaser-mobile-launch.test.cjs tests/phaser-p6b1a-immersive.test.cjs
       - name: Compilar candidata isolada
         run: |
           node scripts/prepare-p6g3b-playtest.cjs
@@ -200,7 +202,7 @@ jobs:
           node scripts/verify-phaser-dist.cjs
           grep -q 'golzdov-playtest-p6g3b-offline-' phaser-src/dist/sw.js
           grep -q 'carcaca_golzdov_playtest_p6g3b_preview_run_v1' phaser-src/dist/assets/*.js
-          printf '%s\n' '{"source":"06163e050956458769e61815ab872f5bcb1d4e75","mode":18,"channel":"playtest","checkpoint":"P6G.3b"}' > phaser-src/dist/build-info.json
+          printf '%s\n' '{"source":"06163e050956458769e61815ab872f5bcb1d4e75","mode":18,"channel":"playtest","checkpoint":"P6G.3b","mobileLaunch":1}' > phaser-src/dist/build-info.json
       - name: Guardar bundle do checkpoint
         uses: actions/upload-artifact@v4
         with:
