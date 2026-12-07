@@ -881,5 +881,10 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 
 ## P6E.2a — Catacumbas Vivas: seis salas (candidata)
 - [x] Catálogo de seis templates Tiled, decoração distinta, descoberta pelo log e opção experimental `?authored=2` persistida em novos saves; uma sala no máximo por estrato, fallback procedural seguro.
-- [x] Testes implementados: 1.000 mapas por template, determinismo, posições, visibilidade, compatibilidade e descida; CI pendente.
+- [x] Testes implementados: 1.000 mapas por template, determinismo, posições, visibilidade, compatibilidade e descida; CI completo PR #69 (47746528173) aprovado.
 - [ ] Validar reexportação GUI, smoke offline específico, playtest e equilíbrio; sem adoção automática. Próximo P6E.2b: cinco eventos com escolhas; papéis táticos, elites, chefe e diretor em PRs separados. Ver [P6E2A_LIVING_ROOMS.md](P6E2A_LIVING_ROOMS.md).
+
+## P6E.2b — Os Ecos dos Mortos (candidata)
+- [x] Cinco encontros, duas trocas explícitas ou recusa, interação voluntária em segurança, sem turno extra/RNG; um encontro por estrato; custos não letais, limites de recursos e registro persistente. Opt-in `?authored=3` em nova expedição.
+- [x] Reutilizar painel acessível de escolhas, teclado, toque e controle; estado opcional validado no save e backup.
+- [ ] CI, smoke offline específico, homologação física e equilíbrio. As cinco histórias e valores são provisórios; P6F.1 InkJS continua independente. Próximo P6E.2c: papéis táticos. Ver [P6E2B_ROOM_EVENTS.md](P6E2B_ROOM_EVENTS.md).

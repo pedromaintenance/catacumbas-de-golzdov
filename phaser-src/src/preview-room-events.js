@@ -1,0 +1,86 @@
+/* P6E.2b — deterministic, explicit room encounters; no RNG or turn simulation. */
+const def=(id,room,title,text,options)=>Object.freeze({id,room,title,text,options:Object.freeze(options.map(Object.freeze))});
+const opt=(id,title,cost,benefit)=>({id,title,cost:Object.freeze(cost),benefit:Object.freeze(benefit)});
+const defs=[
+ def('erased-name','funerary-archive','O Nome Riscado','Uma inscrição raspada ainda retém uma centelha. O que merece sobreviver?',[
+  opt('restore','Restaurar a inscrição',{mana:4},{coins:12}),
+  opt('erase','Apagar o vestígio',{coins:8},{mana:6})]),
+ def('shadowless-prisoner','sealed-prison','O Prisioneiro sem Sombra','Uma voz atravessa as grades de osso. Não há corpo visível; há apenas uma dívida que pede fim.',[
+  opt('release','Romper o selo',{coins:8},{potions:1}),
+  opt('question','Interrogar o eco',{mana:3},{coins:9})]),
+ def('root-offering','root-sanctuary','A Oferenda da Raiz','As raízes inscritas pedem uma oferenda. Nada cresce sem consumir alguma coisa.',[
+  opt('vitality','Oferecer âmbar à Raiz',{coins:10},{hp:14}),
+  opt('clarity','Derramar uma poção no osso',{potions:1},{mana:6,hp:6})]),
+ def('broken-oath','bone-arena','O Juramento Partido','O círculo de duelo exige um tributo antes de reconhecer seu juramento. Não há adversário material.',[
+  opt('blood','Jurar pelo sangue',{hp:5},{coins:15}),
+  opt('focus','Jurar pela palavra',{mana:5},{potions:1})]),
+ def('marrow-memory','fractured-ossuary','A Memória da Medula','Uma lembrança fossilizada pulsa sob a superfície. Absorvê-la exige pagar com algo de si.',[
+  opt('absorb','Absorver a lembrança',{hp:6},{mana:8}),
+  opt('distill','Destilar o fragmento',{mana:4},{coins:12})])
+];
+export const ROOM_EVENTS=Object.freeze(Object.fromEntries(defs.map(d=>[d.id,d])));
+const byRoom=Object.freeze(Object.fromEntries(defs.map(d=>[d.room,d])));
+const lookup=id=>Object.hasOwn(ROOM_EVENTS,id)?ROOM_EVENTS[id]:null;
+const inRoom=(r,p)=>!!(r&&p&&p.x>=r.x&&p.x<r.x+r.w&&p.y>=r.y&&p.y<r.y+r.h);
+const currentRoom=run=>run.rooms?.find(r=>r.authored&&inRoom(r,run.hero));
+const onFloor=run=>run.roomEventHistory?.some(h=>h.floor===run.floor);
+const otherChoice=run=>!!(run.pendingTalentChoices?.length||run.pendingRelicOffer||run.pendingShrineChoice||run.pendingShop||run.pendingStairs||run.pendingFinalChoice);
+export function roomEventsOptIn(search=''){return new URLSearchParams(search).get('authored')==='3';}
+export function activeRoomEvent(run){
+ const r=currentRoom(run),d=lookup(run.pendingRoomEvent);
+ return run.roomEventsVersion===1&&d&&r?.authored===d.room&&!onFloor(run)?d:null;
+}
+export function roomEventAvailable(run){
+ const r=currentRoom(run);
+ return run.roomEventsVersion===1&&!run.over&&r&&Object.hasOwn(byRoom,r.authored)&&!onFloor(run)?byRoom[r.authored]:null;
+}
+export function tryOpenRoomEvent(run){
+ if(run.pendingRoomEvent||otherChoice(run))return {status:'room-event-unavailable'};
+ const d=roomEventAvailable(run);
+ if(!d)return {status:'room-event-unavailable'};
+ const room=currentRoom(run);
+ if(run.enemies.some(e=>e.hp>0&&(inRoom(room,e)||Math.abs(e.x-run.hero.x)+Math.abs(e.y-run.hero.y)<=3)))return {status:'room-event-danger'};
+ run.pendingRoomEvent=d.id;return {status:'room-event-opened',event:d};
+}
+const labels={hp:'PV',mana:'foco',coins:'âmbar',potions:'poção(ões)'};
+const describe=(v,sign)=>Object.entries(v).map(([k,n])=>sign+n+' '+labels[k]).join(' · ');
+const canPay=(hero,cost)=>Object.entries(cost).every(([k,n])=>Number.isSafeInteger(hero[k])&&hero[k]>=n+(k==='hp'?1:0));
+const gain=(hero,k,n)=>k==='hp'?Math.max(0,Math.min(n,hero.maxhp-hero.hp)):k==='mana'?Math.max(0,Math.min(n,hero.maxmana-hero.mana)):n;
+export function roomEventChoices(run){
+ const d=activeRoomEvent(run);if(!d)return [];
+ return [...d.options.map(o=>{
+  const actual=Object.fromEntries(Object.entries(o.benefit).map(([k,n])=>[k,gain(run.hero,k,n)]));
+  const available=canPay(run.hero,o.cost)&&Object.values(actual).some(n=>n>0);
+  return {type:'ROOM_EVENT_CHOOSE',id:o.id,title:o.title,desc:describe(o.cost,'−')+' → '+describe(actual,'+')+(available?'':' · Indisponível (recursos insuficientes ou benefício cheio).'),available};
+ }),{type:'ROOM_EVENT_SKIP',title:'Recusar e seguir',desc:'Nenhum custo ou ganho. Encerra o encontro neste estrato.',available:true}];
+}
+export function resolveRoomEvent(run,choice){
+ const d=activeRoomEvent(run);
+ if(!d||run.over||otherChoice(run))return {status:'room-event-unavailable'};
+ if(choice!=='skip'){
+  const o=d.options.find(x=>x.id===choice);
+  if(!o)return {status:'invalid-room-event-choice'};
+  const hero=run.hero;
+  if(!canPay(hero,o.cost))return {status:'room-event-insufficient'};
+  const benefits=Object.entries(o.benefit).map(([k,n])=>[k,gain(hero,k,n)]);
+  if(!benefits.some(([,n])=>n>0))return {status:'room-event-full'};
+  for(const [k,n] of Object.entries(o.cost))hero[k]-=n;
+  for(const [k,n] of benefits)hero[k]+=n;
+ }
+ run.roomEventHistory.push({floor:run.floor,id:d.id,choice});
+ run.pendingRoomEvent=null;
+ return {status:'room-event-resolved',message:d.title+': '+(choice==='skip'?'você deixa o eco para trás.':d.options.find(o=>o.id===choice).title+'.')};
+}
+// Optional state: old saves must not be silently enrolled in the experiment.
+export function validRoomEventState(run){
+ if(run.roomEventsVersion===undefined)return run.roomEventHistory===undefined&&run.pendingRoomEvent===undefined;
+ if(run.roomEventsVersion!==1||run.livingRoomsVersion!==1||!Array.isArray(run.roomEventHistory)||run.roomEventHistory.length>5)return false;
+ const floors=new Set();
+ for(const h of run.roomEventHistory){
+  const d=lookup(h?.id);
+  if(!d||!Number.isInteger(h.floor)||h.floor<1||h.floor>run.floor||floors.has(h.floor)||!(h.choice==='skip'||d.options.some(o=>o.id===h.choice)))return false;
+  floors.add(h.floor);
+ }
+ if(run.pendingRoomEvent===null)return true;
+ return !!(typeof run.pendingRoomEvent==='string'&&!run.over&&activeRoomEvent(run)&&!otherChoice(run));
+}

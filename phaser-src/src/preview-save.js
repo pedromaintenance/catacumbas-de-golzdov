@@ -1,4 +1,5 @@
 /* P2B — saves de preview isolados, nunca ler/gravar as chaves do legado. */
+import {validRoomEventState} from './preview-room-events.js';
 export const PREVIEW_SAVE_KEY='carcaca_golzdov_phaser_preview_run_v1';
 export function validatePreviewRun(run){
  return !!(run&&run.schemaVersion===2&&run.previewVersion===1&&
@@ -8,7 +9,7 @@ export function validatePreviewRun(run){
   Array.isArray(run.enemies)&&Array.isArray(run.items)&&Array.isArray(run.rooms)&&
   run.hero&&Number.isInteger(run.hero.x)&&Number.isInteger(run.hero.y)&&
   Number.isInteger(run.rngState)&&run.rngState>=0&&
-  !Number.isNaN(run.hero.hp));
+  !Number.isNaN(run.hero.hp)&&validRoomEventState(run));
 }
 export function loadPreview(storage){
  try{const raw=storage?.getItem(PREVIEW_SAVE_KEY);if(!raw)return null;

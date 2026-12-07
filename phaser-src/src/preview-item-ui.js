@@ -1,6 +1,7 @@
 /* P3B.1 — interface de escolhas para item/relicário/altar/escada.
  * DOM é somente um adaptador: escolhas e transações acontecem no previewAction.
  */
+import {activeRoomEvent,roomEventChoices} from './preview-room-events.js';
 import {availablePreviewRelics,relicById} from './preview-relics.js';
 import {PREVIEW_SHOP_GOODS} from './preview-shop.js';
 import {previewBackChoiceIndex} from './preview-pad-latch.js';
@@ -21,7 +22,7 @@ export class PreviewItemUI{
  destroy(){this.list?.removeEventListener('click',this.onClick);}
  active(){
   const run=this.scene.run;
-  return !!(run?.pendingRelicOffer||run?.pendingShrineChoice||run?.pendingShop||run?.pendingStairs);
+  return !!(run?.pendingRelicOffer||run?.pendingShrineChoice||run?.pendingShop||run?.pendingStairs||run?.pendingRoomEvent);
  }
  choices(run){
   const hero=run.hero,pending=run.pendingRelicOffer,rules=window.GolzdovRelicOffers;
@@ -74,6 +75,7 @@ export class PreviewItemUI{
     desc:run.floor===5?'O selo exige vencer o Escrivão Sem Nome.':
     'Ficar aqui. Pressione 3 quando quiser abrir a escadaria novamente.'}
   ];
+  if(run.pendingRoomEvent)return roomEventChoices(run);
   return [];
  }
  sync(){
@@ -83,9 +85,10 @@ export class PreviewItemUI{
   modal.classList.toggle('hidden',!open);
   if(!open){this.cache='';this.items=[];return;}
   const pending=run.pendingRelicOffer;
-  const title=pending?(pending.selection?'BOLSA DE RELÍQUIAS':'O RELICÁRIO'):
+  const encounter=activeRoomEvent(run);
+  const title=encounter?encounter.title:pending?(pending.selection?'BOLSA DE RELÍQUIAS':'O RELICÁRIO'):
    run.pendingShrineChoice?'ALTAR ESQUECIDO':run.pendingShop?'OS COMERCIANTES NÃO MORREM':'A ESCADARIA';
-  const desc=pending?(pending.selection?'Marque as relíquias que deseja trocar antes de confirmar. ':
+  const desc=encounter?encounter.text:pending?(pending.selection?'Marque as relíquias que deseja trocar antes de confirmar. ':
    'Escolha uma inscrição para sua bolsa. ')+
    window.GolzdovRelicOffers.occupied(run.hero)+'/'+window.GolzdovRelicOffers.capacity(run.hero)+
    ' espaços ocupados.'+(pending.source==='mercador'?' Preço: ◈ '+(pending.cost??54)+' na confirmação.':''):
@@ -96,7 +99,7 @@ export class PreviewItemUI{
   if(key===this.cache)return;
   this.cache=key;this.items=items;this.selection=0;
   el('item-title').textContent=title;el('item-desc').textContent=desc;
-  el('item-kicker').textContent=pending?'INSCRIÇÕES GRAVADAS NO OSSO':
+  el('item-kicker').textContent=encounter?'OS ECOS DOS MORTOS':pending?'INSCRIÇÕES GRAVADAS NO OSSO':
    run.pendingShrineChoice?'O OSSO CONCEDE UMA BÊNÇÃO':
    run.pendingShop?'TROCAS NO ESCURO':'UM CAMINHO PARA O ESCURO';
   this.list.replaceChildren();
@@ -104,6 +107,7 @@ export class PreviewItemUI{
    const button=document.createElement('button');
    button.type='button';button.className='item-card';
    button.dataset.previewInteraction=String(i);
+   if(item.available===false)button.setAttribute('aria-disabled','true');
    const strong=document.createElement('strong');
    setBoneLabel(strong,itemBoneIcon(item),item.title.replace(/^[✚♥✧⚔◆✥×←↓◈] /u,''));
    const summary=document.createElement('span');summary.textContent=item.desc;
@@ -140,7 +144,7 @@ export class PreviewItemUI{
   this.gamepadNavigation=false;
  }
  choose(index){
-  const item=this.items[index];if(!item)return;
+  const item=this.items[index];if(!item||item.available===false)return;
   this.scene.cancelAutoRoute();
   this.cache='';this.selection=0;
   this.scene.perform({type:item.type,id:item.id});
@@ -151,7 +155,7 @@ export class PreviewItemUI{
   if(['arrowdown','arrowright','s','d'].includes(key))this.move(1);
   if(key==='enter')this.choose(this.selection);
   if(key==='escape'){
-   const i=this.items.findIndex(item=>item.type==='RELIC_SKIP'||item.type==='SHOP_CLOSE'||item.type==='STAIRS_CANCEL');
+   const i=this.items.findIndex(item=>item.type==='RELIC_SKIP'||item.type==='SHOP_CLOSE'||item.type==='STAIRS_CANCEL'||item.type==='ROOM_EVENT_SKIP');
    if(i>=0)this.choose(i);
   }
  }

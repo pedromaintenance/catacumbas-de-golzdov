@@ -10,6 +10,7 @@ const TALENT_ICONS={v_muralha:'shield',v_runa:'hammer',v_juramento:'health',a_ri
 export const talentBoneIcon=id=>TALENT_ICONS[id]||'relic';
 const GOODS={potion:'potion',heal:'health',focus:'focus',attack:'attack',defense:'shield',relic:'relic'};
 export function itemBoneIcon(item){
+ if(item.type==='ROOM_EVENT_CHOOSE')return 'relic';
  if(['SHOP_BUY','CHOOSE_SHRINE'].includes(item.type))return GOODS[item.id]||'relic';
  if(['RELIC_SELECT','RELIC_TOGGLE','RELIC_CONFIRM','SHOP_RELIC'].includes(item.type))return 'relic';
  if(item.type==='STAIRS_DESCEND')return 'stairs';
