@@ -19,14 +19,18 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  const syncAudio=()=>{const p=getAudio();if(master)master.textContent='VOLUME GERAL: '+p.master+'%';if(sfx)sfx.textContent='EFEITOS SONOROS: '+p.sfx+'%';if(music)music.textContent='MÚSICA: '+p.music+'%';if(mute){mute.textContent=p.muted?'SOM: SILENCIADO':'SOM: ATIVO';mute.setAttribute('aria-pressed',String(p.muted));}};
  const syncFx=()=>{if(fx)fx.textContent='EFEITOS VISUAIS: '+FX_LABELS[getFxLevel()];};
  if(!dialog||!toggle||!menu||!confirm)return {open:false,show(){},close(){},destroy(){},pad(){}};
- let destination=null;
+ let destination=null,secondaryNode=null,secondaryParent=null,secondaryNext=null;
+ const secondary=doc.getElementById('settings-secondary'),secondaryBody=doc.getElementById('settings-secondary-body');
+ const mobile=()=>doc.documentElement?.dataset?.mobileHud==='1';
+ const restoreSecondary=()=>{if(secondaryNode&&secondaryParent){secondaryParent.insertBefore(secondaryNode,secondaryNext);secondaryNode=null;secondaryParent=null;secondaryNext=null;}if(secondary)secondary.hidden=true;};
  const listeners=[];
  const listen=(el,type,fn)=>{if(el){el.addEventListener(type,fn);listeners.push([el,type,fn]);}};
  const focus=node=>node?.focus?.({preventScroll:true});
- const reset=()=>{menu.hidden=false;confirm.hidden=true;if(inventory)inventory.hidden=true;dialog.classList.remove('inventory-open');if(title)title.textContent='Configurações';};
+ const reset=()=>{restoreSecondary();menu.hidden=false;confirm.hidden=true;if(inventory)inventory.hidden=true;dialog.classList.remove('inventory-open');if(title)title.textContent='Configurações';};
  const selectInventory=tab=>{for(const b of inventory?.querySelectorAll('[data-inventory-tab]')||[])b.setAttribute('aria-pressed',String(b.dataset.inventoryTab===tab));onInventoryTab(tab);};
  const openInventory=(tab='character')=>{if(!inventory)return;menu.hidden=true;confirm.hidden=true;inventory.hidden=false;dialog.classList.add('inventory-open');if(title)title.textContent='O Inventário dos Mortos';selectInventory(tab);focus(inventory.querySelector('[data-inventory-tab="'+tab+'"]'));};
  const backInventory=()=>{reset();focus(inventoryButton);};
+ const showSecondary=(node,label)=>{if(!node||!secondary||!secondaryBody)return;restoreSecondary();secondaryNode=node;secondaryParent=node.parentNode;secondaryNext=node.nextSibling;menu.hidden=true;confirm.hidden=true;if(inventory)inventory.hidden=true;secondary.hidden=false;secondaryBody.append(node);if(title)title.textContent=label;focus(doc.getElementById('settings-secondary-back'));};
  const show=()=>{
   if(dialog.open)return;
   destination=null;reset();syncFx();syncAudio();dialog.showModal();
@@ -51,6 +55,9 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  listen(dialog,'close',onClose);
  listen(inventoryButton,'click',()=>openInventory());
  listen(doc.getElementById('inventory-toggle'),'click',()=>showInventory());
+ listen(doc.getElementById('mobile-map'),'click',()=>showInventory('map'));
+ listen(doc.getElementById('mobile-journal'),'click',()=>showInventory('journal'));
+ listen(doc.getElementById('settings-secondary-back'),'click',()=>{reset();focus(panels);});
  listen(doc.getElementById('item-inventory-toggle'),'click',()=>showInventory('equipment'));
  listen(inventoryBack,'click',backInventory);
  listen(inventoryResume,'click',close);
@@ -60,15 +67,15 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  listen(restart,'click',()=>{menu.hidden=true;confirm.hidden=false;focus(back);});
  listen(back,'click',()=>{reset();focus(restart);});
  listen(yes,'click',()=>{if(!dialog.open||confirm.hidden)return;close();onRestart();});
- listen(manual,'click',()=>{destination=doc.querySelector('.game-manual');if(destination)destination.open=true;close();});
- listen(panels,'click',()=>{destination=doc.getElementById('expedition-details');close();});
+ listen(manual,'click',()=>{destination=doc.querySelector('.game-manual');if(destination)destination.open=true;if(mobile()){showSecondary(destination,'Ajuda e controles');destination=null;}else close();});
+ listen(panels,'click',()=>{destination=doc.getElementById('expedition-details');if(mobile()){showSecondary(destination,'Crônicas e sinais');destination=null;}else close();});
  const pad=(latch)=>{
   if(!dialog.open)return;
   if(latch.consume(9)){close();return;}
   const inInventory=inventory&&!inventory.hidden;
-  if(latch.consume(1)){if(inInventory)backInventory();else close();return;}
+  if(latch.consume(1)){if(inInventory)backInventory();else if(secondary&&!secondary.hidden){reset();focus(panels);}else close();return;}
   if(inInventory){const body=doc.getElementById('inventory-content');if(latch.consume(4)){body?.scrollBy({top:-150});return;}if(latch.consume(5)){body?.scrollBy({top:150});return;}}
-  const buttons=[...(inInventory?inventory:confirm.hidden?menu:confirm).querySelectorAll('button:not([disabled]),a[href]')];
+  const buttons=[...(inInventory?inventory:secondary&&!secondary.hidden?secondary:confirm.hidden?menu:confirm).querySelectorAll('button:not([disabled]),a[href]')];
   if(!buttons.length)return;
   const i=buttons.indexOf(doc.activeElement);
   if(latch.consume(12)||latch.consume(14)){focus(buttons[(Math.max(0,i)-1+buttons.length)%buttons.length]);return;}

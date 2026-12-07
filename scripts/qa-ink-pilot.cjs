@@ -316,6 +316,33 @@ const url='http://127.0.0.1:4173/?seed=77&authored=8&renderer=canvas&entry=skip'
    await drop.click();await bp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.hero?.potions===3,key);
    assert.equal((await saved(bp)).turn,0);report.cases.push('shared-pack-offline-comparison');write();await bc.close();
   }
+  // P6G.3b: purchase on actual shop screen, equip via inventory, consume a scroll offline.
+  {
+   const c=initialPreviewRun(77,1,'vigia',{spoils:true});c.enemies=[];c.items=[];Object.assign(c.hero,c.stairs);c.hero.coins=200;c.hero.hp-=15;c.pendingShop=true;
+   assert.ok(validatePreviewRun(c));
+   const sc=await browser.newContext(options),sp=await sc.newPage();monitor(sp);
+   await sc.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,value);},{key,value:JSON.stringify(c)});
+   await sp.goto(url.replace('authored=8','authored=18'));await sp.waitForSelector('#item-selection:not(.hidden)');
+   await sp.locator('#item-options button').filter({hasText:'Lâmina de Medula'}).click();
+   await sp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.hero?.spoils?.carried.includes('bone-blade'),key);
+   await sp.locator('#item-options button').filter({hasText:'Pergaminho da Raiz'}).click();
+   await sp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.hero?.spoils?.carried.includes('scroll-root'),key);
+   await sp.locator('#item-options button').filter({hasText:'VOLTAR À ESCADA'}).click();
+   await sp.locator('#item-options button').filter({hasText:'CONTINUAR EXPLORANDO'}).click();
+   await sp.locator('#inventory-toggle').click();await sp.locator('[data-inventory-tab="equipment"]').click();
+   assert.equal(await sp.locator('[data-pack-kind="cargo"]').count(),2);
+   await sp.screenshot({path:path.join(dir,'p6g3b-spoils.png')});
+   await sp.locator('[data-spoil-id="bone-blade"]').click();
+   await sp.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.hero?.spoils?.equipped.weapon==='bone-blade',key);
+   const equipped=await saved(sp);assert.equal(equipped.hero.atk,c.hero.atk+2);assert.equal(equipped.turn,1);
+   await sp.evaluate(async()=>{await navigator.serviceWorker.ready;});await sp.waitForFunction(()=>!!navigator.serviceWorker.controller);
+   await sc.setOffline(true);await sp.reload();await sp.waitForSelector('#phaser-stage[data-hero-atlas="vigia"]');assert.deepEqual(await saved(sp),equipped);
+   await sp.locator('#inventory-toggle').click();await sp.locator('[data-inventory-tab="equipment"]').click();
+   await sp.locator('[data-spoil-id="scroll-root"]').click();
+   await sp.waitForFunction(k=>!JSON.parse(localStorage.getItem(k))?.hero?.spoils?.carried.includes('scroll-root'),key);
+   const used=await saved(sp);assert.equal(used.turn,2);assert.equal(used.hero.hp,equipped.hero.hp+12);assert.equal(used.hero.spoils.equipped.weapon,'bone-blade');
+   report.cases.push('spoils-merchant-equipment-scroll-offline');write();await sc.close();
+  }
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.remote,[]);
   console.log('INK_PILOT_BROWSER_OK',report.cases);
  }finally{write();await browser.close();}

@@ -94,6 +94,7 @@ jobs:
           node --check phaser-src/src/preview-loadouts.js
           node --check phaser-src/src/preview-contracts.js
           node --check phaser-src/src/preview-pack.js
+          node --check phaser-src/src/preview-spoils.js
           node --check phaser-src/scripts/compile-ink.cjs
           node --check phaser-src/scripts/verify-ink-lock.cjs
           node --check scripts/qa-ink-pilot.cjs

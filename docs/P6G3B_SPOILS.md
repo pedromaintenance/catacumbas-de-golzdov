@@ -1,0 +1,11 @@
+# P6G.3b — Os Espólios de Golzdov
+Modo experimental 18 sobre mochila 17; sete itens de catálogo obtidos no mercador, um exemplar por ID (consumível pode ser comprado novamente após uso). Cada espólio transportado ocupa um espaço. Equipamento ativo fora da mochila; kit inicial permanece como fallback, sem ocupar espaço; trocar duas peças alternativas devolve a anterior à mochila. Desequipar exige um espaço livre. Atributos são deltas reversíveis, preservando talentos, melhorias e relíquias. Trocar, desequipar e usar consomem um turno e só são possíveis sem escolha pendente. Grimório é ferramenta reutilizável, não alteração de habilidades de classe. Pergaminhos não são consumidos se benefício cheio. Ações de compra/descarte e marcação de substituição não consomem turno. Espólios podem ser sacrificados por nova relíquia com confirmação. Nenhuma nova dependência ou alteração na versão clássica. Valores, nomes e regra de exemplar único provisórios. Não há loot de espólios no mapa, itens de missão, sprites novos, venda ou raridade nesta fase; próximo ciclo P6G.3c. 
+QA: 60 mapas equivalentes à mochila, compra, troca, retorno, turno, capacidade, consumíveis, grimório, backup, descarte transacional. CI pendente. Sem publicação, sem merge.
+
+Segundo commit: compatibilidade de equipamento calculada sem bônus de relíquias removíveis; smoke de compra, troca e pergaminho offline em fixture de mercador. CI pendente.
+
+Ajuste mobile: convite de instalação e fullscreen por gesto, ativados no playtest publicado por data-mobile-launch=1, ou em desenvolvimento por ?mobileLaunch=1. Manifesto fullscreen é transformação isolada da publicação; fonte geral mantém standalone. Testes focados incluídos; sem alterações de save.
+
+Feedback mobile: HUD de viewport fixo, controles laterais 2×3, acesso direto a mapa/diário/mochila, navegação explícita por páginas nos painéis, sem scroll do documento. Ativado no playtest dedicado ou ?mobileLaunch=1 em dispositivo touch. QA específico em scripts/qa-mobile-hud.cjs. Sem mudanças de estado de jogo.
+
+Correção mobile: direcional adaptado à largura efetiva da zona lateral; cinco viewports de teste, acesso por botões de página, sem scroll do documento. Publicação isolada condicionada ao gate. Nenhuma alteração no motor.

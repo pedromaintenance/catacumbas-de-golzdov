@@ -13,7 +13,7 @@
 <div id="play-surface" class="play-surface" tabindex="-1">
 <div class="panel-heading"><div><span class="marker">EXPEDIÇÃO EXPERIMENTAL</span>
 <h2 id="scene-heading">Costelas do Silêncio</h2><p class="class-status">⚔ <strong id="hero-class">Vigia de Thargrid</strong> · <span id="hero-weapon">Martelo das Montanhas</span></p></div>
-<div class="view-tools"><button id="inventory-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-keyshortcuts="I">▤ FICHA E INVENTÁRIO</button><button id="settings-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false" aria-keyshortcuts="4">⚙ CONFIGURAÇÕES</button></div></div>
+<div class="view-tools"><button id="inventory-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-keyshortcuts="I">▤ FICHA E INVENTÁRIO</button><button id="mobile-map" class="mobile-tool" type="button" aria-label="Mapa da expedição">MAPA</button><button id="mobile-journal" class="mobile-tool" type="button" aria-label="Diário da expedição">DIÁRIO</button><button id="settings-toggle" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false" aria-keyshortcuts="4">⚙ CONFIGURAÇÕES</button></div></div>
 <p class="orientation-hint">↻ Gire o aparelho para jogar em paisagem. <span>Use Configurações → Tela cheia para tentar travar a orientação.</span></p>
 <p id="fullscreen-status" role="status"></p>
 <div class="hud" aria-label="Estado da expedição">
@@ -107,6 +107,7 @@
   <button id="settings-restart" type="button" class="danger">REINICIAR EXPEDIÇÃO</button>
   <a href="../">VOLTAR AO JOGO CLÁSSICO</a>
  </div>
+ <div id="settings-secondary" class="settings-menu" hidden><div id="settings-secondary-body"></div><button id="settings-secondary-back" type="button">VOLTAR AO MENU</button></div>
  <div id="settings-confirm" class="settings-menu" hidden>
   <p>Reiniciar a expedição? O progresso atual será substituído ao confirmar uma nova classe.</p>
   <button id="settings-back" type="button">CANCELAR</button>
@@ -132,6 +133,13 @@
  <p class="entry-tagline">O osso ainda respira.</p>
  <div id="entry-menu" class="settings-menu">
   <p class="entry-lore">Sob as pedras, os mortos guardam um Nome que não deveria ser pronunciado. Três viajantes descem aos cinco estratos da Carcaça. O que sobreviverá à escuridão: a verdade, ou aqueles que a carregam?</p>
+  <section id="mobile-launch" class="mobile-launch" aria-label="Instalação e tela cheia" hidden>
+   <h3>JOGUE COMO UM APLICATIVO</h3>
+   <p>Instale Golzdov para jogar sem a barra do navegador, em paisagem e offline após o primeiro carregamento.</p>
+   <button id="mobile-install" type="button">BAIXAR / INSTALAR JOGO</button>
+   <button id="mobile-fullscreen" type="button">JOGAR EM TELA CHEIA SEM INSTALAR</button>
+   <p id="mobile-install-guide" role="status" hidden></p>
+  </section>
   <button id="entry-continue" type="button" disabled>CONTINUAR EXPEDIÇÃO</button>
   <p id="entry-save-summary" class="entry-save"></p>
   <button id="entry-new" type="button">NOVA EXPEDIÇÃO</button>

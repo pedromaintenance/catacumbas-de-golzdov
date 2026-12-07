@@ -970,3 +970,7 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Acesso direto, mapa com marcos conhecidos, comparação de relíquias com efeitos e sinergias. Ver [PLAYTEST_INVENTORY.md](PLAYTEST_INVENTORY.md).
 - [x] Mochila piloto compartilhada em `?authored=17`, oito espaços, coleta/compra/decisões e substituição com poções, descarte manual e grade.
 - [ ] CI, smoke, balanceamento e novos tipos de itens. Suspende P6G.4 até consolidar a interação.
+
+## P6G.3b — Os Espólios de Golzdov (candidata)
+- [x] Catálogo de sete itens transportáveis, mercador, troca de equipamento e uso por turno, integração com mochila e substituição de relíquias; modo 18.
+- [ ] CI e homologação; loot procedural, itens de missão e revisão de preços/raridades em P6G.3c. Ver [P6G3B_SPOILS.md](P6G3B_SPOILS.md).

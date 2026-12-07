@@ -1,3 +1,4 @@
+import {SPOILS,spoilsById,spoilsEnabled,ownsSpoil} from './preview-spoils.js';
 /* P3B.1 — interface de escolhas para item/relicário/altar/escada.
  * DOM é somente um adaptador: escolhas e transações acontecem no previewAction.
  */
@@ -54,7 +55,9 @@ export class PreviewItemUI{
     options.push({type:'RELIC_POTION_REMOVE',title:'− MARCAR UMA POÇÃO',desc:potions+'/'+hero.potions+' marcadas para descarte na confirmação.',available:potions<hero.potions});
     options.push({type:'RELIC_POTION_KEEP',title:'+ MANTER UMA POÇÃO',desc:'Desfazer a marca de uma poção.',available:potions>0});
    }
-   if(wanted&&packCanFitRelic(hero,wanted.id,removing,potions))
+   const cargo=spoilsEnabled(hero)?(pending.removingCargo||[]):[];
+   if(spoilsEnabled(hero))for(const id of hero.spoils.carried){const d=spoilsById(id);options.push({type:'RELIC_CARGO_TOGGLE',id,title:(cargo.includes(id)?'☑ ':'□ ')+d.name,desc:d.desc+' · 1 espaço.'});}
+   if(wanted&&packCanFitRelic(hero,wanted.id,removing,potions,cargo))
     options.push({type:'RELIC_CONFIRM',title:'✥ CONFIRMAR EQUIPAMENTO',
      desc:'Remover somente os itens marcados e equipar '+wanted.name+'.'+(potions?' Descarte de '+potions+' poção(ões).':'')});
    options.push({type:'RELIC_BACK',title:'← VOLTAR',desc:'Desfazer marcas sem modificar equipamentos.'});
@@ -77,6 +80,7 @@ export class PreviewItemUI{
       (g.id==='relic'&&Array.isArray(run.shopOffers)&&
        !run.shopOffers.some(id=>!hero.relics.includes(id))?' (Estoque esgotado.)':'')
     })),
+    ...(spoilsEnabled(hero)?SPOILS.map(d=>({type:'SHOP_BUY',id:d.id,title:d.name+' · ◈ '+d.cost,desc:d.desc+' · 1 espaço'+(ownsSpoil(hero,d.id)?' · Já possui.':!packCanGain(hero)?' · Mochila cheia.':''),available:!ownsSpoil(hero,d.id)&&packCanGain(hero)&&hero.coins>=d.cost})):[]),
     {type:'SHOP_CLOSE',title:'← VOLTAR À ESCADA',
      desc:'Sair do mercador sem gastar outro turno.'}
    ];
@@ -118,6 +122,7 @@ export class PreviewItemUI{
    const add=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;comparison.append(n);};
    add('h3','NOVA RELÍQUIA · '+preview.wanted.name);add('p',preview.wanted.desc+' · '+preview.wanted.info.slots+' espaço(s)');
    if(preview.potions)add('p','Poções marcadas para descarte: '+preview.potions);
+   if(preview.cargo?.length)add('p','Espólios marcados: '+preview.cargo.map(id=>spoilsById(id).name).join(', '));
    add('p','Ocupação: '+preview.used+'/'+preview.capacity+' → '+preview.projected+'/'+preview.capacity+(preview.fits?' · cabe na bolsa':' · marque mais itens para remover'));
    for(const s of preview.stats)add('p',s.label+': '+s.before+' → '+s.after);
    for(const s of preview.lost)add('p','PERDE SINERGIA: '+s.name+' — '+s.desc);
@@ -151,7 +156,7 @@ export class PreviewItemUI{
    button.append(strong,summary,number);this.list.append(button);
   }
   if(encounter||pending)this.selection=Math.max(0,items.findIndex(item=>item.available!==false));
-  if(pending?.selection&&previous&&['RELIC_TOGGLE','RELIC_POTION_REMOVE','RELIC_POTION_KEEP'].includes(previous.type)){const i=items.findIndex(x=>x.type===previous.type&&x.id===previous.id&&x.available!==false);if(i>=0)this.selection=i;}
+  if(pending?.selection&&previous&&['RELIC_TOGGLE','RELIC_POTION_REMOVE','RELIC_POTION_KEEP','RELIC_CARGO_TOGGLE'].includes(previous.type)){const i=items.findIndex(x=>x.type===previous.type&&x.id===previous.id&&x.available!==false);if(i>=0)this.selection=i;}
   this.highlight();
   this.list.children[this.selection]?.focus({preventScroll:true});
  }
@@ -177,7 +182,7 @@ export class PreviewItemUI{
  choose(index){
   const item=this.items[index];if(!item||item.available===false)return;
   this.scene.cancelAutoRoute();
-  this.cache='';if(!['RELIC_TOGGLE','RELIC_POTION_REMOVE','RELIC_POTION_KEEP'].includes(item.type))this.selection=0;
+  this.cache='';if(!['RELIC_TOGGLE','RELIC_POTION_REMOVE','RELIC_POTION_KEEP','RELIC_CARGO_TOGGLE'].includes(item.type))this.selection=0;
   this.scene.perform({type:item.type,id:item.id});
  }
  key(key){
