@@ -904,3 +904,9 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Golpe telegrafado e Ruptura a meia vida; células fixas marcadas, esquiva por movimento, interrupção por controle, turno de recuperação, recompensa e abandono sem bloquear escada. Reusa sprite de Cavaleiro Vazio; sem novo asset/dependência.
 - [x] Testes de 1.000 mapas e ações reais, persistência/backup, visibilidade, recompensa e final intacto.
 - [ ] CI, playtest, arte própria, balanceamento e validação offline específica. Base #72 em verificação; próximo P6E.2f diretor e equilíbrio. Ver [P6E2E_GUARDIAN.md](P6E2E_GUARDIAN.md).
+
+## P6E.2f — A Vontade de Golzdov (candidata)
+- [x] Diretor determinístico na geração, orçamento por sala 6/8/10/12/14 (inclui reserva de elite), limite de vizinhança, distância do spawn e isolamento do chefe final; redistribui inimigos existentes, remove apenas se não houver encaixe. Sem RNG adicional.
+- [x] Prioridade para salas narrativas inéditas e tentativa de arena nos estratos 2–4; fallback seguro, provisões mínimas quando possível, relatório persistente. Opt-in `?authored=7`.
+- [x] Testes de 1.000 mapas, descidas, saves, compatibilidade e matriz de nove builds em duelos controlados; não equivalem a nove campanhas naturais.
+- [ ] CI, revisão dos números, playtest completo, offline/hardware, integração da cadeia #67–74 e decisão de adoção; não publicar. Próximo P6F.1: piloto InkJS após revisar gates. Ver [P6E2F_DIRECTOR.md](P6E2F_DIRECTOR.md).
