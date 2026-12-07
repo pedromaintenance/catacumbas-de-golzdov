@@ -34,7 +34,7 @@ export function directFloor(run){
  function legal(p,e){
   if(loads[p.i]+cost(e)>base||accepted.some(q=>same(q,p)))return false;
   const neighbors=accepted.filter(q=>dist(q,p)<=2);
-  return neighbors.length<clusterLimit-1&&neighbors.every(q=>accepted.filter(a=>dist(a,q)<=2).length<clusterLimit);
+  return neighbors.length<=clusterLimit-1&&neighbors.every(q=>accepted.filter(a=>dist(a,q)<=2).length<clusterLimit);
  }
  for(const e of original){
   const old=tiles.find(p=>same(p,e)&&legal(p,e));

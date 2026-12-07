@@ -39,7 +39,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.tactics===true||options.elites===true||options.guardian===true)run.tacticsVersion=1;
  if(options.elites===true||options.guardian===true){run.elitesVersion=1;if(!directed)assignFloorElite(run);}
  if(options.guardian===true){run.guardianVersion=1;run.guardianOutcome=null;}
- if(directed){run.directorVersion=1;run.directorHistory=[];directFloor(run);}
+ if(directed){run.directorVersion=1;run.directorHistory=[];directFloor(run);run.seen.fill(false);previewVisible(run);}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;

@@ -9,6 +9,7 @@ test('P6E.2f: 1000 directed floors, deterministic budgets, safe placement and un
   assert.deepEqual(a,b);assert.ok(m.validatePreviewRun(a));assert.equal(a.rngState,old.rngState);
   assert.deepEqual(a.hero,old.hero);assert.deepEqual(a.stairs,old.stairs);assert.deepEqual(a.shrine,old.shrine);
   assert.deepEqual(a.enemies.find(e=>e.type==='boss'),old.enemies.find(e=>e.type==='boss'));
+  const visible=globalThis.GolzdovNavigation.visibleCells(a.map,35,35,a.hero);assert.deepEqual(a.seen,Array.from({length:1225},(_,i)=>visible.has(i)));
   assert.equal(a.items.length,old.items.length);assert.ok(m.allFloorConnected(a.map,35,35,a.hero));
   assert.ok(m.initialRoomLoads(a).every(n=>n<=m.ROOM_BUDGETS[f-1]));
   const foes=a.enemies.filter(e=>e.type!=='boss'),boss=a.enemies.find(e=>e.type==='boss');
