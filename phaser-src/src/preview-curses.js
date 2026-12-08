@@ -9,6 +9,10 @@ export const curseById=id=>CURSES.find(c=>c.id===id)||null;
 export function curseOptIn(search=''){
  const q=new URLSearchParams(search);return q.get('authored')==='18'?curseById(q.get('curse'))?.id??null:null;
 }
+export function cycleCurse(id,delta=1){
+ const choices=[null,...CURSES.map(c=>c.id)],i=Math.max(0,choices.indexOf(id));
+ return choices[((i+delta)%choices.length+choices.length)%choices.length];
+}
 export function initCurse(run,id){
  if(!curseById(id)||run.hero?.spoils?.version!==1||run.curseVersion!==undefined||run.curseId!==undefined||run.turn!==0)throw Error('Maldição inválida ou expedição já iniciada.');
  run.curseVersion=1;run.curseId=id;
