@@ -1,3 +1,4 @@
+import {placeMissionItem,collectMissionItem} from './preview-mission-items.js';
 import {placeSpoilLoot,collectSpoilLoot} from './preview-spoil-loot.js';
 import {initSpoils,spoilsEnabled,spoilsById,changeGear,useSpoil,spoilRarityName} from './preview-spoils.js';
 /* P2B vertical slice: movimentação, ataque, espera, poção e turno inimigo.
@@ -72,6 +73,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.pack===true)run.hero.packVersion=1;
  if(options.spoils===true)initSpoils(run.hero);
  if(options.spoils===true&&[true,1,2].includes(options.spoilLoot)){run.spoilLootVersion=options.spoilLoot===2?2:1;placeSpoilLoot(run);}
+ if(run.spoilLootVersion===2&&options.missionItems===true){run.missionItemVersion=1;run.missionItemFloor=null;placeMissionItem(run);}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -306,6 +308,12 @@ function stepWorld(run,events){
 function collectAtPlayer(run,events){
  const item=run.items.find(i=>i.x===run.hero.x&&i.y===run.hero.y);
  if(!item)return false;
+ if(item.kind==='mission'){
+  const d=collectMissionItem(run,item);
+  if(!d)return false;
+  note(run,'Vestígio da Resistência: '+d.name+' guardado no dossiê.',events);
+  events.push({type:'loot-collected',kind:'mission',x:item.x,y:item.y});return true;
+ }
  if(item.kind==='spoil'){
   const out=collectSpoilLoot(run,item);
   if(out.status==='collected'){note(run,'Espólio encontrado: '+out.good.name+(run.spoilLootVersion===2?' · '+spoilRarityName(out.good.id):'')+'.',events);events.push({type:'loot-collected',kind:'spoil',x:item.x,y:item.y});return true;}
@@ -468,6 +476,7 @@ export function previewAction(run,action){
    if(run.elitesVersion===1)assignFloorElite(run);
   }
   placeSpoilLoot(run);
+  placeMissionItem(run);
   run.hero.hp=Math.min(run.hero.maxhp,run.hero.hp+5);
   run.hero.mana=Math.min(run.hero.maxmana,run.hero.mana+3);
   previewVisible(run);
