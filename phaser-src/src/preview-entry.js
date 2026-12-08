@@ -1,3 +1,4 @@
+import {parseExpeditionSeed,formatExpeditionSeed} from './preview-cycles.js';
 import {focusDirection,keyDirection} from './preview-spatial-nav.js';
 import {zeroScrollActive,visibleMenuButtons} from './preview-zero-scroll.js';
 /* P6D.3 — entry presentation. No run writes or RNG. */
@@ -44,7 +45,7 @@ export function createTutorial(doc,storage){
   text.textContent=TIPS[key];box.hidden=false;until=time+8000;prefs.seen.push(key);persist();
  },update(time,blocked){if(blocked||(until&&time>=until))hide();},destroy(){hide();for(const b of buttons)b.removeEventListener('click',toggle);}};
 }
-export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen}){
+export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen,cycles=false}){
  const dialog=doc.getElementById('entry-dialog'),menu=doc.getElementById('entry-menu'),page=doc.getElementById('entry-page'),body=doc.getElementById('entry-page-body'),heading=doc.getElementById('entry-page-title'),resume=doc.getElementById('entry-continue'),summary=doc.getElementById('entry-save-summary');
  let returnButton=null;const listeners=[];
  const listen=(el,type,fn)=>{if(el){el.addEventListener(type,fn);listeners.push([el,type,fn]);}};
@@ -56,7 +57,13 @@ export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen}){
  listen(resume,'click',()=>{if(!resume.disabled){close();onContinue?.();}});
  listen(doc.getElementById('entry-new'),'click',()=>{close();onNew?.();});
  listen(doc.getElementById('entry-settings'),'click',()=>onSettings?.());
- listen(doc.getElementById('entry-chronicles'),'click',e=>{const m=readPreviewHistory(storage);sub('Crônicas das expedições',['Expedições: '+m.runs+' · Vitórias: '+m.wins+' · Derrotas: '+m.deaths+' · Melhor estrato: '+m.best+'/5',...m.records.map(v=>(PREVIEW_CLASSES[v.classId]?.name||v.classId)+' · '+v.outcome.toUpperCase()+' · Estrato '+v.floor+' · '+v.turns+' turnos')],e.currentTarget);});
+ listen(doc.getElementById('entry-chronicles'),'click',e=>{
+  const m=readPreviewHistory(storage);sub('Crônicas das expedições',['Expedições: '+m.runs+' · Vitórias: '+m.wins+' · Derrotas: '+m.deaths+' · Melhor estrato: '+m.best+'/5'],e.currentTarget);
+  for(const v of m.records){
+   const p=doc.createElement('p'),seed=parseExpeditionSeed(v.seed);p.textContent=(PREVIEW_CLASSES[v.classId]?.name||v.classId)+' · '+v.outcome.toUpperCase()+' · Estrato '+v.floor+' · '+v.turns+' turnos'+(seed!==null?' · '+formatExpeditionSeed(seed):'');body.append(p);
+   if(cycles&&seed!==null){const b=doc.createElement('button');b.type='button';b.dataset.replaySeed=String(seed);b.textContent='REPETIR SEED · '+formatExpeditionSeed(seed);b.addEventListener('click',()=>{close();onNew?.(seed);});body.append(b);}
+  }
+ });
  listen(doc.getElementById('entry-credits'),'click',e=>sub('Créditos e versão',['Catacumbas de Golzdov — prévia Phaser 4, universo Carcaça.','Arte em pixel, efeitos sonoros e música procedural originais do projeto.','Iconografia: Lorc e Delapouite, Game-icons.net, CC BY 3.0.','Tipografia: Cinzel Decorative, Alegreya, Pixelify Sans e Noto Serif JP, SIL OFL 1.1.','Licenças completas e instalação estão nas instruções do jogo.'],e.currentTarget));
  listen(doc.getElementById('entry-backups'),'click',e=>{sub('Saves e backups',[],e.currentTarget);body.append(createBackupPanel(doc,storage));});
  listen(doc.getElementById('entry-back'),'click',home);
