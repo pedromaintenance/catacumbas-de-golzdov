@@ -1007,3 +1007,9 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Pesos por estrato (comum/incomum/raro): I 70/25/5, II 55/35/10, III 40/40/20, IV 25/45/30, V 15/40/45. Renormalização quando uma categoria não tem itens elegíveis. Valores provisórios; probabilidades nominais condicionadas à colocação e disponibilidade do catálogo, não taxas empíricas de campanhas.
 - [x] Raridade textual na coleta, mercador e descrição de espólios no inventário. Testes escritos para pesos exatos, fallback, 300 mapas, modo anterior, backup e preço de revenda.
 - [ ] CI, navegador, playtest e equilíbrio econômico. Itens de missão e arte própria ainda pendentes. Não integrar nem publicar antes de #90–92.
+
+## P6G.3c.4 — Os Despojos da Resistência (candidata)
+- [x] Opt-in de nova expedição `?authored=18&spoilsLoot=2&missionItems=1`: cinco vestígios físicos opcionais, um por contrato/expedição. Sala autoral correspondente dentro da janela, ou sala comum no estrato V para o contrato do monopólio. Fallback sem item quando a geometria não permite; sem revelar coordenadas no diário.
+- [x] Coleta por movimento/interação, dossiê de vestígios separado da mochila, sem venda, descarte, bônus, turno extra ou RNG. Contratos originais, recompensas e Crônicas preservados. Item não recuperado pode reaparecer numa sala elegível posterior; não reaparece depois de coletado. Sem garantia de oportunidade.
+- [x] Save/backup validados, glifo de missão, projeção no diário e testes escritos para 250 mapas, capacidade, coleta, descida e compatibilidade.
+- [ ] CI, smoke Chromium, auditoria econômica e homologação. Sem merge/publicação antes de #90–93. Não integra vestígios nas Crônicas permanentes neste piloto.
