@@ -88,7 +88,7 @@ test('POTION aplica custo e heal; preview salva estado sem afetar produção',as
 test('P2B scene expõe teclado, toque, gamepad e HUD, mas não roda turnos no update',()=>{
  const s=read('phaser-src/src/scenes/DungeonScene.js'),html=read('phaser-src/index.html');
  assert.match(s,/keydown/);assert.match(s,/getGamepads/);assert.match(s,/pointerdown/);
- assert.match(s,/previewAction/);assert.match(s,/savePreview/);assert.match(s,/startFollow/);
+ assert.match(s,/previewAction/);assert.match(s,/saveWithRecovery/);assert.match(s,/startFollow/);
  assert.match(html,/data-preview-action="up"/);
  assert.match(html,/data-preview-action="attack"/);
  assert.match(html,/id="hero-hp"/);assert.match(html,/id="hero-focus"/);

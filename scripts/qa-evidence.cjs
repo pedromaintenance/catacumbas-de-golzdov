@@ -104,6 +104,29 @@ function monitor(p){p.on('pageerror',e=>report.errors.push(String(e)));p.on('req
   await pp.locator('#entry-continue').focus();await pp.keyboard.press('Enter');await pp.waitForSelector('#item-selection:not(.hidden)');
   assert.equal(await pp.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY),beforePending);await pc.close();
   console.log('FIRST_NAME_BROWSER_OK: título, nova expedição, cancelamento, crônicas, créditos, configurações, tutorial, continuar e offline.');
+  // Backup round-trip, rejection and explicit confirmation through title.
+  const bc=await browser.newContext({viewport:{width:1280,height:720},reducedMotion:'reduce',acceptDownloads:true});
+  const bp=await bc.newPage();monitor(bp);
+  const br=initialPreviewRun(77,1,'vigia'),other=initialPreviewRun(88,3,'arcanista');
+  await bc.addInitScript(({k,v})=>{if(!localStorage.getItem(k))localStorage.setItem(k,v);},{k:PREVIEW_SAVE_KEY,v:JSON.stringify(br)});
+  await bp.goto(entryUrl);await bp.waitForSelector('#entry-dialog[open]');const beforeBackup=await bp.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY);
+  await bp.locator('#entry-backups').click();await bp.waitForSelector('#backup-export');
+  const dl=bp.waitForEvent('download');await bp.locator('#backup-export').click();const downloaded=await dl;assert.equal(downloaded.suggestedFilename(),'golzdov-phaser-backup.json');
+  const contents=JSON.parse(fs.readFileSync(await downloaded.path(),'utf8'));assert.equal(contents.game,'CATACUMBAS_DE_GOLZDOV_PHASER');assert.deepEqual(contents.run,JSON.parse(beforeBackup));
+  await bp.locator('#backup-file').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from('{"version":999}')});
+  await bp.waitForFunction(()=>document.getElementById('backup-message').textContent.includes('rejeitado'));assert.equal(await bp.locator('#backup-confirm').isDisabled(),true);
+  const replacement=JSON.stringify({...contents,run:other});
+  await bp.locator('#backup-file').setInputFiles({name:'valid.json',mimeType:'application/json',buffer:Buffer.from(replacement)});
+  await bp.waitForFunction(()=>!document.getElementById('backup-confirm').disabled);assert.equal(await bp.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY),beforeBackup);
+  await bp.locator('#backup-cancel').click();assert.equal(await bp.evaluate(k=>localStorage.getItem(k),PREVIEW_SAVE_KEY),beforeBackup);
+  await bp.locator('#backup-file').setInputFiles({name:'valid.json',mimeType:'application/json',buffer:Buffer.from(replacement)});
+  await bp.waitForFunction(()=>!document.getElementById('backup-confirm').disabled);
+  await Promise.all([bp.waitForNavigation(),bp.locator('#backup-confirm').click()]);await bp.waitForSelector('#entry-dialog[open]');
+  assert.equal(await bp.evaluate(k=>JSON.parse(localStorage.getItem(k)).hero.classId,PREVIEW_SAVE_KEY),'arcanista');
+  await bp.locator('#entry-backups').click();await bp.locator('#backup-recovery').click();await bp.waitForFunction(()=>!document.getElementById('backup-confirm').disabled);
+  await Promise.all([bp.waitForNavigation(),bp.locator('#backup-confirm').click()]);await bp.waitForSelector('#entry-dialog[open]');
+  assert.equal(await bp.evaluate(k=>JSON.parse(localStorage.getItem(k)).hero.classId,PREVIEW_SAVE_KEY),'vigia');
+  await bc.close();console.log('PRESERVED_NAME_BROWSER_OK: download, rejeição, cancelamento, confirmação, recuperação.');
   for(const state of ['relic','death','decision']){
    const run=initialPreviewRun(77,state==='decision'?5:1,'vigia');
    if(state==='relic')run.pendingRelicOffer={source:'relicario',offers:['ash','omen'],selection:null,removing:[]};

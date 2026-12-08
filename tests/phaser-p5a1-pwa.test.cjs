@@ -109,7 +109,7 @@ test('SW guarda todos os bundles e o HTML e só remove caches antigos da preview
  await env.activate();
  assert.ok(env.calls.add.includes('./assets/bundle.js'));
  assert.equal(env.calls.claim,1);
- assert.equal(env.calls.skipWaiting,1);
+ assert.equal(env.calls.skipWaiting,0);
  assert.deepEqual(env.calls.delete,[PREFIX+'old-one']);
  assert.ok(!env.calls.delete.includes('golzdov-offline-v20'));
 });
@@ -139,12 +139,12 @@ test('SW nunca intercepta jogo clássico, outros projetos, POST ou navegação /
  const network=env.request(PHASER+'assets/not-yet-cached.js','no-cors');
  assert.equal((await network.result).source,'network');
 });
-test('no modo online a navegação carrega HTML da rede sem substituir o cache atômico',async()=>{
+test('no modo online a navegação permanece na build ativa até a atualização segura',async()=>{
  const worker=renderPreviewWorker(template,'bcd123deaf45',['./','./index.html']);
  const env=boot(worker);await env.install();
  const response=await env.request(PHASER).result;
- assert.equal(response.source,'network');
- assert.deepEqual(env.calls.fetch,[PHASER]);
+ assert.equal(response.source,'cache');
+ assert.deepEqual(env.calls.fetch,[]);
 });
 test('botão de instalação conserva fallback manual quando o prompt não é oferecido',async()=>{
  const {initPreviewPwa}=await import('../phaser-src/src/preview-pwa.js');

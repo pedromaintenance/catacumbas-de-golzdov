@@ -69,7 +69,8 @@ function generatePreviewPwa(dist=DIST){
  }
  assert.ok(fs.existsSync(path.join(dist,'manifest.webmanifest')),'manifest ausente');
  const precache=['./','./index.html','./manifest.webmanifest',
-  './icons/icon-192.png','./icons/icon-512.png',...files,...fontAssets(dist,files),...artAssets(dist)];
+  './icons/icon-192.png','./icons/icon-512.png',...files,...fontAssets(dist,files),...artAssets(dist),
+  ...(fs.existsSync(path.join(dist,'inkjs-license.txt'))?['./inkjs-license.txt']:[])];
  const hash=createHash('sha256');
  for(const file of precache.filter(x=>x!=='./')){
   hash.update(file);

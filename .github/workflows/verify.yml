@@ -15,6 +15,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Verificar integridade registrada do pacote InkJS
+        run: |
+          cd phaser-src
+          node scripts/verify-ink-lock.cjs
       - name: Auditoria de dependências de produção
         run: npm audit --prefix phaser-src --omit=dev --json
       - name: Verificar sintaxe dos módulos Phaser antes dos testes
@@ -33,6 +37,10 @@ jobs:
           node --check phaser-src/src/preview-combat-feedback.js
           node --check phaser-src/src/preview-status.js
           node --check phaser-src/src/preview-pwa.js
+          node --check phaser-src/src/preview-zero-scroll.js
+          node --check phaser-src/src/preview-spatial-nav.js
+          node --check phaser-src/src/preview-reader.js
+          node --check phaser-src/src/preview-context-pack.js
           node --check phaser-src/src/preview-gamepad-picker.js
           node --check phaser-src/src/preview-pad-latch.js
           node --check phaser-src/sw-template.js
@@ -43,9 +51,11 @@ jobs:
           node --check scripts/qa-rexui.cjs
           node --check scripts/qa-properties.cjs
           node --check scripts/qa-evidence.cjs
+          node --check scripts/qa-pwa-upgrade.cjs
           node --check phaser-src/src/preview-inventory.js
           node --check phaser-src/src/preview-entry.js
           node --check phaser-src/src/preview-performance.js
+          node --check phaser-src/src/preview-backup.js
           node --check scripts/optimize-phaser-art.cjs
           node --check scripts/qa-performance.cjs
           node --check phaser-src/src/preview-bone-icons.js
@@ -72,11 +82,38 @@ jobs:
           node --check scripts/generate-vigia-atlas.cjs
           node --check scripts/generate-class-atlases.cjs
           node --check phaser-src/src/preview-terrain.js
-      - name: Testar RNG, saves, cache e geração de mapas
-        run: node --test tests/*.test.cjs
-
+          node --check phaser-src/src/preview-authored.js
+          node --check phaser-src/src/preview-room-events.js
+          node --check phaser-src/src/preview-tactics.js
+          node --check phaser-src/src/preview-elites.js
+          node --check phaser-src/src/preview-guardian.js
+          node --check phaser-src/src/preview-director.js
+          node --check phaser-src/src/preview-narrative.js
+          node --check phaser-src/src/preview-memory.js
+          node --check phaser-src/src/preview-voices.js
+          node --check phaser-src/src/preview-politics.js
+          node --check phaser-src/src/preview-scribe.js
+          node --check phaser-src/src/preview-conditional-endings.js
+          node --check phaser-src/src/preview-legacy.js
+          node --check phaser-src/src/preview-loadouts.js
+          node --check phaser-src/src/preview-contracts.js
+          node --check phaser-src/src/preview-pack.js
+          node --check phaser-src/src/preview-spoils.js
+          node --check phaser-src/src/preview-spoil-loot.js
+          node --check phaser-src/src/preview-mission-items.js
+          node --check scripts/qa-economy.cjs
+          node --check scripts/qa-discovery.cjs
+          node --check phaser-src/scripts/compile-ink.cjs
+          node --check phaser-src/scripts/verify-ink-lock.cjs
+          node --check scripts/qa-ink-pilot.cjs
+          node --check scripts/qa-catacumbas-vivas.cjs
       - name: Instalar Phaser/Vite para validar o preview jogável P2B
         run: npm ci --prefix phaser-src --no-audit --no-fund
+      - name: Compilar narrativa Ink antes dos testes
+        run: npm run --prefix phaser-src ink:compile
+      - name: Testar RNG, saves, cache e geração de mapas
+        run: QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node --test tests/*.test.cjs
+
       - name: Compilar preview Phaser jogável
         run: npm run --prefix phaser-src build
       - name: Verificar bundle sem CDN e com base relativa
@@ -87,13 +124,22 @@ jobs:
         run: |
           FAST_CHECK_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/fast-check" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-properties.cjs
       - name: Teste real da preview Phaser no Chromium
-        timeout-minutes: 10
+        timeout-minutes: 20
         run: |
           "$RUNNER_TEMP/golzdov-browser/node_modules/.bin/playwright" install --with-deps chromium
           npm run --prefix phaser-src preview -- --port 4173 --strictPort &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" node scripts/qa-rexui.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-performance.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" node scripts/qa-pwa-upgrade.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-catacumbas-vivas.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-ink-pilot.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-zero-scroll.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" node scripts/qa-spatial-gamepad.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-reader.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-interface-panels.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-economy.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-discovery.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" AXE_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/axe-core/axe.min.js" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-evidence.cjs
       - name: Arquivar evidências do Crivo dos Ossos
         if: always()

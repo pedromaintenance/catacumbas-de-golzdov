@@ -6,12 +6,16 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "vite build && node ../scripts/build-phaser-pwa.cjs",
-    "preview": "vite preview --host 127.0.0.1"
+    "preview": "vite preview --host 127.0.0.1",
+    "ink:compile": "node scripts/compile-ink.cjs",
+    "prebuild": "npm run ink:compile",
+    "predev": "npm run ink:compile"
   },
   "dependencies": {
     "phaser": "4.2.1",
     "gsap": "3.13.0",
-    "phaser4-rex-plugins": "4.2.0"
+    "phaser4-rex-plugins": "4.2.0",
+    "inkjs": "2.4.0"
   },
   "devDependencies": {
     "vite": "6.3.1"

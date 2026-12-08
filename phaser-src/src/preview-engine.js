@@ -1,9 +1,25 @@
+import {placeMissionItem,collectMissionItem} from './preview-mission-items.js';
+import {placeSpoilLoot,collectSpoilLoot} from './preview-spoil-loot.js';
+import {initSpoils,spoilsEnabled,spoilsById,changeGear,useSpoil,spoilRarityName} from './preview-spoils.js';
 /* P2B vertical slice: movimentação, ataque, espera, poção e turno inimigo.
  * Reutiliza o dispatcher/IA/RNG/combate da build principal.
  * Sem navegador, Phaser, timers, áudio ou storage; nunca avança no render.
  * P3B.3 traz o confronto final Luz/Raiz e encerramentos canônicos.
  */
 import './world.js';
+import {directFloor} from './preview-director.js';
+import {recordDiscovery} from './preview-memory.js';
+import {debtSkillDamage,debtEnemyDamage,purifyDebt} from './preview-politics.js';
+import {scribeStep,finishScribe,SCRIBE_PATTERNS} from './preview-scribe.js';
+import {EXTRA_ENDING_COPY} from './preview-conditional-endings.js';
+import {applyStartingLoadout} from './preview-loadouts.js';
+import {initContract} from './preview-contracts.js';
+import {packEnabled,packCanGain,canDiscardPack} from './preview-pack.js';
+import {isGuardian,guardianStep,guardianDefinitions,finishGuardian,abandonGuardian,GUARDIAN_NAME} from './preview-guardian.js';
+import {assignFloorElite,eliteIncoming,eliteOutgoing,eliteDeath,eliteRewardDefinitions} from './preview-elites.js';
+import {executeTacticalAction} from './preview-tactics.js';
+import {roomEventAvailable,tryOpenRoomEvent,resolveRoomEvent} from './preview-room-events.js';
+import {authoredRoomInfo,tryLivingRoom} from './preview-authored.js';
 import '../../core/combat.js';
 import '../../core/skills.js';
 import '../../core/enemies.js';
@@ -16,15 +32,48 @@ import '../../relic-effects.js';
 import {createPreviewWorld,ENEMIES,WIDTH,HEIGHT} from './world.js';
 import {PREVIEW_CLASSES} from './preview-classes.js';
 import {beginPreviewLevelUp,choosePreviewTalent} from './preview-talents.js';
-import {PREVIEW_RELICS,ensurePreviewRelicOffer,resolvePreviewRelicChoice} from './preview-relics.js';
-import {buyPreviewShopGood,shopGood} from './preview-shop.js';
+import {PREVIEW_RELICS,ensurePreviewRelicOffer,resolvePreviewRelicChoice,discardPreviewRelic,relicById} from './preview-relics.js';
+import {buyPreviewShopGood,shopGood,sellPreviewSpoil} from './preview-shop.js';
 import {beginPreviewFinalDecision,choosePreviewEnding,normalizePreviewEnding} from './preview-endings.js';
 const host=typeof window!=='undefined'?window:globalThis;
 const idx=(x,y)=>y*WIDTH+x;
 const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
 const cell=(run,x,y)=>x>0&&y>0&&x<WIDTH-1&&y<HEIGHT-1&&run.map[idx(x,y)]===1;
-export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia'){
- const {run}=createPreviewWorld(seed,floor,classId);
+export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',options={}){
+ if(options.spoils===true)options={...options,pack:true};
+ if(options.pack===true)options={...options,contracts:true};
+ if(options.contracts===true)options={...options,loadouts:true};
+ if(options.loadouts===true)options={...options,legacy:true};
+ if(options.legacy===true)options={...options,endings:true};
+ if(options.endings===true)options={...options,scribe:true};
+ if(options.scribe===true)options={...options,politics:true};
+ if(options.politics===true)options={...options,voices:true};
+ if(options.voices===true)options={...options,memory:true};
+ if(options.memory===true)options={...options,narrative:true};
+ if(options.narrative===true)options={...options,director:true};
+ const directed=options.director===true;
+ if(directed)options={...options,guardian:true};
+ const withEvents=options.roomEvents===true||options.tactics===true||options.elites===true||options.guardian===true;
+ const {run}=createPreviewWorld(seed,floor,classId,directed?{...options,living:false,authored:false}:withEvents?{...options,living:true}:options);
+ if(directed)run.livingRoomsVersion=1;
+ if(withEvents){run.roomEventsVersion=1;run.roomEventHistory=[];run.pendingRoomEvent=null;}
+ if(options.tactics===true||options.elites===true||options.guardian===true)run.tacticsVersion=1;
+ if(options.elites===true||options.guardian===true){run.elitesVersion=1;if(!directed)assignFloorElite(run);}
+ if(options.guardian===true){run.guardianVersion=1;run.guardianOutcome=null;}
+ if(options.contracts===true)initContract(run,options.contractId??null);
+ if(directed){run.directorVersion=1;run.directorHistory=[];directFloor(run);run.seen.fill(false);previewVisible(run);}
+ if(options.narrative===true){run.narrativeVersion=1;run.inkState={pending:null,history:[]};}
+ if(options.memory===true){run.memoryVersion=1;run.memoryDiscoveries=[];}
+ if(options.voices===true){run.voicesVersion=1;run.voiceState={pending:null,history:[]};}
+ if(options.politics===true){run.politicsVersion=1;run.purifications=[];}
+ if(options.scribe===true){run.scribeVersion=1;run.scribeState=null;}
+ if(options.endings===true)run.endingsVersion=1;
+ if(options.legacy===true)run.legacyVersion=1;
+ if(options.loadouts===true)applyStartingLoadout(run,options.loadout??'standard',options.legacyMeta??{});
+ if(options.pack===true)run.hero.packVersion=1;
+ if(options.spoils===true)initSpoils(run.hero);
+ if(options.spoils===true&&[true,1,2].includes(options.spoilLoot)){run.spoilLootVersion=options.spoilLoot===2?2:1;placeSpoilLoot(run);}
+ if(run.spoilLootVersion===2&&options.missionItems===true){run.missionItemVersion=1;run.missionItemFloor=null;placeMissionItem(run);}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -87,8 +136,10 @@ function relicEvent(run,event,details,events){
 function applyDamage(run,enemy,damage,label,events,source='effect',critical=false){
  if(!enemy||enemy.hp<=0)return;
  const beforeHp=enemy.hp;
- const foe={id:enemy.id,enemyType:enemy.type,x:enemy.x,y:enemy.y,name:ENEMIES[enemy.type]?.name||enemy.type};
- const impacts=host.GolzdovCombat.damageEnemy(run,enemy,damage,label,ENEMIES,source);
+ const foe={id:enemy.id,enemyType:enemy.type,x:enemy.x,y:enemy.y,name:isGuardian(run,enemy)?GUARDIAN_NAME:(ENEMIES[enemy.type]?.name||enemy.type)};
+ const modified=eliteIncoming(run,enemy,damage,source);
+ if(modified.wardBroken&&host.GolzdovNavigation.visibleCells(run.map,WIDTH,HEIGHT,run.hero).has(idx(enemy.x,enemy.y)))note(run,'O véu espectral se rompe.',events);
+ const impacts=host.GolzdovCombat.damageEnemy(run,enemy,modified.damage,label,guardianDefinitions(run,enemy,ENEMIES),source);
  const dealt=Math.max(0,beforeHp-enemy.hp);
  if(dealt>0&&source==='burn')events.push({type:'arcane-state',state:'smolder',x:foe.x,y:foe.y});
  if(dealt>0)events.push({type:'combat-feedback',kind:'enemy-hit',
@@ -97,12 +148,16 @@ function applyDamage(run,enemy,damage,label,events,source='effect',critical=fals
  for(const impact of impacts){
   if(impact.type==='log')note(run,impact.text,events);
   if(impact.type==='defeat-enemy'){
-   for(const reward of host.GolzdovRewards.defeat(run,enemy,ENEMIES,source)){
+   finishGuardian(run,enemy);finishScribe(run,enemy);
+   const rewardDefs=guardianDefinitions(run,enemy,eliteRewardDefinitions(run,enemy,ENEMIES));
+   for(const reward of host.GolzdovRewards.defeat(run,enemy,rewardDefs,source)){
     if(reward.type==='log')note(run,reward.text,events);
     else if(reward.type==='relic-event')
      relicEvent(run,reward.event,{enemy:reward.enemy,kind:reward.kind},events);
     else if(reward.type==='boss-down')run.bossDown=true;
    }
+   const lost=eliteDeath(run,enemy);
+   if(lost)note(run,'A inscrição profanada se desfaz: −'+lost+' foco.',events);
   }
  }
 }
@@ -111,12 +166,12 @@ function applyHeroHit(run,enemy,damage,label,events,source='basic',critical=fals
  const hit=relicEvent(run,'onAttack',{
   enemy,damage,kind:source,critical,wasSmoldering:(enemy.smolder||0)>0
  },events);
- applyDamage(run,enemy,Math.max(1,Math.floor(hit.damage)),label,events,source,critical);
+ applyDamage(run,enemy,Math.max(1,Math.floor(debtSkillDamage(run,hit.damage,source))),label,events,source,critical);
 }
 function doAttack(run,enemy,melee,events){
  if(!enemy||enemy.hp<=0)return false;
  const hit=host.GolzdovActions.dispatch(run,{
-  type:'ATTACK',enemyId:enemy.id,enemyName:ENEMIES[enemy.type]?.name||enemy.type,
+  type:'ATTACK',enemyId:enemy.id,enemyName:isGuardian(run,enemy)?GUARDIAN_NAME:(ENEMIES[enemy.type]?.name||enemy.type),
   melee,lineOfSight:host.GolzdovNavigation.lineClear(run.map,WIDTH,HEIGHT,run.hero.x,run.hero.y,enemy.x,enemy.y),
   predator:run.hero.talents.includes('e_predador'),muralha:run.hero.talents.includes('v_muralha')
  });
@@ -182,7 +237,7 @@ function damageHero(run,value,message,events){
 }
 function enemyStep(run,e,events){
  const before={x:e.x,y:e.y};
- const result=host.GolzdovEnemies.step(run,e,ENEMIES,{
+ const ctx={
   walkable:(x,y)=>cell(run,x,y),
   lineClear:(x0,y0,x1,y1)=>host.GolzdovNavigation.lineClear(run.map,WIDTH,HEIGHT,x0,y0,x1,y1),
   enemyAt:(x,y)=>run.enemies.find(q=>q.hp>0&&q.x===x&&q.y===y),
@@ -193,10 +248,39 @@ function enemyStep(run,e,events){
     note(run,'Você esquiva de '+ENEMIES[foe.type].name+'.',events);
     events.push({type:'combat-feedback',kind:'dodge',x:run.hero.x,y:run.hero.y});
     relicEvent(run,'onDodge',{enemy:foe},events);
-   }else damageHero(run,roll.damage,ENEMIES[foe.type].name+' atinge você.',events);
+   }else damageHero(run,debtEnemyDamage(run,foe,eliteOutgoing(run,foe,roll.damage)),ENEMIES[foe.type].name+' atinge você.',events);
   },
-  onReceiveDamage:(damage,message,metadata)=>{events.push({type:'monster-motion',id:e.id,clip:e.type==='boss'&&metadata?.forbiddenWord?'forbidden':'attack',x:e.x,y:e.y});damageHero(run,damage,message,events);}
- });
+  onReceiveDamage:(damage,message,metadata)=>{events.push({type:'monster-motion',id:e.id,clip:e.type==='boss'&&metadata?.forbiddenWord?'forbidden':'attack',x:e.x,y:e.y});damageHero(run,debtEnemyDamage(run,e,eliteOutgoing(run,e,damage)),message,events);}
+ };
+ if(run.tacticsVersion===1&&(e.hp<=0||run.hero.hp<=0))return 'inactive';
+ const scribe=scribeStep(run,e,ctx);
+ if(scribe){
+  const visible=host.GolzdovNavigation.visibleCells(run.map,WIDTH,HEIGHT,run.hero).has(idx(e.x,e.y));
+  const name=scribe.pattern?SCRIBE_PATTERNS[scribe.pattern].name:'';
+  if(scribe.kind==='charge'&&visible){for(const line of scribe.lines)note(run,'Escrivão: '+line,events);note(run,name+' anunciado! Saia das células marcadas ou interrompa o ritual.',events);}
+  if(scribe.kind==='strike'){events.push({type:'monster-motion',id:e.id,clip:'forbidden',x:e.x,y:e.y});damageHero(run,scribe.damage,'O Escrivão profere '+name+'.',events);}
+  if(scribe.kind==='evaded'&&visible)note(run,name+' se desfaz no vazio.',events);
+  if(scribe.kind==='interrupted'&&visible)note(run,'O ritual do Escrivão foi interrompido.',events);
+  return scribe.kind;
+ }
+ const guardian=guardianStep(run,e,ctx);
+ if(guardian){
+  const visible=host.GolzdovNavigation.visibleCells(run.map,WIDTH,HEIGHT,run.hero).has(idx(e.x,e.y));
+  if(guardian.kind==='charge'&&visible)note(run,GUARDIAN_NAME+' prepara '+(guardian.phase===2?'a Ruptura do Juramento':'o Golpe do Juramento')+'! Saia das células marcadas ou interrompa-o.',events);
+  if(guardian.kind==='strike'){events.push({type:'monster-motion',id:e.id,clip:'attack',x:e.x,y:e.y});damageHero(run,guardian.damage,GUARDIAN_NAME+' rompe o juramento.',events);}
+  if(guardian.kind==='evaded'&&visible)note(run,'O golpe do Custódio atinge o vazio.',events);
+  if(guardian.kind==='interrupted'&&visible)note(run,'O ritual do Custódio foi interrompido.',events);
+  return guardian.kind;
+ }
+ const tactic=isGuardian(run,e)?null:executeTacticalAction(run,e,ctx);
+ let result;
+ if(tactic){
+  result=tactic.kind;
+  const lines={retreat:' recua para manter distância.',screen:' ocupa uma rota de aproximação.',hold:' sustenta a posição de guarda.',drain:' perturba sua concentração: −1 foco.'};
+  // No revelation of hidden foes: tactical log only if visible from hero now.
+  if(host.GolzdovNavigation.visibleCells(run.map,WIDTH,HEIGHT,run.hero).has(idx(e.x,e.y)))note(run,ENEMIES[e.type].name+lines[result],events);
+  if(result==='drain')events.push({type:'monster-motion',id:e.id,clip:'attack',x:e.x,y:e.y});
+ }else result=host.GolzdovEnemies.step(run,e,ENEMIES,ctx);
  if(before.x!==e.x||before.y!==e.y)events.push({type:'monster-motion',id:e.id,clip:'walk',x:e.x,y:e.y});
  return result;
 }
@@ -224,6 +308,19 @@ function stepWorld(run,events){
 function collectAtPlayer(run,events){
  const item=run.items.find(i=>i.x===run.hero.x&&i.y===run.hero.y);
  if(!item)return false;
+ if(item.kind==='mission'){
+  const d=collectMissionItem(run,item);
+  if(!d)return false;
+  note(run,'Vestígio da Resistência: '+d.name+' guardado no dossiê.',events);
+  events.push({type:'loot-collected',kind:'mission',x:item.x,y:item.y});return true;
+ }
+ if(item.kind==='spoil'){
+  const out=collectSpoilLoot(run,item);
+  if(out.status==='collected'){note(run,'Espólio encontrado: '+out.good.name+(run.spoilLootVersion===2?' · '+spoilRarityName(out.good.id):'')+'.',events);events.push({type:'loot-collected',kind:'spoil',x:item.x,y:item.y});return true;}
+  if(out.status==='owned'||out.status==='full')note(run,(out.status==='owned'?'Já possui este espólio.':'Mochila cheia.')+' '+out.good.name+' permanece no chão.',events);
+  return false;
+ }
+ if(item.kind==='potion'&&!packCanGain(run.hero)){note(run,'Mochila cheia: a poção permanece no chão. Use ou descarte um item e interaja novamente.',events);return false;}
  const result=host.GolzdovActions.dispatch(run,{
   type:'COLLECT',hasRelicOffers:host.GolzdovRelicOffers.available(PREVIEW_RELICS,run.hero).length>0
  });
@@ -263,10 +360,26 @@ export function previewAction(run,action){
  if(type==='CHOOSE_ENDING'){
   if(!choosePreviewEnding(run,action.ending))
    return {status:'invalid-ending',consumesTurn:false,events};
-  note(run,'Você escolheu o caminho da '+(action.ending==='luz'?'Luz 光.':'Raiz 根.'),events);
+  note(run,EXTRA_ENDING_COPY[action.ending]?'Você escolheu: '+EXTRA_ENDING_COPY[action.ending].label+'.':'Você escolheu o caminho da '+(action.ending==='luz'?'Luz 光.':'Raiz 根.'),events);
   return {status:'ending-chosen',consumesTurn:false,events};
  }
  if(normalizePreviewOutcome(run)||run.over)return {status:'inactive',consumesTurn:false,events};
+ if(['SPOIL_EQUIP','SPOIL_UNEQUIP','SPOIL_USE'].includes(type)){
+  if(!canDiscardPack(run)||!spoilsEnabled(run.hero))return {status:'spoil-unavailable',consumesTurn:false,events};
+  const p=run.hero,d=spoilsById(action.id);let ok=false;
+  if(type==='SPOIL_EQUIP'&&d&&['weapon','armor'].includes(d.kind))ok=changeGear(p,d.kind,d);
+  if(type==='SPOIL_UNEQUIP'&&p.spoils.equipped[action.id]&&packCanGain(p))ok=changeGear(p,action.id,null);
+  if(type==='SPOIL_USE')ok=useSpoil(p,action.id);
+  if(!ok)return {status:'spoil-unavailable',consumesTurn:false,events};
+  note(run,type==='SPOIL_UNEQUIP'?'Equipamento de partida restaurado.':d.name+(type==='SPOIL_EQUIP'?' equipado.':' utilizado.'),events);stepWorld(run,events);return {status:'applied',consumesTurn:true,events};
+ }
+ if(type==='PACK_DISCARD'){
+  if(!canDiscardPack(run))return {status:'pack-discard-unavailable',consumesTurn:false,events};
+  const p=run.hero,id=action.id;
+  if(id==='potion'&&p.potions>0)p.potions--;else if(spoilsEnabled(p)&&p.spoils.carried.includes(id))p.spoils.carried=p.spoils.carried.filter(x=>x!==id);else if(!discardPreviewRelic(p,id))return {status:'pack-invalid-item',consumesTurn:false,events};
+  note(run,(id==='potion'?'Uma poção':(relicById(id)||spoilsById(id)).name)+' descartada permanentemente.',events);return {status:'pack-discarded',consumesTurn:false,events};
+ }
+ if(run.pendingRoomEvent&&type!=='ROOM_EVENT_CHOOSE'&&type!=='ROOM_EVENT_SKIP')return {status:'room-event-choice-required',consumesTurn:false,events};
  if(type==='CHOOSE_TALENT'){
   const picked=choosePreviewTalent(run,action.talentId);
   if(!picked)return {status:'invalid-talent',consumesTurn:false,events};
@@ -280,7 +393,7 @@ export function previewAction(run,action){
   if(out.status==='relic-equipped'){
    events.push({type:'arcane-relic',trigger:'equip',x:run.hero.x,y:run.hero.y});
    note(run,out.relic.name+' equipada.'+(out.cost?' ◈ '+out.cost+' pagos.':'')+
-    (out.removed.length?' Substituídas: '+out.removed.join(', ')+'.':''),events);
+    (out.removed.length?' Substituídas: '+out.removed.join(', ')+'.':'')+(out.removedPotions?' Poções descartadas: '+out.removedPotions+'.':'')+(out.removedCargo?.length?' Espólios descartados: '+out.removedCargo.map(id=>spoilsById(id).name).join(', ')+'.':''),events);
    for(const synergy of out.synergies)note(run,'Sinergia: '+synergy.name+'.',events);
   }else if(out.status==='relic-skipped')note(run,'Você abandona o relicário.',events);
   return {status:out.status,consumesTurn:false,events};
@@ -289,7 +402,9 @@ export function previewAction(run,action){
  if(type==='CHOOSE_SHRINE'){
   if(!run.pendingShrineChoice)return {status:'no-shrine',consumesTurn:false,events};
   const p=run.hero;
-  if(action.id==='heal')p.hp=Math.min(p.maxhp,p.hp+20);
+  if(action.id==='purify'){
+   if(!purifyDebt(run))return {status:'purification-unavailable',consumesTurn:false,events};
+  }else if(action.id==='heal')p.hp=Math.min(p.maxhp,p.hp+20);
   else if(action.id==='focus')p.mana=p.maxmana;
   else if(action.id==='relic'){
    if(host.GolzdovRelicOffers.available(PREVIEW_RELICS,p).length)
@@ -297,7 +412,7 @@ export function previewAction(run,action){
    else p.coins+=25;
   }else return {status:'invalid-shrine',consumesTurn:false,events};
   run.pendingShrineChoice=false;
-  note(run,action.id==='relic'?'O altar oferece inscrições antigas.':
+  note(run,action.id==='purify'?'O altar purifica parte da Dívida do Nome.':action.id==='relic'?'O altar oferece inscrições antigas.':
    action.id==='heal'?'A Raiz restaura até 20 PV.':'A Luz devolve todo o foco.',events);
   prepareInteractions(run,events);
   return {status:'shrine-used',consumesTurn:false,events};
@@ -317,9 +432,15 @@ export function previewAction(run,action){
   note(run,'Você retorna à escadaria.',events);
   return {status:'shop-closed',consumesTurn:false,events};
  }
+ if(type==='SHOP_SELL'){
+  const out=sellPreviewSpoil(run,action.id);
+  if(out.status==='shop-sold')note(run,'Venda: '+out.good.name+'. ◈ '+out.price+' recebidos.',events);
+  return {status:out.status,consumesTurn:false,events};
+ }
  if(type==='SHOP_BUY'){
   const out=buyPreviewShopGood(run,action.id);
   if(out.status==='shop-bought')note(run,'Compra: '+out.good.name+'. ◈ '+out.good.cost+' pagos.',events);
+  if(out.status==='pack-full')note(run,'Mochila cheia. Nenhum âmbar foi gasto.',events);
   return {status:out.status,consumesTurn:false,events};
  }
  if(type==='SHOP_RELIC'){
@@ -346,8 +467,16 @@ export function previewAction(run,action){
    note(run,'O selo final exige derrotar o Escrivão Sem Nome.',events);
    return {status:'sealed',consumesTurn:false,events};
   }
+  abandonGuardian(run);
   run.floor++;run.pendingStairs=false;run.pendingShrineChoice=false;
   host.GolzdovDungeon.generateFloor(run,ENEMIES,WIDTH,HEIGHT);
+  if(run.directorVersion===1)directFloor(run);
+  else{
+   if(run.livingRoomsVersion===1)tryLivingRoom(run,WIDTH,HEIGHT);
+   if(run.elitesVersion===1)assignFloorElite(run);
+  }
+  placeSpoilLoot(run);
+  placeMissionItem(run);
   run.hero.hp=Math.min(run.hero.maxhp,run.hero.hp+5);
   run.hero.mana=Math.min(run.hero.maxmana,run.hero.mana+3);
   previewVisible(run);
@@ -355,6 +484,13 @@ export function previewAction(run,action){
   return {status:'descended',consumesTurn:false,events};
  }
  if(run.pendingStairs)return {status:'stairs-choice-required',consumesTurn:false,events};
+ if(run.pendingRoomEvent){
+  if(type!=='ROOM_EVENT_CHOOSE'&&type!=='ROOM_EVENT_SKIP')return {status:'room-event-choice-required',consumesTurn:false,events};
+  const out=resolveRoomEvent(run,type==='ROOM_EVENT_SKIP'?'skip':action.id);
+  if(out.message)note(run,out.message,events);
+  return {status:out.status,consumesTurn:false,events};
+ }
+ if(type==='ROOM_EVENT_CHOOSE'||type==='ROOM_EVENT_SKIP')return {status:'room-event-unavailable',consumesTurn:false,events};
  if(type==='INTERACT'){
   if(collectAtPlayer(run,events)){prepareInteractions(run,events);return {status:'collected',consumesTurn:false,events};}
   if(at(run,run.shrine)&&!run.altarUsed){
@@ -366,6 +502,10 @@ export function previewAction(run,action){
    note(run,'Escolha explorar ou descer.',events);
    return {status:'stairs-opened',consumesTurn:false,events};
   }
+  const encounter=tryOpenRoomEvent(run);
+  if(encounter.status==='room-event-opened'){recordDiscovery(run);note(run,encounter.event.title+' — '+encounter.event.text,events);}
+  if(encounter.status==='room-event-danger')note(run,'O eco se cala enquanto houver perigo próximo.',events);
+  if(encounter.status!=='room-event-unavailable')return {status:encounter.status,consumesTurn:false,events};
   return {status:'nothing-to-interact',consumesTurn:false,events};
  }
  const p=run.hero;
@@ -384,7 +524,12 @@ export function previewAction(run,action){
  let consumed=result.consumesTurn;
  for(const e of result.events){
   if(e.type==='log')note(run,e.text,events);
-  else if(e.type==='enter-room')relicEvent(run,'onEnterRoom',{roomIndex:e.roomIndex},events);
+  else if(e.type==='enter-room'){
+   recordDiscovery(run);
+   relicEvent(run,'onEnterRoom',{roomIndex:e.roomIndex},events);
+   const info=authoredRoomInfo(run.rooms[e.roomIndex]?.authored);
+   if(info)note(run,info.name+' — '+info.desc+(roomEventAvailable(run)?' Interaja (3) quando estiver em segurança.':''),events);
+  }
   else if(e.type==='attack'){
    const enemy=run.enemies.find(x=>x.id===e.enemyId&&x.hp>0);
    consumed=doAttack(run,enemy,true,events);

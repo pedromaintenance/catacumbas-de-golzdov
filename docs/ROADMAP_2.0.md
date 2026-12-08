@@ -174,12 +174,12 @@ Esta entrega é **independente das versões de conteúdo 1.2/1.3**, e não alter
 
 ## 1.3 — Catacumbas Vivas (pendente)
 
-- [ ] 6 tipos de salas especiais.
-- [ ] 5 eventos com escolhas e consequências.
-- [ ] 3 papéis táticos de inimigos existentes.
-- [ ] 4 afixos de elite.
-- [ ] 1 chefe intermediário opcional.
-- [ ] Diretor de salas e encontros com limites de equilíbrio.
+- [ ] 6 tipos de salas especiais (P6E.2a: implementação experimental em revisão; não publicada).
+- [ ] 5 eventos com escolhas e consequências (P6E.2b: implementação experimental em revisão; não publicada).
+- [ ] 3 papéis táticos de inimigos existentes (P6E.2c: implementação experimental em revisão; não publicada).
+- [ ] 4 afixos de elite (P6E.2d: implementação experimental em revisão; não publicada).
+- [ ] 1 chefe intermediário opcional (P6E.2e: implementação experimental em revisão; não publicada).
+- [ ] Diretor de salas e encontros com limites de equilíbrio (P6E.2f: implementação experimental em revisão; não publicada).
 - [ ] Teste automático de conectividade em 1.000 mapas.
 
 ## 2.0 — O Nome Desperta (pendente)
@@ -212,3 +212,23 @@ Esta entrega é **independente das versões de conteúdo 1.2/1.3**, e não alter
 ## Recursos adicionais de desenvolvimento — avaliação transversal (03/12/2026)
 
 Consultar o [catálogo de bibliotecas, ferramentas e assets](../additional-dev-resources.md) no planejamento de novos ciclos. Considerar as prioridades específicas deste projeto e registrar a decisão de adoção, adiamento ou rejeição com justificativa. Prototipar isoladamente, validar licença, compatibilidade, desempenho, acessibilidade, PWA offline e regressões antes de integração. Este registro não altera a ordem dos marcos vigentes, não autoriza migração de engine e não representa dependências instaladas.
+
+**P6E.QA — O Julgamento dos Ossos:** revisão candidata da cadeia experimental, sem integração/publicação. Evidências automatizadas de geração e nove builds, smoke específico de navegador/offline; campanhas naturais e homologação permanecem pendentes.
+
+**P6F.2a — A Memória dos Ossos:** memória de salas descobertas e escolhas da expedição no diário (candidata, não publicada). Facções/Dívida, chefe reativo e finais continuam pendentes.
+
+**P6F.2b — As Vozes da Carcaça:** quatro encontros Ink interconectados por memória textual, 30 caminhos novos (candidata experimental). Reputação, Dívida, chefe reativo e finais ainda pendentes.
+
+**P6F.2c — A Dívida dos Vivos:** relações políticas derivadas, apoio e Dívida do Nome 0–6 com bônus/riscos e purificação (candidata experimental). Hostilidade dinâmica, contratos, chefe reativo e finais ainda pendentes.
+
+**P6F.2d — O Nome Proibido:** Escrivão reativo, padrões de duas fases, telegráficos e derivados de história, dívida e relíquias (candidata experimental). Finais originais preservados; novos desfechos pendentes.
+
+**P6F.2e — Os Nomes que Restam:** cinco finais, três condicionais, epílogos e crônicas (candidata experimental). QA de integração, campanhas naturais e publicação pendentes.
+
+**P6F.QA — O Julgamento dos Nomes:** consolidação experimental de finais, Dívida, economia e Escrivão; evidências em CI, homologação e integração pendentes.
+
+**P6G.1 — O Legado dos Mortos:** memória persistente entre expedições e oito dossiês desbloqueáveis, sem progressão vertical (candidata); próximos equipamentos iniciais alternativos e contratos.
+
+**P6G.2 — As Armas da Memória:** nove configurações iniciais (três originais e seis alternativas horizontais), candidatas experimentais; contratos e demais sistemas pendentes.
+
+**P6G.3 — Os Contratos da Resistência:** cinco objetivos secundários voluntários, oportunidade procedural priorizada, histórico de cumprimento (candidata experimental). Sem recompensa vertical; próximos modificadores de desafio.

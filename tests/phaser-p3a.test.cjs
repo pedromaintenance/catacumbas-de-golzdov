@@ -120,6 +120,7 @@ test('controles expõem três classes, duas magias, mira e gamepad; fechamento p
  assert.match(scene,/castAt\(/);assert.match(scene,/castNearest\(/);
  assert.match(scene,/chooseClass\(/);assert.match(scene,/this\.aim=/);
  assert.match(scene,/this\.padLatch\.consume\(3\)/);assert.match(scene,/this\.padLatch\.consume\(1\)/);
- assert.match(scene,/clearPreview\(storage\(\)\)/);
+ assert.match(scene,/saveWithRecovery\(storage\(\),next,\{replace:true\}\)/);
+ assert.doesNotMatch(scene,/clearPreview\(storage\(\)\)/);
  assert.doesNotMatch(scene,/carcaca_golzdov_run_v1|carcaca_golzdov_meta_v1/);
 });

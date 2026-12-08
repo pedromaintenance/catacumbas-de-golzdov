@@ -9,10 +9,16 @@ import './style.css';
 import {initBoneIcons} from './preview-bone-icons.js';
 import {initPreviewPwa} from './preview-pwa.js';
 import {initImmersiveLayout} from './preview-immersive.js';
+import {initMobileHud} from './preview-mobile-hud.js';
+import {initZeroScroll,zeroScrollOptIn} from './preview-zero-scroll.js';
+import './zero-scroll.css';
 
 // Sem alterações na rota principal, SW ou localStorage.
 // No P2A Phaser apresenta o mapa; os turnos não são executados pelo render.
+if(zeroScrollOptIn(location.search)||document.documentElement.dataset.zeroScrollDefault==='1')document.documentElement.dataset.zeroScroll='1';
 initPreviewPwa();
+const mobileHud=initMobileHud();
+const zeroScroll=initZeroScroll();
 initBoneIcons(document);
 const immersive=initImmersiveLayout();
 const menuMotion=initPreviewMenuMotion({document,window,gsap});
@@ -29,7 +35,7 @@ const game=new Phaser.Game({
   scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},
   scene:scenes
 });
-window.addEventListener('pagehide',()=>{immersive.destroy();menuMotion.destroy();game.destroy(true);},{once:true});
+window.addEventListener('pagehide',()=>{zeroScroll.destroy();immersive.destroy();mobileHud.destroy();menuMotion.destroy();game.destroy(true);},{once:true});
 
 }
 void boot();

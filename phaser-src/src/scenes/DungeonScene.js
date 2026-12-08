@@ -1,6 +1,28 @@
+import {missionItemsOptIn} from '../preview-mission-items.js';
+import {spoilLootMode} from '../preview-spoil-loot.js';
+import {createPreviewReader} from '../preview-reader.js';
+import {keyDirection,padDirection,spatialIndex} from '../preview-spatial-nav.js';
+import {spoilsOptIn} from '../preview-spoils.js';
 import Phaser from 'phaser';
 import {initialPreviewRun,previewAction,previewVisible} from '../preview-engine.js';
-import {loadPreview,savePreview,clearPreview} from '../preview-save.js';
+import {roomEventsOptIn} from '../preview-room-events.js';
+import {tacticsOptIn} from '../preview-tactics.js';
+import {elitesOptIn} from '../preview-elites.js';
+import {guardianOptIn} from '../preview-guardian.js';
+import {directorOptIn} from '../preview-director.js';
+import {narrativeOptIn} from '../preview-narrative.js';
+import {memoryOptIn} from '../preview-memory.js';
+import {voicesOptIn} from '../preview-voices.js';
+import {politicsOptIn} from '../preview-politics.js';
+import {scribeOptIn} from '../preview-scribe.js';
+import {endingsOptIn,endingOptions,endingEpilogue,VICTORY_ENDINGS,EXTRA_ENDINGS} from '../preview-conditional-endings.js';
+import {legacyOptIn,legacyProjection} from '../preview-legacy.js';
+import {loadoutsOptIn,loadoutOptions,loadoutById} from '../preview-loadouts.js';
+import {packOptIn,packEnabled,packOccupied,packCapacity} from '../preview-pack.js';
+import {contractsOptIn,CONTRACTS,contractById,contractProjection,contractStatusLabel,contractCompletions} from '../preview-contracts.js';
+import {authoredOptIn,livingOptIn} from '../preview-authored.js';
+import {loadPreview} from '../preview-save.js';
+import {recoverInterruptedRestore,saveWithRecovery} from '../preview-backup.js';
 import {WIDTH,HEIGHT} from '../world.js';
 import {PREVIEW_CLASSES,PREVIEW_CLASS_IDS} from '../preview-classes.js';
 import {drawClassicMap,drawClassicHero} from '../classic-art.js';
@@ -54,6 +76,7 @@ const startFloor=()=>{
 export class DungeonScene extends Phaser.Scene{
  constructor(){super('DungeonScene');this.run=null;this.lastPadAt=0;this.aim=null;this.classSelectionOpen=false;this.talentSelectedIndex=0;this.lastTalentKey='';this.itemUI=null;this.autoPath=[];this.routeTarget=null;this.routeGraphics=null;this.nextAutoAt=0;this.finalSelectedIndex=0;this.routeCancelUntilRelease=false;this.combatObjects=new Set();this.classPickerIndex=0;this.waitClassARelease=false;this.lastPadConnected=null;this.padLatch=new PreviewPadLatch();}
  create(){
+  recoverInterruptedRestore(storage());
   const existing=loadPreview(storage());
   this.run=existing||initialPreviewRun(fixedSeed(),startFloor());
   this.classSelectionOpen=!existing;
@@ -106,12 +129,13 @@ export class DungeonScene extends Phaser.Scene{
   this.motionPreference?.addEventListener?.('change',motionChanged);
   const resize=()=>this.cameras.main.setZoom(Math.max(.85,Math.min(1.6,this.scale.width/650)));
   resize();this.scale.on('resize',resize);
+  this.reader=createPreviewReader(document);
   this.settings=initPreviewSettings(document,{
    onOpen:()=>{this.audio.clear();this.audio.stopMusic();this.cancelAutoRoute();this.aim=null;this.syncAim();this.clearCombatFeedback();this.ambient.clear();this.heroPilot.reset();},
    onRestart:()=>this.restart(),
    onMainMenu:()=>this.showEntry(),
-   onReturnFocus:()=>{if(this.entry?.open){this.entry.focus();return true;}return false;},
-   onInventoryTab:tab=>renderInventory(document,inventoryProjection(this.run,this.visible),tab,heirloomEnabled(location.search)),
+   onReturnFocus:()=>{if(this.entry?.open){this.entry.focus();return true;}if(this.itemUI?.active()){el('item-options')?.children[this.itemUI.selection]?.focus({preventScroll:true});return true;}return false;},
+   onInventoryTab:tab=>renderInventory(document,inventoryProjection(this.run,this.visible),tab,heirloomEnabled(location.search),id=>{this.settings.close();this.perform({type:'PACK_DISCARD',id});},(type,id)=>{this.settings.close();this.perform({type,id});}),
    getAudio:()=>this.audio.prefs,
    onAudioChange:prefs=>{this.audio.setPrefs(prefs);void this.audio.unlock().then(ok=>{if(ok)this.audio?.play(['select']);});},
    getFxLevel:()=>this.fxLevel,
@@ -120,50 +144,54 @@ export class DungeonScene extends Phaser.Scene{
   this.entry=createEntry(document,storage(),{onOpen:()=>{this.cancelAutoRoute();this.aim=null;this.audio.clear();this.audio.stopMusic();this.tutorial.hide();},onNew:()=>{this.entryClassSelection=true;this.restart();},onContinue:()=>{this.entryClassSelection=false;this.classSelectionOpen=false;this.syncClassPicker();this.sync();el('play-surface')?.focus({preventScroll:true});},onSettings:()=>this.settings.show()});
   const classBack=el('class-back');const onClassBack=()=>{if(this.entryClassSelection){this.entryClassSelection=false;this.classSelectionOpen=false;this.syncClassPicker();this.showEntry();}};classBack?.addEventListener('click',onClassBack);
   const onKey=e=>{
-   if(this.settings?.open||this.entry?.open)return;
+   if(this.reader?.open||this.settings?.open||this.entry?.open)return;
    // Teclas usadas para abrir as crônicas não devem atacar ou passar turnos.
    if(e.target instanceof Element&&e.target.closest('#chronicle,#threat-panel,.pwa-panel'))return;
    if(ignoreGameKey(e))return;
    const key=e.key.toLowerCase();
    const target=e.target instanceof Element?e.target:null;
    if(target?.closest('input,textarea,select,[contenteditable="true"],#fullscreen-toggle,#details-link,.game-manual,.expedition-details'))return;
+   if(!this.classSelectionOpen&&!e.repeat&&['i','j','m'].includes(key)){e.preventDefault();this.settings?.showInventory({i:'character',j:'journal',m:'map'}[key]);return;}
    const modal=this.classSelectionOpen||this.run.pendingFinalChoice||this.run.pendingTalentChoices?.length||this.itemUI.active();
    if(e.repeat&&(modal||!keyboardAction(key,true))){if(key!=='tab')e.preventDefault();return;}
    // Native keyboard activation for a genuinely keyboard-focused button; mouse/touch focus does not swallow Space.
    if(!modal&&[' ','enter'].includes(key)&&target?.closest('button,a,input,textarea,select,[contenteditable="true"]')&&target.matches(':focus-visible'))return;
    if(this.classSelectionOpen){
+    if((contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))&&(key==='c'||target?.id==='contract-picker'&&['enter',' '].includes(key))){e.preventDefault();this.cycleContract(1);return;}
     if(key==='escape'&&this.entryClassSelection){e.preventDefault();onClassBack();return;}
     if(target?.id==='class-back'&&[' ','enter'].includes(key))return;
-    const classes={1:'vigia',2:'arcanista',3:'errante'};
-    if(classes[key]){e.preventDefault();this.chooseClass(classes[key]);return;}
-    if(['arrowleft','arrowup','a','w'].includes(key)){
-     e.preventDefault();this.moveClassPicker(-1);
-    }else if(['arrowright','arrowdown','d','s'].includes(key)){
-     e.preventDefault();this.moveClassPicker(1);
+    const cards=[...document.querySelectorAll('[data-preview-class]')];
+    if(/^[1-9]$/.test(key)&&cards[Number(key)-1]){e.preventDefault();this.chooseClassCard(cards[Number(key)-1]);return;}
+    if(keyDirection(key)){
+     e.preventDefault();this.moveClassPicker(keyDirection(key));
     }else if(key==='enter'||key===' '){
-     e.preventDefault();this.chooseClass(PREVIEW_CLASS_IDS[this.classPickerIndex]);
+     e.preventDefault();this.chooseClassCard(target?.closest('[data-preview-class]')||cards[this.classPickerIndex]);
     }
     return;
    }
+   if(this.run.over&&key==='l'&&this.reader?.show('ending')){e.preventDefault();return;}
    if(this.run.pendingFinalChoice){
-    if(key==='1'||key==='2'){e.preventDefault();this.chooseEnding(key==='1'?'luz':'raiz');}
-    else if(key==='arrowleft'||key==='arrowup'||key==='a'||key==='w'){
-     e.preventDefault();this.selectEnding(-1);
-    }else if(key==='arrowright'||key==='arrowdown'||key==='d'||key==='s'){
-     e.preventDefault();this.selectEnding(1);
+    if(target?.closest('[data-reader-kind]')&&['enter',' '].includes(key))return;
+    if(/^[1-5]$/.test(key)){e.preventDefault();this.chooseEnding(endingOptions(this.run)[Number(key)-1]?.id);}
+    else if(keyDirection(key)){
+     e.preventDefault();this.selectEnding(keyDirection(key));
     }else if(key==='enter'||key===' '){
-     e.preventDefault();this.chooseEnding(this.finalSelectedIndex===0?'luz':'raiz');
+     e.preventDefault();this.chooseEnding(document.activeElement?.matches?.('button[data-preview-ending]:not(:disabled)')?document.activeElement.dataset.previewEnding:endingOptions(this.run)[this.finalSelectedIndex]?.id);
     }else if(key!=='tab')e.preventDefault();
     return;
    }
    if(this.run.pendingTalentChoices?.length){
     if(['1','2','3'].includes(key)){
      e.preventDefault();this.chooseTalentAt(Number(key)-1);
-    }else if(key==='tab'){return;}
+    }else if(keyDirection(key)){e.preventDefault();this.moveTalentPicker(keyDirection(key));}
+    else if(key==='enter'||key===' '){e.preventDefault();this.chooseTalentAt(this.talentSelectedIndex);}
+    else if(key==='tab'){return;}
     else e.preventDefault();
     return;
    }
    if(this.itemUI.active()){
+    if(key==='l'&&this.reader?.show('scene')||key==='k'&&this.reader?.show('comparison')){e.preventDefault();return;}
+    if(key==='tab'||(target?.id==='item-inventory-toggle'||target?.closest('[data-reader-kind]'))&&[' ','enter'].includes(key))return;
     e.preventDefault();this.itemUI.key(key);return;
    }
    if(key==='escape'){
@@ -180,9 +208,28 @@ export class DungeonScene extends Phaser.Scene{
    const listener=()=>this.command(button.dataset.previewAction);
    button.addEventListener('click',listener);buttons.push([button,listener]);
   }
+  if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search))))){
+   const grid=document.querySelector('.class-cards');
+   grid?.querySelectorAll('[data-loadout]').forEach(card=>card.remove());
+   for(const d of loadoutOptions(readPreviewHistory(storage())).slice(3)){
+    const card=document.createElement('button');card.type='button';card.className='class-card loadout-card';card.dataset.previewClass=d.classId;card.dataset.loadout=d.id;
+    const title=document.createElement('strong'),cls=document.createElement('small'),stats=document.createElement('span'),equipment=document.createElement('em'),delta=document.createElement('span'),status=document.createElement('b');
+    title.textContent=d.name;cls.textContent=PREVIEW_CLASSES[d.classId].name;stats.textContent=d.stats.hp+' PV · '+d.stats.mana+' FOCO · ATK '+d.stats.atk+' · DEF '+d.stats.def+' · ALC '+d.stats.range+' · ESQ '+d.stats.dodge+'%';
+    equipment.textContent=d.weapon+' · '+d.armor;const labels={hp:'PV',mana:'foco',atk:'ATK',def:'DEF',range:'alcance',dodge:'esquiva'};
+    delta.textContent=Object.entries(d.delta).map(([k,v])=>(v>0?'+':'')+v+' '+labels[k]).join(' · ');card.append(title,cls,stats,equipment,delta,status);grid?.append(card);
+   }
+   const warning=el('class-selection')?.querySelector('.class-warning');if(warning)warning.textContent='1–9, setas e Enter · direcional e A · toque. Configurações bloqueadas não podem ser escolhidas. Confirmar substitui a expedição anterior da preview.';
+  }
+  let contractPicker=null;
+  const onContract=()=>this.cycleContract(1);
+  if((contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))){
+   el('contract-picker')?.remove();this.contractIndex=0;
+   contractPicker=document.createElement('button');contractPicker.type='button';contractPicker.id='contract-picker';contractPicker.className='contract-picker';contractPicker.addEventListener('click',onContract);
+   document.querySelector('.class-cards')?.before(contractPicker);
+  }
   const classButtons=[];
   for(const button of document.querySelectorAll('[data-preview-class]')){
-   const listener=()=>this.chooseClass(button.dataset.previewClass);
+   const listener=()=>this.chooseClassCard(button);
    button.addEventListener('click',listener);classButtons.push([button,listener]);
   }
   const pointerClick=pointer=>{
@@ -253,12 +300,13 @@ export class DungeonScene extends Phaser.Scene{
   };
   finalChoices?.addEventListener('click',onEndingClick);
   this.events.once(Phaser.Scenes.Events.SHUTDOWN,()=>{
-   this.settings?.destroy();
+   this.reader?.destroy();this.settings?.destroy();
    this.entry?.destroy();this.tutorial?.destroy();classBack?.removeEventListener('click',onClassBack);
    this.audio?.destroy();this.perf?.destroy();
    document.removeEventListener('keydown',onKey);
    for(const [button,listener] of buttons)button.removeEventListener('click',listener);
    for(const [button,listener] of classButtons)button.removeEventListener('click',listener);
+   contractPicker?.removeEventListener('click',onContract);contractPicker?.remove();
    this.scale.off('resize',resize);
    this.input.off('pointerdown',pointerClick);
    this.itemUI?.destroy();
@@ -279,12 +327,12 @@ export class DungeonScene extends Phaser.Scene{
   });
   this.draw();this.sync();
   this.syncClassPicker();
-  if(existing)savePreview(storage(),this.run);
+  if(existing)saveWithRecovery(storage(),this.run);
   if(entryEnabled(location.search))this.showEntry();
  }
  showEntry(){this.entry?.show(loadPreview(storage()));}
  command(command){
-  if(this.settings?.open||this.entry?.open)return;
+  if(this.reader?.open||this.settings?.open||this.entry?.open)return;
   if(command==='settings'){this.settings?.show();return;}
   if(command==='cancel-route'){this.cancelAutoRoute('Caminhada interrompida.');return;}
   // REINICIAR sempre abre a seleção, inclusive após morte, epílogo ou
@@ -303,51 +351,76 @@ export class DungeonScene extends Phaser.Scene{
   if(command==='attack'){if(this.aim!==null)this.castNearest();else this.attackNearest();}
   if(command==='skill0'||command==='skill1')this.selectSkill(Number(command.slice(-1)));
  }
+ cycleContract(delta){
+  if(!this.classSelectionOpen||!(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search))))return;
+  this.contractIndex=((this.contractIndex||0)+delta+CONTRACTS.length+1)%(CONTRACTS.length+1);this.syncContractPicker();
+ }
+ syncContractPicker(){
+  const button=el('contract-picker');if(!button)return;
+  const c=CONTRACTS[(this.contractIndex||0)-1],done=contractCompletions(readPreviewHistory(storage()));
+  button.textContent=c?'CONTRATO · '+c.title+(done.includes(c.id)?' (já cumprido)':'')+' — '+c.objective+' · C / LB/RB para alternar':'SEM CONTRATO · Expedição livre. C / LB/RB ou toque para escolher uma missão voluntária.';
+ }
  syncClassPicker(){
+  if(this.classSelectionOpen)this.syncContractPicker();
   const picker=el('class-selection');
   if(picker)picker.classList.toggle('hidden',!this.classSelectionOpen);
   const back=el('class-back');if(back)back.hidden=!this.entryClassSelection;
-  for(const [index,button] of [...document.querySelectorAll('[data-preview-class]')].entries()){
+  const cards=[...document.querySelectorAll('[data-preview-class]')];
+  if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search))))&&this.classSelectionOpen){
+   const choices=loadoutOptions(readPreviewHistory(storage()));
+   for(const [index,button] of cards.entries())if(button.dataset.loadout){
+    const choice=choices.find(d=>d.classId===button.dataset.previewClass&&d.id===button.dataset.loadout);
+    button.disabled=!choice?.available;button.querySelector('b').textContent=choice?.available?(index+1)+' · ESCOLHER':'BLOQUEADO · '+choice?.requirement;
+   }
+   if(cards[this.classPickerIndex]?.disabled||!cards[this.classPickerIndex])this.classPickerIndex=0;
+  }
+  for(const [index,button] of cards.entries()){
    const selected=this.classSelectionOpen&&index===this.classPickerIndex;
    button.classList.toggle('pad-selected',selected);
    button.setAttribute('aria-current',selected?'true':'false');
   }
  }
  moveClassPicker(delta){
-  this.classPickerIndex=nextClassPickerIndex(this.classPickerIndex,delta,PREVIEW_CLASS_IDS.length);
-  this.syncClassPicker();
-  this.report('Classe selecionada: '+PREVIEW_CLASSES[PREVIEW_CLASS_IDS[this.classPickerIndex]].name+
-   '. Pressione A ou Enter para iniciar.');
+  const cards=[...document.querySelectorAll('[data-preview-class]')];
+  if(typeof delta==='string'){const i=spatialIndex(cards,this.classPickerIndex,delta);if(i>=0)this.classPickerIndex=i;}else for(let n=0;n<cards.length;n++){this.classPickerIndex=nextClassPickerIndex(this.classPickerIndex,delta,cards.length);if(!cards[this.classPickerIndex].disabled)break;}
+  this.syncClassPicker();const chosen=cards[this.classPickerIndex];
+  if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))))chosen?.focus({preventScroll:document.documentElement.dataset.zeroScroll==='1'});
+  this.report('Classe selecionada: '+(loadoutById(chosen.dataset.previewClass,chosen.dataset.loadout)?.name||PREVIEW_CLASSES[chosen.dataset.previewClass].name)+'. Pressione A ou Enter para iniciar.');
  }
  syncGamepadState(connected){
   if(this.lastPadConnected===connected)return;
   this.lastPadConnected=connected;
   const node=el('gamepad-status');
-  if(node)node.textContent=connected?'CONTROLE CONECTADO · DIRECIONAL + A PARA ESCOLHER CLASSE':
+  if(node)node.textContent=connected?'CONTROLE CONECTADO · LB INTERAGIR · RB ESPERAR · A ATACAR/CONFIRMAR':
    'CONTROLE DESCONECTADO · USE TECLADO OU TOQUE';
  }
- chooseClass(classId){
+ chooseClassCard(card){
+  if(!card||card.disabled)return;
+  this.chooseClass(card.dataset.previewClass,card.dataset.loadout||'standard');
+ }
+ chooseClass(classId,loadout='standard'){
   if(this.entry?.open||!PREVIEW_CLASSES[classId])return;
+  const enabled=(loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))),legacyMeta=enabled?readPreviewHistory(storage()):{};
+  if(loadout!=='standard'&&(!enabled||!loadoutOptions(legacyMeta).some(d=>d.classId===classId&&d.id===loadout&&d.available)))return;
+  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search),legacy:legacyOptIn(location.search),loadouts:enabled,loadout,legacyMeta,contracts:(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search))),contractId:CONTRACTS[(this.contractIndex||0)-1]?.id??null,pack:(packOptIn(location.search)||spoilsOptIn(location.search)),spoils:spoilsOptIn(location.search),spoilLoot:spoilLootMode(location.search),missionItems:missionItemsOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
+  if(!saveWithRecovery(storage(),next,{replace:true})){const warning=document.querySelector('.class-warning');if(warning)warning.textContent='Não foi possível gravar a nova expedição. O save anterior foi preservado; verifique o armazenamento.';return;}
   this.entryClassSelection=false;
   this.tutorial?.reset();this.nextTutorialCheck=0;
   this.audio?.stopMusic();this.musicCombatUntil=0;
   this.clearCombatFeedback();
   if(el('combat-status'))el('combat-status').textContent='Nenhum confronto registrado nesta expedição.';
-  clearPreview(storage());
-  this.run=initialPreviewRun(fixedSeed(),startFloor(),classId);
-  this.run.previewSessionId=newPreviewSessionId();
+  this.run=next;
   this.previewRun=this.run;this.visible=previewVisible(this.run);
   this.aim=null;this.classSelectionOpen=false;this.cancelAutoRoute();
   this.talentSelectedIndex=0;this.lastTalentKey='';this.finalSelectedIndex=0;
   this.syncClassPicker();
-  savePreview(storage(),this.run);
   this.draw();this.sync();this.audio?.play(['confirm']);
  }
  restart(){
   this.audio?.clear();this.audio?.stopMusic();this.musicCombatUntil=0;
   this.clearCombatFeedback();
   // Abrir a seleção não apaga a campanha; só escolher uma classe o faz.
-  this.cancelAutoRoute();this.aim=null;this.classPickerIndex=0;
+  this.cancelAutoRoute();this.aim=null;this.classPickerIndex=0;this.contractIndex=0;
   this.classSelectionOpen=true;this.syncClassPicker();this.sync();
  }
  selectSkill(which){
@@ -415,7 +488,7 @@ export class DungeonScene extends Phaser.Scene{
   if(result.consumesTurn||result.events.length||[
    'relic-swap-required','relic-swap-pending','relic-back','relic-equipped',
    'relic-skipped','stairs-cancelled','descended','shrine-used','ending-chosen'
-  ].includes(result.status))savePreview(storage(),this.run);
+  ].includes(result.status)){if(!saveWithRecovery(storage(),this.run,{checkpointTurn:result.consumesTurn}))this.report('Não foi possível salvar. Exporte o progresso anterior antes de fechar.');}
   if(result.status==='blocked')this.report('Uma parede de ossos impede a passagem.');
   if(result.status==='out-of-range')this.report('O inimigo está fora do alcance.');
   this.draw(result.events);this.sync();
@@ -514,10 +587,11 @@ export class DungeonScene extends Phaser.Scene{
   if(this.perf?.enabled)this.perf.draw(performance.now()-drawStart);
  }
  sync(){
+  const label=el('inventory-capacity-label');if(label)label.textContent=packEnabled(this.run?.hero)?'MOCHILA':'RELÍQUIAS';
   const g=this.run,p=g.hero;
   if(finishedPreviewRun(g)){
    const archive=archivePreviewRun(storage(),g);
-   if(archive.status==='archived')savePreview(storage(),g);
+   if(archive.status==='archived')saveWithRecovery(storage(),g);
   }
   this.syncHistory();
   this.syncAutoRoute();
@@ -531,7 +605,7 @@ export class DungeonScene extends Phaser.Scene{
    'hero-potions':String(p.potions),
    'run-kills':String(g.kills),
    'hero-coins':String(p.coins),
-   'hero-relic-slots':window.GolzdovRelicOffers.occupied(p)+' / '+window.GolzdovRelicOffers.capacity(p),
+   'hero-relic-slots':packOccupied(p)+' / '+packCapacity(p),
    'scene-seed':g.seed.toString(16).toUpperCase().padStart(8,'0')
   };
   for(const [id,value] of Object.entries(pairs))if(el(id))el(id).textContent=value;
@@ -550,16 +624,24 @@ export class DungeonScene extends Phaser.Scene{
     if(el('ending-story'))el('ending-story').textContent=decision?
      copy.intro:path?.story||copy.story;
     if(el('ending-substory'))el('ending-substory').textContent=decision?
-     copy.question:path?.story?PREVIEW_ENDING_COPY.sharedVictory:'';
+     copy.question:g.previewOutcome==='death'?'':(path?.after||PREVIEW_ENDING_COPY.sharedVictory)+(g.endingsVersion===1&&endingEpilogue(g)?' '+endingEpilogue(g):'');
     const options=el('ending-choices');
     if(options){
      options.classList.toggle('hidden',!decision);
-     const values=['luz','raiz'];
-     for(const [i,button] of [...options.querySelectorAll('[data-preview-ending]')].entries()){
-      const choice=PREVIEW_ENDING_COPY[values[i]];
-      setBoneLabel(button.querySelector('strong'),choice.icon==='光'?'focus':'thorns',choice.icon+' '+choice.label);
-      button.querySelector('span').textContent=choice.description;
+     const values=endingOptions(g);
+     for(const button of [...options.querySelectorAll('[data-preview-ending]')]){
+      if(!values.some(v=>v.id===button.dataset.previewEnding))button.remove();
      }
+     for(const value of values){
+      let button=options.querySelector('[data-preview-ending="'+value.id+'"]');
+      if(!button){button=document.createElement('button');button.type='button';button.dataset.previewEnding=value.id;button.append(document.createElement('strong'),document.createElement('span'));options.append(button);}
+      const choice=PREVIEW_ENDING_COPY[value.id];
+      setBoneLabel(button.querySelector('strong'),choice.icon==='光'?'focus':'thorns',choice.icon+' '+choice.label);
+      button.disabled=!value.available;
+      button.querySelector('span').textContent=choice.description+(value.available?'':' · Bloqueado: '+value.requirement);
+     }
+     if(!values[this.finalSelectedIndex]?.available)this.finalSelectedIndex=0;
+     if(el('ending-controls'))el('ending-controls').textContent=(g.endingsVersion===1?'1–5 para escolher (opções disponíveis)':'1/2 para escolher')+' · controle: direcional e A';
     }
     if(el('ending-restart'))el('ending-restart').classList.toggle('hidden',decision);
     if(el('ending-controls'))el('ending-controls').classList.toggle('hidden',!decision);
@@ -583,7 +665,7 @@ export class DungeonScene extends Phaser.Scene{
   if(el('scene-heading'))el('scene-heading').textContent=title[g.floor-1];
   if(el('scene-status'))el('scene-status').textContent=g.over
    ?g.pendingFinalChoice?'O ESCRIVÃO CAIU — escolha o destino do Nome.':
-    ['luz','raiz'].includes(g.previewOutcome)?'VITÓRIA · CAMINHO DA '+g.previewOutcome.toUpperCase():
+    VICTORY_ENDINGS.includes(g.previewOutcome)?(['luz','raiz'].includes(g.previewOutcome)?'VITÓRIA · CAMINHO DA '+g.previewOutcome.toUpperCase():PREVIEW_ENDING_COPY[g.previewOutcome].kicker):
     'FIM DA EXPEDIÇÃO — reinicie para tentar novamente.'
    :(g.pendingTalentChoices?.length?'ASCENSÃO: escolha um talento para continuar.':
    this.itemUI.active()?'Escolha uma opção no painel para continuar.':
@@ -612,10 +694,14 @@ export class DungeonScene extends Phaser.Scene{
    const li=document.createElement('li');li.className='threat-row';
    const info=document.createElement('div');info.className='threat-info';
    const heading=document.createElement('strong');
-   heading.textContent=(target.boss?'☠ ':'')+target.name+' · '+target.hp+'/'+target.maxhp+' PV';
+   heading.textContent=(target.boss?'☠ ':'')+target.name+(target.elite?' · '+target.elite:'')+' · '+target.hp+'/'+target.maxhp+' PV';
    const sub=document.createElement('span');sub.className='threat-distance';
    sub.textContent='DISTÂNCIA '+target.distance+' · '+target.x+','+target.y;
    info.append(heading,sub);
+   if(target.scribeDescription){const detail=document.createElement('span');detail.className='threat-distance';detail.textContent=target.scribeDescription;info.append(detail);}
+   if(target.guardian){const detail=document.createElement('span');detail.className='threat-distance';detail.textContent=target.guardianDescription;info.append(detail);}
+   if(target.elite){const detail=document.createElement('span');detail.className='threat-distance';detail.textContent=target.eliteDescription;info.append(detail);}
+   if(target.role){const role=document.createElement('span');role.className='threat-distance';role.textContent=target.role+' · '+target.roleDescription;info.append(role);}
    if(target.conditions.length){
     const states=document.createElement('div');states.className='threat-states';
     for(const condition of target.conditions){
@@ -646,22 +732,42 @@ export class DungeonScene extends Phaser.Scene{
   const meta=readPreviewHistory(storage());
   stats.textContent='EXPEDIÇÕES '+meta.runs+' · VITÓRIAS '+meta.wins+
    ' · DERROTAS '+meta.deaths+' · MELHOR ESTRATO '+meta.best+'/5 · ABATES '+meta.kills+
-   ' · LUZ 光 '+meta.luz+' · RAIZ 根 '+meta.raiz;
+   ' · LUZ 光 '+meta.luz+' · RAIZ 根 '+meta.raiz+(EXTRA_ENDINGS.some(k=>Object.hasOwn(meta,k))?' · SONHO 夢 '+(meta.sonho||0)+' · DECRETO § '+(meta.decreto||0)+' · NOME DESTRUÍDO '+(meta.destruido||0):'');
   // Evita reconstruir a lista em cada turno com o painel fechado.
   if(body.classList.contains('hidden'))return;
-  const fingerprint=JSON.stringify(meta.records);
+  const showLegacy=this.run?.legacyVersion===1||legacyOptIn(location.search)||!!meta.legacy;
+  const fingerprint=JSON.stringify([meta.records,showLegacy?legacyProjection(meta):null,meta.contractCompletions]);
   if(list.dataset.recordsHash===fingerprint)return;
   list.dataset.recordsHash=fingerprint;
   list.replaceChildren();
+  let legacyPanel=el('chronicle-legacy');
+  if(showLegacy){
+   if(!legacyPanel){legacyPanel=document.createElement('section');legacyPanel.id='chronicle-legacy';legacyPanel.className='chronicle-legacy';list.before(legacyPanel);}
+   const p=legacyProjection(meta),heading=document.createElement('h3'),summary=document.createElement('p');
+   heading.textContent='LEGADO DOS MORTOS · '+p.unlocked+'/'+p.dossiers.length;
+   summary.textContent=p.facts.rooms.length+'/6 salas · '+p.facts.events.length+'/5 vozes · '+p.facts.classes.length+'/3 classes vitoriosas · '+p.facts.finals.length+'/5 finais. Registros persistentes, sem bônus de combate.';
+   legacyPanel.replaceChildren(heading,summary);
+   for(const d of p.dossiers){
+    const detail=document.createElement('details'),title=document.createElement('summary'),copy=document.createElement('p');
+    title.textContent=(d.unlocked?'DESBLOQUEADO · ':'BLOQUEADO · ')+d.title;copy.textContent=d.unlocked?d.text:d.requirement;
+    detail.dataset.legacyDossier=d.id;detail.dataset.unlocked=String(d.unlocked);detail.append(title,copy);legacyPanel.append(detail);
+   }
+   if(meta.contractCompletions||this.run?.contractVersion===1||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))){
+    const done=contractCompletions(meta),label=document.createElement('p');label.textContent='CONTRATOS DA RESISTÊNCIA · '+done.length+'/5 cumpridos';legacyPanel.append(label);
+    for(const c of CONTRACTS){const p=document.createElement('p');p.textContent=(done.includes(c.id)?'CUMPRIDO · ':'NÃO CUMPRIDO · ')+c.title;legacyPanel.append(p);}
+   }
+  }else legacyPanel?.remove();
   for(const record of meta.records){
    const li=document.createElement('li');
    const title=document.createElement('strong'),details=document.createElement('span');
-   const result=record.outcome==='luz'?'光 LUZ':record.outcome==='raiz'?'根 RAIZ':'† DERROTA';
+   const result=record.outcome==='luz'?'光 LUZ':record.outcome==='raiz'?'根 RAIZ':record.outcome==='sonho'?'夢 SONHO':record.outcome==='decreto'?'§ DECRETO':record.outcome==='destruido'?'名 NOME DESTRUÍDO':'† DERROTA';
    const cls=PREVIEW_CLASSES[record.classId]?.name||record.classId;
    title.textContent=result+' · '+cls+' · Estrato '+record.floor+'/5';
-   details.textContent='Nível '+record.level+' · '+record.turns+' turnos · '+
+   details.textContent=(record.loadout&&record.loadout!=='standard'?(loadoutById(record.classId,record.loadout)?.name||'')+' · ':'')+'Nível '+record.level+' · '+record.turns+' turnos · '+
     record.kills+' abates · ◈ '+record.treasure+' · seed '+record.seed.toString(16).toUpperCase().padStart(8,'0');
-   li.append(title,details);list.append(li);
+   li.append(title,details);
+   if(record.contract){const p=document.createElement('span');p.textContent='Contrato: '+contractById(record.contract.id).title+' · '+contractStatusLabel(record.contract.status);li.append(p);}
+   list.append(li);
   }
   if(!meta.records.length){
    const li=document.createElement('li');
@@ -675,8 +781,10 @@ export class DungeonScene extends Phaser.Scene{
   if(result?.status==='ending-chosen')this.finalSelectedIndex=0;
  }
  selectEnding(direction){
-  this.finalSelectedIndex=(this.finalSelectedIndex+direction+2)%2;
+  const values=endingOptions(this.run);
+  if(typeof direction==='string'){const i=spatialIndex([...el('ending-choices').querySelectorAll('[data-preview-ending]')],this.finalSelectedIndex,direction);if(i>=0)this.finalSelectedIndex=i;}else for(let n=0;n<values.length;n++){this.finalSelectedIndex=(this.finalSelectedIndex+direction+values.length)%values.length;if(values[this.finalSelectedIndex].available)break;}
   this.highlightEnding();
+  el('ending-choices')?.querySelectorAll('[data-preview-ending]')[this.finalSelectedIndex]?.focus({preventScroll:document.documentElement.dataset.zeroScroll==='1'});
  }
  highlightEnding(){
   const buttons=[...(el('ending-choices')?.querySelectorAll('[data-preview-ending]')||[])];
@@ -695,6 +803,7 @@ export class DungeonScene extends Phaser.Scene{
   const choices=this.run.pendingTalentChoices||[];
   if(choices[index])this.chooseTalent(choices[index]);
  }
+ moveTalentPicker(dir){const buttons=[...(el('talent-options')?.children||[])],i=spatialIndex(buttons,this.talentSelectedIndex,dir);if(i>=0)this.talentSelectedIndex=i;buttons.forEach((b,j)=>b.classList.toggle('pad-selected',j===this.talentSelectedIndex));buttons[this.talentSelectedIndex]?.focus({preventScroll:true});}
  syncTalentPicker(){
   const modal=el('talent-selection'),list=el('talent-options');
   if(!modal||!list)return;
@@ -724,7 +833,7 @@ export class DungeonScene extends Phaser.Scene{
   list.querySelector('button')?.focus({preventScroll:true});
  }
  update(time){
-  const modal=document.hidden||this.entry?.open||this.settings?.open||this.classSelectionOpen;
+  const modal=document.hidden||this.reader?.open||this.entry?.open||this.settings?.open||this.classSelectionOpen;
   const choice=!!this.run.pendingTalentChoices?.length||this.itemUI.active();
   const tutorialBlocked=modal||this.run.over||choice;
   const quality=this.currentFxLevel(),animate=quality!=='off';
@@ -742,19 +851,24 @@ export class DungeonScene extends Phaser.Scene{
   const gamepad=navigator.getGamepads?.()?.find(p=>p&&p.connected);
   this.syncGamepadState(!!gamepad);
   this.padLatch.sample(gamepad,previewInputContext(this));
-  if(this.settings?.open){this.settings.pad(this.padLatch);return;}
-  if(this.entry?.open){this.entry.pad(this.padLatch);return;}
+  if(this.reader?.open){this.reader.pad(this.padLatch);return;}
+  if(this.settings?.open){this.settings.pad(this.padLatch,time);return;}
+  if(this.entry?.open){this.entry.pad(this.padLatch,time);return;}
   if(this.classSelectionOpen&&this.entryClassSelection&&this.padLatch.consume(1)){this.entryClassSelection=false;this.classSelectionOpen=false;this.syncClassPicker();this.showEntry();return;}
   if(this.padLatch.consume(9)){this.settings?.show();return;}
+  if(!this.classSelectionOpen&&this.padLatch.consume(8)){this.settings?.showInventory('character');return;}
   if(this.classSelectionOpen){
-   if(!gamepad||time-this.lastPadAt<175)return;
-   const input=classPickerInput(gamepad);
-   if(!input)return;
-   this.lastPadAt=time;
-   if(input.type==='move')this.moveClassPicker(input.delta);
-   if(input.type==='confirm'&&this.padLatch.consume(0)){
+   if(!gamepad)return;
+   if((contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))){
+    if(this.padLatch.consume(4)){this.cycleContract(-1);this.lastPadAt=time;return;}
+    if(this.padLatch.consume(5)){this.cycleContract(1);this.lastPadAt=time;return;}
+   }
+   const dir=this.padLatch.consumeMenuDirection(time);
+   if(dir){this.moveClassPicker(dir);return;}
+   if(this.padLatch.consume(0)){
     this.waitClassARelease=true;
-    this.chooseClass(PREVIEW_CLASS_IDS[this.classPickerIndex]);
+    if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))))this.chooseClassCard(document.querySelectorAll('[data-preview-class]')[this.classPickerIndex]);
+    else this.chooseClass(PREVIEW_CLASS_IDS[this.classPickerIndex]);
    }
    return;
   }
@@ -763,22 +877,22 @@ export class DungeonScene extends Phaser.Scene{
    if(gamepad?.buttons?.[0]?.pressed)return;
    this.waitClassARelease=false;
   }
+  if(this.run.over&&this.padLatch.consume(3)&&this.reader?.show('ending'))return;
   if(this.run.pendingFinalChoice){
-   if(time-this.lastPadAt<175)return;
    const pad=gamepad;
    if(!pad)return;
    const pressed=i=>!!pad.buttons[i]?.pressed,axis=i=>pad.axes[i]||0;
-   if(pressed(12)||pressed(14)||axis(0)<-.55||axis(1)<-.55)this.selectEnding(-1);
-   else if(pressed(13)||pressed(15)||axis(0)>.55||axis(1)>.55)this.selectEnding(1);
-   else if(this.padLatch.consume(0))this.chooseEnding(this.finalSelectedIndex===0?'luz':'raiz');
+   const dir=this.padLatch.consumeMenuDirection(time);if(dir)this.selectEnding(dir);
+   else if(this.padLatch.consume(0))this.chooseEnding(endingOptions(this.run)[this.finalSelectedIndex]?.id);
    else return;
    this.lastPadAt=time;return;
   }
   if(this.run.over)return;
   if(this.itemUI.active()&&!this.run.pendingTalentChoices?.length){
-   if(time-this.lastPadAt<175)return;
+   if(this.padLatch.consume(3)&&this.reader?.show('scene'))return;
+   if(this.padLatch.consume(2)&&this.reader?.show('comparison'))return;
    const pad=gamepad;
-   if(pad&&this.itemUI.pad(pad,this.padLatch))this.lastPadAt=time;
+   if(pad&&this.itemUI.pad(pad,this.padLatch,time))this.lastPadAt=time;
    return;
   }
   // Entradas físicas têm precedência sobre a rota automática. Xbox B
@@ -801,6 +915,7 @@ export class DungeonScene extends Phaser.Scene{
     else if(pressed(13)||axis(1)>.55)manual='down';
     else if(pressed(14)||axis(0)<-.55)manual='left';
     else if(pressed(15)||axis(0)>.55)manual='right';
+    else if(this.padLatch.consume(4))manual='interact';
     else if(this.padLatch.consume(0))manual='attack';
     if(manual){
      this.lastPadAt=time;this.command(manual);return;
@@ -821,18 +936,15 @@ export class DungeonScene extends Phaser.Scene{
    else this.syncAutoRoute();
    return;
   }
-  if(time-this.lastPadAt<175)return;
+  if(!this.run.pendingTalentChoices?.length&&time-this.lastPadAt<175)return;
   const pad=gamepad;
   if(!pad)return;
   const pressed=i=>!!pad.buttons[i]?.pressed;
   const axis=(a)=>pad.axes[a]||0;
   if(this.run.pendingTalentChoices?.length){
    const options=this.run.pendingTalentChoices;
-   if(pressed(12)||pressed(14)||axis(1)<-.55){
-    this.talentSelectedIndex=(this.talentSelectedIndex+options.length-1)%options.length;
-   }else if(pressed(13)||pressed(15)||axis(1)>.55){
-    this.talentSelectedIndex=(this.talentSelectedIndex+1)%options.length;
-   }else if(this.padLatch.consume(0))this.chooseTalentAt(this.talentSelectedIndex);
+   const dir=this.padLatch.consumeMenuDirection(time);if(dir)this.moveTalentPicker(dir);
+   else if(this.padLatch.consume(0))this.chooseTalentAt(this.talentSelectedIndex);
    else return;
    this.lastPadAt=time;
    for(const [i,button] of [...(el('talent-options')?.children||[])].entries())
@@ -848,6 +960,7 @@ export class DungeonScene extends Phaser.Scene{
   else if(this.padLatch.consume(3))cmd='skill0';
   else if(this.padLatch.consume(1))cmd=this.aim===null?'skill1':'cancel-aim';
   else if(this.padLatch.consume(2))cmd='potion';
+  else if(this.padLatch.consume(4))cmd='interact';
   else if(this.padLatch.consume(5))cmd='wait';
   if(cmd){this.lastPadAt=time;if(cmd==='cancel-aim'){this.aim=null;this.syncAim();}else this.command(cmd);}
  }

@@ -1,6 +1,9 @@
+import {focusDirection,keyDirection} from './preview-spatial-nav.js';
+import {zeroScrollActive,visibleMenuButtons} from './preview-zero-scroll.js';
 /* P6D.3 — entry presentation. No run writes or RNG. */
 import {PREVIEW_CLASSES} from './preview-classes.js';
 import {readPreviewHistory} from './preview-history.js';
+import {createBackupPanel,readRecovery} from './preview-backup.js';
 export const TUTORIAL_KEY='carcaca_golzdov_phaser_tutorial_v1';
 export function entryEnabled(search=''){return new URLSearchParams(search).get('entry')!=='skip';}
 export function readTutorial(storage){
@@ -12,7 +15,7 @@ export const TIPS=Object.freeze({
  hurt:'Poções recuperam vida: tecla 2, botão de poção ou X no controle.',
  loot:'Caminhe sobre o âmbar e outros objetos para coletá-los. Confira seus recursos no inventário.',
  relic:'Relíquias ocupam espaços e podem formar sinergias. Confira os efeitos no inventário.',
- interact:'Use 3 ou INTERAGIR perto da escada ou do altar para abrir suas opções.',
+ interact:'Use 3, LB no controle ou INTERAGIR perto da escada ou do altar para abrir suas opções.',
  level:'A ascensão oferece talentos. Escolha antes de voltar ao combate.'
 });
 export function tutorialCandidates(run,visible,result=null){
@@ -48,23 +51,23 @@ export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen}){
  const focus=e=>e?.focus?.({preventScroll:true});
  const home=()=>{menu.hidden=false;page.hidden=true;focus(returnButton||(!resume.disabled?resume:doc.getElementById('entry-new')));returnButton=null;};
  const close=()=>{if(dialog.open)dialog.close();};
- const show=(saved)=>{resume.disabled=!saved;summary.textContent=saved?(PREVIEW_CLASSES[saved.hero.classId]?.name||saved.hero.classId)+' · Nível '+saved.hero.level+' · Estrato '+saved.floor+'/5 · Turno '+saved.turn+(saved.over?' · Desfecho registrado':''):'Nenhuma expedição salva.';if(!dialog.open)dialog.showModal();onOpen?.();home();};
+ const show=(saved)=>{resume.disabled=!saved;summary.textContent=saved?(PREVIEW_CLASSES[saved.hero.classId]?.name||saved.hero.classId)+' · Nível '+saved.hero.level+' · Estrato '+saved.floor+'/5 · Turno '+saved.turn+(saved.over?' · Desfecho registrado':''):(readRecovery(storage)?'Nenhuma expedição válida. Há uma cópia local em Saves e backups.':'Nenhuma expedição salva.');if(!dialog.open)dialog.showModal();onOpen?.();home();};
  const sub=(name,lines,trigger)=>{returnButton=trigger;menu.hidden=true;page.hidden=false;heading.textContent=name;body.replaceChildren();for(const line of lines){const p=doc.createElement('p');p.textContent=line;body.append(p);}focus(doc.getElementById('entry-back'));};
  listen(resume,'click',()=>{if(!resume.disabled){close();onContinue?.();}});
  listen(doc.getElementById('entry-new'),'click',()=>{close();onNew?.();});
  listen(doc.getElementById('entry-settings'),'click',()=>onSettings?.());
  listen(doc.getElementById('entry-chronicles'),'click',e=>{const m=readPreviewHistory(storage);sub('Crônicas das expedições',['Expedições: '+m.runs+' · Vitórias: '+m.wins+' · Derrotas: '+m.deaths+' · Melhor estrato: '+m.best+'/5',...m.records.map(v=>(PREVIEW_CLASSES[v.classId]?.name||v.classId)+' · '+v.outcome.toUpperCase()+' · Estrato '+v.floor+' · '+v.turns+' turnos')],e.currentTarget);});
  listen(doc.getElementById('entry-credits'),'click',e=>sub('Créditos e versão',['Catacumbas de Golzdov — prévia Phaser 4, universo Carcaça.','Arte em pixel, efeitos sonoros e música procedural originais do projeto.','Iconografia: Lorc e Delapouite, Game-icons.net, CC BY 3.0.','Tipografia: Cinzel Decorative, Alegreya, Pixelify Sans e Noto Serif JP, SIL OFL 1.1.','Licenças completas e instalação estão nas instruções do jogo.'],e.currentTarget));
+ listen(doc.getElementById('entry-backups'),'click',e=>{sub('Saves e backups',[],e.currentTarget);body.append(createBackupPanel(doc,storage));});
  listen(doc.getElementById('entry-back'),'click',home);
  listen(dialog,'cancel',e=>{e.preventDefault();if(!page.hidden)home();});
- listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();});
- return {get open(){return dialog.open;},show,focus(){home();},pad(latch){
+ listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();const dir=keyDirection(e.key.toLowerCase());if(dir&&!e.target?.closest('input,textarea,select,[contenteditable]')){e.preventDefault();focusDirection(visibleMenuButtons(dialog),doc.activeElement,dir);}});
+ return {get open(){return dialog.open;},show,focus(){home();},pad(latch,time){
   if(!dialog.open)return;
   if(latch.consume(1)){if(!page.hidden)home();return;}
-  const buttons=[...(page.hidden?menu:page).querySelectorAll('button:not([disabled])')];
+  const buttons=zeroScrollActive(doc)?visibleMenuButtons(dialog):[...(page.hidden?menu:page).querySelectorAll('button:not([disabled])')];
   const i=buttons.indexOf(doc.activeElement);if(!buttons.length)return;
-  if(latch.consume(12)||latch.consume(14)){focus(buttons[(Math.max(0,i)-1+buttons.length)%buttons.length]);return;}
-  if(latch.consume(13)||latch.consume(15)){focus(buttons[(i+1)%buttons.length]);return;}
+  const dir=latch.consumeMenuDirection(time);if(dir){focusDirection(buttons,doc.activeElement,dir);return;}
   if(latch.consume(0)&&i>=0)buttons[i].click();
  },destroy(){close();for(const [el,type,fn] of listeners)el.removeEventListener(type,fn);}};
 }

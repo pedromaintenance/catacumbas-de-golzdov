@@ -861,4 +861,171 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Bestiário publica dados DOM só quando alterados, evita montagem de strings por quadro; uma consulta de gamepad por update, nível de efeitos calculado sem parsing repetido, estado modal consolidado, tutorial não reescreve hidden e música não reconstrói configuração estável. Sem mudança de simulação ou durações.
 - [x] Recompressão lossless dos IDAT de todos os PNGs em dist, comparando scanlines e chunks não-IDAT, geradores/source intactos. RexUI importado dinamicamente somente com rexui=1; todos os chunks continuam precacheados (download de instalação offline inclui opcional, execução normal não carrega o módulo).
 - [x] Benchmark Chromium em runner compartilhado: baseline restrito às escritas DOM antigas do bestiário vs otimizado, dois cenários (desktop WebGL/high e compacto Canvas/low), mesma seed, sete inimigos, janela 3s, save intacto. FPS/p95 diagnósticos, gate determinístico de mutações. Não é comparação histórica completa nem benchmark de hardware móvel físico. Perfis gráficos existentes alto/baixo/desligado mantidos, sem detecção automática de hardware.
-- [ ] CI final, triagem dos relatórios, medição Android/iOS/Xbox reais, memória/GPU e autonomia; metas 60/30 FPS não homologadas. Próximo P6D.5 — O Nome Preservado.
+- [x] CI final PR #66: 254 testes, 500 casos, PNGs 560949 → 41373 bytes (92,6%); mutações 390/905 → 0, FPS ~25,4 WebGL emulado e ~60 Canvas, sem ganho mensurável de FPS. Medição física, GPU/memória e autonomia pendentes. Próximo P6D.5 — O Nome Preservado.
+
+## P6D.5 — O Nome Preservado
+
+- [x] Exportação JSON v1 da prévia com expedição e crônicas; importação validada de arquivo próprio e cópia de clássico v2 em andamento, sem leitura/escrita de chaves clássicas. Migração de campos de apresentação antigos da preview v1; clássico v1/futuro rejeitado (não reconstruir RNG ausente). Histórico clássico não migra.
+- [x] Limite 512 KiB, validação de estrutura, catálogos, coordenadas, estatísticas e escolhas; prévia da classe/estrato/turno e confirmação explícita. Dados ausentes no backup não apagam o atual. Validação estrutural, não assinatura ou proteção anticheat.
+- [x] Cópia local antes de substituição e a cada cinco turnos, checkpoint manual; restauração com journal de transação e rollback, tentativa de recuperação na abertura. LocalStorage não é banco transacional: quota/falhas persistentes, abas concorrentes e limpeza do navegador continuam riscos. Recomendar arquivo externo. Backup exclui preferências e não recupera automaticamente arquivos arbitrariamente corrompidos.
+- [x] SW não força ativação de atualização, HTML da build ativa acompanha chunks em cache; aviso para fechar todas as abas. Teste Chromium de duas versões reduzidas usando o template real (aba antiga, espera, fechamento, v2 offline); primeira migração a partir do SW antigo e atualização entre builds completas ainda requerem teste.
+- [x] Testes unitários e Chromium de download, rejeição, cancelamento, confirmação e recuperação. Sem novas dependências.
+- [ ] CI final; atualização real entre versões SW, runs naturais das três classes, hardware, triagem de acessibilidade e revisão do candidato. Não promover rota principal, não criar release oficial sem decisão explícita. Próximo: P6E.1 após resolver gates de lançamento.
+
+
+## P6E.1 — A Arquitetura dos Ossos (candidata experimental)
+- [x] Comparar Tiled/LDtk; Tiled apenas como editor de dados JSON próprios, sem biblioteca de runtime.
+- [x] Sala piloto Câmara dos Ecos Sepultados, opt-in `?authored=1` em nova expedição, fallback seguro, sem alterar gerador clássico, RNG ou chaves de save.
+- [x] Implementar testes de 1.000 casos seed/estrato e round-trip de backup; CI completo PR #68 aprovado (run 47745593925).
+- [ ] Revisar CI, reexportação Tiled, smoke offline específico e playtest; não promover automaticamente. Base P6D.5 ainda em PR #67. Ver [P6E1_ARCHITECTURE.md](P6E1_ARCHITECTURE.md).
+
+## P6E.2a — Catacumbas Vivas: seis salas (candidata)
+- [x] Catálogo de seis templates Tiled, decoração distinta, descoberta pelo log e opção experimental `?authored=2` persistida em novos saves; uma sala no máximo por estrato, fallback procedural seguro.
+- [x] Testes implementados: 1.000 mapas por template, determinismo, posições, visibilidade, compatibilidade e descida; CI completo PR #69 (47746528173) aprovado.
+- [ ] Validar reexportação GUI, smoke offline específico, playtest e equilíbrio; sem adoção automática. Próximo P6E.2b: cinco eventos com escolhas; papéis táticos, elites, chefe e diretor em PRs separados. Ver [P6E2A_LIVING_ROOMS.md](P6E2A_LIVING_ROOMS.md).
+
+## P6E.2b — Os Ecos dos Mortos (candidata)
+- [x] Cinco encontros, duas trocas explícitas ou recusa, interação voluntária em segurança, sem turno extra/RNG; um encontro por estrato; custos não letais, limites de recursos e registro persistente. Opt-in `?authored=3` em nova expedição.
+- [x] Reutilizar painel acessível de escolhas, teclado, toque e controle; estado opcional validado no save e backup.
+- [ ] CI, smoke offline específico, homologação física e equilíbrio. As cinco histórias e valores são provisórios; P6F.1 InkJS continua independente. Próximo P6E.2c: papéis táticos. Ver [P6E2B_ROOM_EVENTS.md](P6E2B_ROOM_EVENTS.md).
+
+## P6E.2c — A Inteligência dos Ossos (candidata)
+- [x] Três papéis em cinco tipos de inimigo, opt-in persistente `?authored=4`; Bastião ocupa rotas, Escaramuçador recua, Perturbador drena 1 foco. Alternativa à ação normal, cooldown, respeita controle de grupo, colisão e visão; sem RNG adicional ou aumento de atributos.
+- [x] Painel de ameaças mostra papel apenas de inimigos visíveis; save e backup validados. Sem mudanças no core clássico.
+- [ ] CI final, teste específico de interação no Chromium/offline, playtest e equilíbrio de três builds por classe; não promover. Base #70: CI completo aprovado (47747636228). Próximo P6E.2d: afixos. Ver [P6E2C_TACTICS.md](P6E2C_TACTICS.md).
+
+## P6E.2d — Os Marcados (candidata)
+- [x] Quatro afixos, máximo de um elite por estrato 2–5, sem chefes ou spawn próximo; seleção por hash seed/estrato, RNG original intocado. Opt-in persistente `?authored=5`.
+- [x] Encouraçado (+4 PV/+2 DEF), Sanguinário (+2 dano bruto a meia vida), Espectral (primeiro golpe direto/habilidade reduzido), Profanado (dreno adjacente na morte); recompensa +4 âmbar. Sinais no mapa e painel visível; saves validados.
+- [ ] CI, teste específico offline/visual, equilíbrio e homologação física. Base #71 com CI completo aprovado (47748279569). Próximo P6E.2e: chefe opcional. Ver [P6E2D_ELITES.md](P6E2D_ELITES.md).
+
+## P6E.2e — O Guardião Intermediário (candidata)
+- [x] Custódio dos Juramentos Mortos: desafio voluntário na Arena dos Juramentos Partidos nos estratos 2–4, uma tentativa por expedição, opt-in persistente `?authored=6`.
+- [x] Golpe telegrafado e Ruptura a meia vida; células fixas marcadas, esquiva por movimento, interrupção por controle, turno de recuperação, recompensa e abandono sem bloquear escada. Reusa sprite de Cavaleiro Vazio; sem novo asset/dependência.
+- [x] Testes de 1.000 mapas e ações reais, persistência/backup, visibilidade, recompensa e final intacto.
+- [ ] CI, playtest, arte própria, balanceamento e validação offline específica. Base #72 em verificação; próximo P6E.2f diretor e equilíbrio. Ver [P6E2E_GUARDIAN.md](P6E2E_GUARDIAN.md).
+
+## P6E.2f — A Vontade de Golzdov (candidata)
+- [x] Diretor determinístico na geração, orçamento por sala 6/8/10/12/14 (inclui reserva de elite), limite de vizinhança, distância do spawn e isolamento do chefe final; redistribui inimigos existentes, remove apenas se não houver encaixe. Sem RNG adicional.
+- [x] Prioridade para salas narrativas inéditas e tentativa de arena nos estratos 2–4; fallback seguro, provisões mínimas quando possível, relatório persistente. Opt-in `?authored=7`.
+- [x] Testes de 1.000 mapas, descidas, saves, compatibilidade e matriz de nove builds em duelos controlados; não equivalem a nove campanhas naturais.
+- [ ] CI, revisão dos números, playtest completo, offline/hardware, integração da cadeia #67–74 e decisão de adoção; não publicar. Próximo P6F.1: piloto InkJS após revisar gates. Ver [P6E2F_DIRECTOR.md](P6E2F_DIRECTOR.md).
+
+## P6E.QA — O Julgamento dos Ossos (candidata)
+- [x] Revisar cadeia #67–74 sem promoção automática; corrigir prioridade da arena fora dos estratos elegíveis e foco/seleção de escolhas indisponíveis no modal.
+- [x] Exportar relatórios estruturados de geração e matriz de duelos no artefato de QA; ampliar sintaxe e smoke Chromium para `?authored=7`, recusa por teclado, invocação por toque e recarga offline de escolha/aviso.
+- [ ] CI desta candidata, leitura dos resultados, campanhas naturais, Tiled GUI, hardware, acessibilidade e decisão de integração/publicação. Ver [P6E_QA_BONE_JUDGMENT.md](P6E_QA_BONE_JUDGMENT.md).
+
+- [x] Baseline #74 recuperada do CI 47750591241: 290/290 testes, Chromium aprovado; 971 salas/1.000 estratos, 1.856 inimigos reposicionados, zero removidos, 800 elites, 237 arenas/600 estratos elegíveis, 216/216 vitórias controladas. Valores da versão anterior às correções P6E.QA, não homologação de equilíbrio.
+
+## P6F.1 — As Inscrições que Falam (piloto candidato)
+- [x] Fonte Ink de O Nome Riscado, 7 caminhos terminais, escolhas tipadas, estado versionado por replay de IDs, consequência textual em encontro posterior; opt-in `?authored=8`.
+- [x] Compilador apenas em build, runtime Story, licença local, testes de 21 combinações classe/caminho. JSON declarativo preservado para eventos simples.
+- [ ] CI e checksum oficial do lock, custo de bundle, smoke específico offline, validação humana e decisão de adoção. Não promover automaticamente. Ver [P6F1_INK_PILOT.md](P6F1_INK_PILOT.md).
+
+- [x] Base #75 concluiu CI 47751343181, 291 testes e smoke Catacumbas Vivas. Smoke Ink específico e verificação de licença/cache e bytes implementados; CI da candidata ainda a confirmar.
+
+## P6F.2a — A Memória dos Ossos (candidata)
+- [x] Memória de descobertas persistente por expedição, projeção de decisões e Custódio no diário, sem duplicação de histórico ou revelação de conteúdo oculto; opt-in `?authored=9`.
+- [x] Testes de ações reais, três classes, cinco eventos, descida/backup e validação de estado.
+- [ ] CI, smoke específico do diário, confirmação final InkJS/lock e homologação humana. Ver [P6F2A_MEMORY.md](P6F2A_MEMORY.md). Próximo P6F.2b: As Vozes da Carcaça.
+
+## P6F.2b — As Vozes da Carcaça (candidata)
+- [x] Quatro encontros convertidos para Ink, 30 caminhos terminais novos, memória textual derivada das escolhas anteriores, custos e Custódio preservados; opt-in `?authored=10`.
+- [x] Diário e save/backup, testes de 90 replays e 90 caminhos reais em fixtures. Base #77: 298 testes e diário offline aprovados.
+- [ ] CI desta candidata, smoke específico dos novos eventos, revisão humana de lore e equilíbrio. Ver [P6F2B_VOICES.md](P6F2B_VOICES.md). Próximo: P6F.2c — A Dívida dos Vivos.
+
+## P6F.2c — A Dívida dos Vivos (candidata)
+- [x] Três relações independentes −3 a +3, compromissos derivados de escolhas, apoio explícito de +2 âmbar; Dívida 0–6, bônus de habilidade/riscos de ataques arcanos, purificação custosa no altar e diário. Opt-in `?authored=11`.
+- [x] Persistência derivada, validação e testes de ações reais. Base #78 CI aprovado (47755256497).
+- [ ] CI, smoke específico, balanceamento e revisão humana. Contratos da Resistência permanecem P6G; chefe reativo P6F.2d. Ver [P6F2C_DEBT.md](P6F2C_DEBT.md).
+
+## P6F.2d — O Nome Proibido (candidata)
+- [x] Escrivão reativo com duas fases, Palavra Proibida e quatro padrões condicionais, diálogo contextual e contra-jogo anunciado; atributos/recompensas/finais originais preservados. Opt-in `?authored=12`.
+- [x] Testes de 1.000 mapas, três classes, perfil, geometria, save/backup e finais. CI e homologação pendentes. Ver [P6F2D_SCRIBE.md](P6F2D_SCRIBE.md). Próximo P6F.2e — Os Nomes que Restam.
+
+## P6F.2e — Os Nomes que Restam (candidata)
+- [x] Três finais condicionais e epílogos derivados; Luz/Raiz preservados; opções bloqueadas explícitas, navegação teclado/toque/controle. Opt-in `?authored=13`.
+- [x] Crônicas e backups compatíveis retroativamente, testes de condições e ações reais. CI, QA narrativa 2.0 e homologação humana pendentes. Ver [P6F2E_ENDINGS.md](P6F2E_ENDINGS.md).
+
+## P6F.QA — O Julgamento dos Nomes (candidata)
+- [x] Revisão da cadeia #67–81; correção do foco no smoke do Escrivão, validação de outcome modo 13.
+- [x] Auditoria de 480 expedições narrativas controladas e matriz de 216 duelos isolados; relatórios JSON. Não são campanhas naturais.
+- [ ] CI, leitura dos indicadores, balanceamento/hardware e decisão de integração. Ver [P6F_QA_NAME_JUDGMENT.md](P6F_QA_NAME_JUDGMENT.md). Próximo P6G.1.
+
+## P6G.1 — O Legado dos Mortos (candidata)
+- [x] Base #82 CI 47761617034: 319 testes, Chromium aprovado, auditoria controlada e duelos completos; números em P6G1_LEGACY.md.
+- [x] Legado versionado nas Crônicas, conjuntos limitados, oito dossiês desbloqueáveis, compatibilidade retrospectiva, sem vantagens de combate. Opt-in `?authored=14`.
+- [ ] CI, teste offline dedicado, homologação humana; próximo P6G.2 equipamentos iniciais alternativos. Ver [P6G1_LEGACY.md](P6G1_LEGACY.md).
+
+## P6G.2 — As Armas da Memória (candidata)
+- [x] Seis configurações alternativas, requisitos de Legado, atributos com contrapartidas, seleção explícita, save e Crônicas; opt-in `?authored=15`.
+- [x] Testes de 900 mapas e validação de desbloqueio, descida e arquivo. CI e balanceamento humano pendentes. Ver [P6G2_LOADOUTS.md](P6G2_LOADOUTS.md).
+
+## P6G.3 — Os Contratos da Resistência (candidata)
+- [x] Cinco missões voluntárias, prioridade procedural com fallback, diário e Crônicas, sem vantagem vertical; opt-in `?authored=16`.
+- [x] Testes de 300 mapas livres e 500 trajetórias controladas, efeitos e backup. CI, smoke e homologação pendentes. Ver [P6G3_CONTRACTS.md](P6G3_CONTRACTS.md).
+
+## Feedback de playtest — Ficha e inventário
+- [x] Acesso direto, mapa com marcos conhecidos, comparação de relíquias com efeitos e sinergias. Ver [PLAYTEST_INVENTORY.md](PLAYTEST_INVENTORY.md).
+- [x] Mochila piloto compartilhada em `?authored=17`, oito espaços, coleta/compra/decisões e substituição com poções, descarte manual e grade.
+- [ ] CI, smoke, balanceamento e novos tipos de itens. Suspende P6G.4 até consolidar a interação.
+
+## P6G.3b — Os Espólios de Golzdov (candidata)
+- [x] Catálogo de sete itens transportáveis, mercador, troca de equipamento e uso por turno, integração com mochila e substituição de relíquias; modo 18.
+- [ ] CI e homologação; loot procedural, itens de missão e revisão de preços/raridades em P6G.3c. Ver [P6G3B_SPOILS.md](P6G3B_SPOILS.md).
+
+## P6G.UI.1 — Zero Scroll UI (candidata)
+- [x] Viewport fixa opt-in `?authored=18&ui=1`, inventário contextual desktop e compacto, páginas DOM e navegação de menu sem deslocamento.
+- [ ] CI de geometria/navegação; P6G.UI.2 conteúdo longo, comparação, foco e acessibilidade; P6G.UI.QA homologação completa e publicação.
+- [ ] P6G.3c loot/economia e P6G.4 retomados após interface. Ver [P6G_UI1_ZERO_SCROLL.md](P6G_UI1_ZERO_SCROLL.md).
+
+## P6G.UI.2 — O Espelho dos Mortos (candidata)
+- [x] Leitor de texto paginado por altura real, leitura de cena/opção, comparação de relíquias e epílogos com retorno de foco; atalhos Y/L, X/K e B/Esc.
+- [x] Grupos de páginas para registros, diário, crônicas, ajuda e backups, mantendo os elementos de ação originais. Textos simples maiores que a página abrem no leitor.
+- [ ] CI de leitura, foco, save, controle e matriz compacta. Auditoria de todas as opções e conteúdo composto em UI.QA antes da retomada do loot.
+
+## P6G.UI.QA — O Crivo da Interface
+- [x] Auditoria CI anterior: 353 testes, 8/8 viewports e saves intactos; publicação bloqueada por falha intermitente no smoke gamepad.
+- [x] Preservar bordas direcionais amostradas, retirar throttle de exploração dos menus, repetir direção com latch; teste sincroniza com amostragem real e verifica cada vizinho.
+- [ ] Auditoria ampliada de painéis, leitor e gate de publicação; homologação física desktop/mobile/controle. Ver P6G_UI_QA.md.
+
+
+## P6G.3c — O Preço da Sobrevivência (piloto candidato)
+- [x] Revenda de espólios transportados no modo 18, metade do custo, liberação de slot, sem turno/RNG e sem mudança de schema.
+- [x] Cartões de venda com preço explícito e testes de 21 combinações classe/item e rejeições.
+- [ ] CI, homologação de interface, loot procedural, itens de missão, raridades e balanceamento. Não integrar/publicar antes do gate #90. Ver [P6G3C_SURVIVAL_PRICE.md](P6G3C_SURVIVAL_PRICE.md).
+
+## P6G.3c.2 — Os Tesouros Sepultados (candidata)
+- [x] Loot adicional determinístico de espólios do catálogo em nova expedição `?authored=18&spoilsLoot=1`; até um por estrato em sala comum, longe do spawn, sem substituir itens existentes. Sem RNG de simulação.
+- [x] Coleta por movimento/interação, mochila cheia ou duplicata deixa item no chão; desenho por glifo, save/backup validados, descida preserva modo. Sem alteração do clássico.
+- [x] Testes escritos para 300 mapas, coleta, duplicatas, capacidade, descida, integridade e backup.
+- [ ] CI, smoke Chromium e balanceamento; loot não garantido se não houver célula/catálogo disponível. Sem publicação antes de #90 e #91. Raridades e itens de missão permanecem pendentes.
+
+## P6G.3c.3 — As Riquezas da Medula (candidata)
+- [x] Nova opção `?authored=18&spoilsLoot=2`: comuns (pergaminhos), incomuns (Lâmina de Medula/Cota de Ossos), raros (Lança de Vandar/Manto de Ironwood/Grimório do Eco). Versão 1 conserva a seleção anterior. Sem alterações de atributos, preços, efeitos, quantidade de loot ou RNG de combate.
+- [x] Pesos por estrato (comum/incomum/raro): I 70/25/5, II 55/35/10, III 40/40/20, IV 25/45/30, V 15/40/45. Renormalização quando uma categoria não tem itens elegíveis. Valores provisórios; probabilidades nominais condicionadas à colocação e disponibilidade do catálogo, não taxas empíricas de campanhas.
+- [x] Raridade textual na coleta, mercador e descrição de espólios no inventário. Testes escritos para pesos exatos, fallback, 300 mapas, modo anterior, backup e preço de revenda.
+- [ ] CI, navegador, playtest e equilíbrio econômico. Itens de missão e arte própria ainda pendentes. Não integrar nem publicar antes de #90–92.
+
+## P6G.3c.4 — Os Despojos da Resistência (candidata)
+- [x] Opt-in de nova expedição `?authored=18&spoilsLoot=2&missionItems=1`: cinco vestígios físicos opcionais, um por contrato/expedição. Sala autoral correspondente dentro da janela, ou sala comum no estrato V para o contrato do monopólio. Fallback sem item quando a geometria não permite; sem revelar coordenadas no diário.
+- [x] Coleta por movimento/interação, dossiê de vestígios separado da mochila, sem venda, descarte, bônus, turno extra ou RNG. Contratos originais, recompensas e Crônicas preservados. Item não recuperado pode reaparecer numa sala elegível posterior; não reaparece depois de coletado. Sem garantia de oportunidade.
+- [x] Save/backup validados, glifo de missão, projeção no diário e testes escritos para 250 mapas, capacidade, coleta, descida e compatibilidade.
+- [ ] CI, smoke Chromium, auditoria econômica e homologação. Sem merge/publicação antes de #90–93. Não integra vestígios nas Crônicas permanentes neste piloto.
+
+## P6G.QA — A Balança dos Mortos (candidata)
+- [x] PR #90: CI 47953185285 aprovado, 355/355 testes, 500 propriedades, oito viewports Zero Scroll, gamepad espacial, leitor em três tamanhos e painéis em três tamanhos. Homologação física ainda pendente.
+- [x] Identidades estáveis por ação e item nos cartões; nenhum ajuste de preços/atributos. Teste integrado escrito para 60 expedições controladas (300 estratos), coleta, revenda, recompra, capacidade, vestígios, save/backup e descida. Relatório separa receita de teste e não representa taxa de vitória nem economia de campanha natural.
+- [x] Smoke Chromium escrito para três viewports: revenda com mochila cheia, paginação, persistência offline, recompra e RNG/turno preservados. Integração ao gate CI e arquivo de evidências.
+- [ ] Aprovação integral da cadeia #91–94 e da nova candidata; playtest real da economia, controle físico e publicação separada. Não avançar para P6G.4 até consolidar resultados.
+
+### P6G.QA — reforço de navegação comercial
+- [x] CI #91 (47953537872) e #92 (47954163437) concluídos com sucesso. #93–95 ainda sem aprovação confirmada nesta consulta.
+- [x] Navegação espacial vertical pula páginas contendo apenas opções desabilitadas e restaura a página de origem quando não há destino elegível. Confirmação de item oculto em Zero Scroll apenas recupera foco; exige confirmação posterior explícita, não executa compra/venda oculta. Dois testes de regressão escritos.
+- [ ] Revalidar gate completo do PR #95 após correção. Sem mudança econômica, sem merge/publicação; acesso ao repositório pelo conector, execução local completa indisponível.
+
+### P6G.QA.3 — Os Vestígios dos Mortos
+- [x] #93 e #94 aprovados nas etapas de testes de lógica, build e propriedades, Chromium ainda em execução nesta consulta.
+- [x] Novo smoke obrigatório `scripts/qa-discovery.cjs`: 3 viewports × 2 tipos de objeto, fixtures geradas pelo motor e herói posicionado sobre o objeto, teclado desktop e toque mobile. Com mochila cheia, espólio permanece no chão; poção libera slot, coleta não gasta outro turno, RNG e âmbar preservados. Vestígio entra no dossiê sem slot, sem mudança de contrato. Reload offline e leitura paginada do dossiê verificam save intacto, sem scroll de documento e erros JS. Evidência `discovery-browser.json`.
+- [ ] Executar gate completo e corrigir regressões se houver. Não confundir teste controlado de interação com percurso natural ou homologação física. Nenhuma mudança de motor, economia, saves ou publicação neste incremento.

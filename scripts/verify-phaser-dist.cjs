@@ -27,6 +27,12 @@ for(const icon of manifest.icons){
  assert.ok(fs.existsSync(path.join(dist,icon.src)),'Ícone PWA ausente: '+icon.src);
 }
 const worker=fs.readFileSync(path.join(dist,'sw.js'),'utf8');
+assert.ok(fs.existsSync(path.join(dist,'inkjs-license.txt')),'Licença InkJS ausente');
+assert.match(fs.readFileSync(path.join(dist,'inkjs-license.txt'),'utf8'),/MIT License/i);
+assert.ok(worker.includes('./inkjs-license.txt'),'Licença InkJS ausente do cache');
+const zlib=require('node:zlib');
+const jsBytes=fs.readdirSync(path.join(dist,'assets')).filter(x=>x.endsWith('.js')).map(x=>fs.readFileSync(path.join(dist,'assets',x)));
+console.log('INK_BUNDLE_BYTES',JSON.stringify({raw:jsBytes.reduce((s,b)=>s+b.length,0),gzip:jsBytes.reduce((s,b)=>s+zlib.gzipSync(b).length,0)}));
 assert.match(worker,/golzdov-phaser-offline-/);
 assert.doesNotMatch(worker,/__VERSION__|__ASSETS__/);
 assert.doesNotMatch(worker,/golzdov-offline-v20/);

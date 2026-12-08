@@ -1,4 +1,8 @@
 import {drawObject} from './preview-objects.js';
+import {eliteInfo} from './preview-elites.js';
+import {isGuardian,guardianWarnings} from './preview-guardian.js';
+import {scribeWarnings,isReactiveScribe,SCRIBE_PATTERNS} from './preview-scribe.js';
+import {paintAuthoredDecor} from './preview-authored.js';
 /* P3 visual: fórmulas de pixels e paletas diretamente adaptadas do
  * renderer Canvas legado (index.html / build 1.3.6). Não altera regras,
  * RNG de simulação ou saves. A composição visual é consumida pelo Phaser.
@@ -19,7 +23,7 @@ function drawSprite(c,hero,type,cx,cy,t,tile){const d=tile,unit=d/20,s=(xx,yy,w,
   else{const dark=type==='knight'?'#484859':'#6c5e5f';s(5,8,11,10,dark);s(7,5,8,9,type==='knight'?'#a5a4af':'#bfb9ad');s(8,10,2,2,'#df6c77');s(13,10,2,2,'#df6c77');s(3,9,3,10,'#99928b');s(16,7,2,13,'#a98a77');s(15,5,5,3,'#cac4ad');if(type==='knight')s(7,3,8,2,'#af8b75');}
   c.restore();}
 
-function drawItem(c,item,cx,cy,t,tile){const s=tile/20,k=item.kind;c.save();c.translate(cx,cy);c.shadowBlur=7;c.shadowColor=k==='trap'?'#c65d64':'#cbb17d';c.fillStyle='#11121788';c.beginPath();c.ellipse(0,tile*.3,tile*.21,tile*.07,0,0,7);c.fill();c.font=`bold ${Math.round(tile*.51)}px Georgia`;c.textAlign='center';c.textBaseline='middle';const ic={coins:'◈',potion:'✚',mana:'✧',heal:'♥',relic:'✥',weapon:'⚔',armor:'◆',trap:'⌁'}[k];c.fillStyle={coins:'#efc374',potion:'#9ebd9d',mana:'#87c2d5',heal:'#d77777',relic:'#dbb2e0',weapon:'#e1d1b0',armor:'#bfc6ca',trap:'#654a50'}[k];c.fillText(ic,0,Math.sin(t*3+cx)*s*.55);c.restore();}
+function drawItem(c,item,cx,cy,t,tile){const s=tile/20,k=item.kind;c.save();c.translate(cx,cy);c.shadowBlur=7;c.shadowColor=k==='trap'?'#c65d64':'#cbb17d';c.fillStyle='#11121788';c.beginPath();c.ellipse(0,tile*.3,tile*.21,tile*.07,0,0,7);c.fill();c.font=`bold ${Math.round(tile*.51)}px Georgia`;c.textAlign='center';c.textBaseline='middle';const ic={coins:'◈',potion:'✚',mana:'✧',heal:'♥',relic:'✥',weapon:'⚔',armor:'◆',spoil:'▣',mission:'§',trap:'⌁'}[k];c.fillStyle={coins:'#efc374',potion:'#9ebd9d',mana:'#87c2d5',heal:'#d77777',relic:'#dbb2e0',weapon:'#e1d1b0',armor:'#bfc6ca',spoil:'#f1b87a',mission:'#b9d4e4',trap:'#654a50'}[k];c.fillText(ic,0,Math.sin(t*3+cx)*s*.55);c.restore();}
 
 function drawFloor(c,floor,cx,cy,tile,x,y,theme,seenNow){const q=seeded(x,y,floor),u=tile;c.fillStyle=theme.floor;c.fillRect(cx,cy,u+1,u+1);c.strokeStyle='#080b0e33';c.lineWidth=Math.max(.6,u*.024);c.strokeRect(cx+.8,cy+.8,u-1.5,u-1.5);if(q>.55){c.fillStyle='#ffffff0b';c.fillRect(cx+u*.2,cy+u*.25,u*.1,u*.055);c.fillRect(cx+u*.68,cy+u*.6,u*.12,u*.04);}if(q>.86){c.strokeStyle='#13131680';c.beginPath();c.moveTo(cx+u*.2,cy+u*.24);c.lineTo(cx+u*.47,cy+u*.37);c.lineTo(cx+u*.38,cy+u*.75);c.stroke();}if(floor>=3&&q>.94){c.fillStyle='#8d323b44';c.fillRect(cx+u*.25,cy+u*.3,u*.45,u*.25);}if(!seenNow){c.fillStyle='#06070ab3';c.fillRect(cx,cy,u,u);}}
 
@@ -40,8 +44,19 @@ export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=fals
     }else if(run.map[key]===1)drawFloor(c,run.floor,x*tile,y*tile,tile,x,y,theme,vis);
     else drawWall(c,run.floor,x*tile,y*tile,tile,x,y,theme,vis);
   }
+  paintAuthoredDecor(c,run,visible,tile);
   // Terrain only: sprites, status markers and HP bars are drawn after light.
   if(lighting)paintAtmosphere(c,lightPlan(run,visible,width,height),width,height,tile);
+  for(const p of guardianWarnings(run,visible)){
+    c.save();c.fillStyle='#b64d5266';c.fillRect(p.x*tile,p.y*tile,tile,tile);
+    c.strokeStyle='#ffb08a';c.lineWidth=2;c.strokeRect(p.x*tile+2,p.y*tile+2,tile-4,tile-4);
+    c.restore();
+  }
+  for(const p of scribeWarnings(run,visible)){
+    c.save();c.fillStyle='#af4a7666';c.fillRect(p.x*tile,p.y*tile,tile,tile);
+    c.strokeStyle=SCRIBE_PATTERNS[run.scribeState.warning.pattern].color;c.lineWidth=2;c.strokeRect(p.x*tile+2,p.y*tile+2,tile-4,tile-4);
+    c.restore();
+  }
   let objectCount=0;
   const pin=(point,symbol,color,kind)=>{
     if(!point||!visible.has(cell(point.x,point.y,width)))return;
@@ -59,15 +74,19 @@ export function drawClassicMap(c,run,visible,tile=36,lighting=false,dressed=fals
   for(const e of run.enemies)if(e.hp>0&&visible.has(cell(e.x,e.y,width))){
     const x=(e.x+.5)*tile,y=(e.y+.5)*tile;
     if(!animatedTypes?.has(e.type))drawSprite(c,run.hero,e.type,x,y,0,tile);
-    if(e.hp<e.maxhp||e.type==='boss'){
+    const elite=eliteInfo(run,e),guardian=isGuardian(run,e);
+    if(e.hp<e.maxhp||e.type==='boss'||elite||guardian){
       c.fillStyle='#140e16';c.fillRect(x-tile*.38,y-tile*.48,tile*.76,3);
-      c.fillStyle=e.type==='boss'?'#e05d76':'#bb777d';
+      c.fillStyle=guardian?'#e9b66f':elite?.color||(e.type==='boss'?'#e05d76':'#bb777d');
       c.fillRect(x-tile*.38,y-tile*.48,tile*.76*(Math.max(0,e.hp)/e.maxhp),3);
     }
     // As posições fracionárias do marcador antigo eram enviadas ao
     // lookup inteiro de visibilidade, que nunca as desenhava. O inimigo
     // já passou pelo filtro visible: desenhar os sinais aqui é seguro.
     const marks=[];
+    if(isReactiveScribe(run,e)&&run.scribeState?.warning?.turn===run.turn)marks.push(['!','#ff9bbb']);
+    if(guardian)marks.push([e.guardianWarning?.turn===run.turn?'!':'♜','#e9b66f']);
+    if(elite)marks.push([elite.symbol,elite.color]);
     if(e.stun>0)marks.push(['✧','#eac9a0']);
     if(e.root>0)marks.push(['根','#91d9b8']);
     if(e.smolder>0)marks.push(['✹','#eb8560']);
