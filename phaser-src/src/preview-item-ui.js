@@ -139,6 +139,8 @@ export class PreviewItemUI{
    const button=document.createElement('button');
    button.type='button';button.className='item-card';
    button.dataset.previewInteraction=String(i);
+   button.dataset.interactionType=item.type;
+   if(item.id!=null)button.dataset.interactionId=item.id;
    if(item.available===false){button.disabled=true;button.setAttribute('aria-disabled','true');}
    const strong=document.createElement('strong');
    setBoneLabel(strong,itemBoneIcon(item),item.title.replace(/^[✚♥✧⚔◆✥×←↓◈] /u,''));
