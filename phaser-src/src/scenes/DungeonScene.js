@@ -1,4 +1,4 @@
-import {curseOptIn,curseById} from '../preview-curses.js';
+import {curseOptIn,curseById,cycleCurse} from '../preview-curses.js';
 import {missionItemsOptIn} from '../preview-mission-items.js';
 import {spoilLootMode} from '../preview-spoil-loot.js';
 import {createPreviewReader} from '../preview-reader.js';
@@ -158,6 +158,7 @@ export class DungeonScene extends Phaser.Scene{
    // Native keyboard activation for a genuinely keyboard-focused button; mouse/touch focus does not swallow Space.
    if(!modal&&[' ','enter'].includes(key)&&target?.closest('button,a,input,textarea,select,[contenteditable="true"]')&&target.matches(':focus-visible'))return;
    if(this.classSelectionOpen){
+    if(spoilsOptIn(location.search)&&(key==='v'||target?.id==='curse-picker'&&['enter',' '].includes(key))){e.preventDefault();this.cycleCurseSelection(e.shiftKey?-1:1);return;}
     if((contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))&&(key==='c'||target?.id==='contract-picker'&&['enter',' '].includes(key))){e.preventDefault();this.cycleContract(1);return;}
     if(key==='escape'&&this.entryClassSelection){e.preventDefault();onClassBack();return;}
     if(target?.id==='class-back'&&[' ','enter'].includes(key))return;
@@ -219,7 +220,7 @@ export class DungeonScene extends Phaser.Scene{
     equipment.textContent=d.weapon+' · '+d.armor;const labels={hp:'PV',mana:'foco',atk:'ATK',def:'DEF',range:'alcance',dodge:'esquiva'};
     delta.textContent=Object.entries(d.delta).map(([k,v])=>(v>0?'+':'')+v+' '+labels[k]).join(' · ');card.append(title,cls,stats,equipment,delta,status);grid?.append(card);
    }
-   const warning=el('class-selection')?.querySelector('.class-warning');if(warning){const c=curseById(curseOptIn(location.search));warning.textContent='1–9, setas e Enter · direcional e A · toque. Configurações bloqueadas não podem ser escolhidas. Confirmar substitui a expedição anterior da preview.'+(c?' MALDIÇÃO VOLUNTÁRIA: '+c.name+' — '+c.desc:'');}
+   const warning=el('class-selection')?.querySelector('.class-warning');if(warning)warning.textContent='1–9, setas e Enter · direcional e A · toque. Configurações bloqueadas não podem ser escolhidas. Confirmar substitui a expedição anterior da preview.';
   }
   let contractPicker=null;
   const onContract=()=>this.cycleContract(1);
@@ -227,6 +228,16 @@ export class DungeonScene extends Phaser.Scene{
    el('contract-picker')?.remove();this.contractIndex=0;
    contractPicker=document.createElement('button');contractPicker.type='button';contractPicker.id='contract-picker';contractPicker.className='contract-picker';contractPicker.addEventListener('click',onContract);
    document.querySelector('.class-cards')?.before(contractPicker);
+  }
+  let cursePicker=null,preparationRow=null;
+  const onCurse=()=>this.cycleCurseSelection(1);
+  if(spoilsOptIn(location.search)){
+   this.selectedCurseId=curseOptIn(location.search);
+   cursePicker=document.createElement('button');cursePicker.type='button';cursePicker.id='curse-picker';cursePicker.className='contract-picker curse-picker';
+   cursePicker.setAttribute('aria-keyshortcuts','V Shift+V');cursePicker.setAttribute('aria-live','polite');cursePicker.addEventListener('click',onCurse);
+   preparationRow=document.createElement('div');preparationRow.className='expedition-preparation';
+   if(contractPicker){contractPicker.before(preparationRow);preparationRow.append(contractPicker,cursePicker);}
+   else {document.querySelector('.class-cards')?.before(preparationRow);preparationRow.append(cursePicker);}
   }
   const classButtons=[];
   for(const button of document.querySelectorAll('[data-preview-class]')){
@@ -308,6 +319,7 @@ export class DungeonScene extends Phaser.Scene{
    for(const [button,listener] of buttons)button.removeEventListener('click',listener);
    for(const [button,listener] of classButtons)button.removeEventListener('click',listener);
    contractPicker?.removeEventListener('click',onContract);contractPicker?.remove();
+   cursePicker?.removeEventListener('click',onCurse);cursePicker?.remove();preparationRow?.remove();
    this.scale.off('resize',resize);
    this.input.off('pointerdown',pointerClick);
    this.itemUI?.destroy();
@@ -361,8 +373,18 @@ export class DungeonScene extends Phaser.Scene{
   const c=CONTRACTS[(this.contractIndex||0)-1],done=contractCompletions(readPreviewHistory(storage()));
   button.textContent=c?'CONTRATO · '+c.title+(done.includes(c.id)?' (já cumprido)':'')+' — '+c.objective+' · C / LB/RB para alternar':'SEM CONTRATO · Expedição livre. C / LB/RB ou toque para escolher uma missão voluntária.';
  }
+ cycleCurseSelection(delta){
+  if(!this.classSelectionOpen||!spoilsOptIn(location.search))return;
+  this.selectedCurseId=cycleCurse(this.selectedCurseId,delta);this.syncCursePicker();
+ }
+ syncCursePicker(){
+  const b=el('curse-picker');if(!b)return;
+  const c=curseById(this.selectedCurseId);b.dataset.curseId=c?.id||'none';
+  b.textContent=(c?c.name+' · Descida: '+c.hp+' PV / '+c.mana+' foco':'SEM MALDIÇÃO · Descida: até 5 PV / 6 foco')+' · V / X-Y';
+  b.setAttribute('aria-label',(c?c.name+' — '+c.desc:'Sem maldição. Recuperação normal ao descer.')+'; V, X/Y ou toque para alternar.');
+ }
  syncClassPicker(){
-  if(this.classSelectionOpen)this.syncContractPicker();
+  if(this.classSelectionOpen){this.syncContractPicker();this.syncCursePicker();}
   const picker=el('class-selection');
   if(picker)picker.classList.toggle('hidden',!this.classSelectionOpen);
   const back=el('class-back');if(back)back.hidden=!this.entryClassSelection;
@@ -403,7 +425,7 @@ export class DungeonScene extends Phaser.Scene{
   if(this.entry?.open||!PREVIEW_CLASSES[classId])return;
   const enabled=(loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))),legacyMeta=enabled?readPreviewHistory(storage()):{};
   if(loadout!=='standard'&&(!enabled||!loadoutOptions(legacyMeta).some(d=>d.classId===classId&&d.id===loadout&&d.available)))return;
-  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search),legacy:legacyOptIn(location.search),loadouts:enabled,loadout,legacyMeta,contracts:(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search))),contractId:CONTRACTS[(this.contractIndex||0)-1]?.id??null,pack:(packOptIn(location.search)||spoilsOptIn(location.search)),spoils:spoilsOptIn(location.search),spoilLoot:spoilLootMode(location.search),missionItems:missionItemsOptIn(location.search),curseId:curseOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
+  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search),legacy:legacyOptIn(location.search),loadouts:enabled,loadout,legacyMeta,contracts:(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search))),contractId:CONTRACTS[(this.contractIndex||0)-1]?.id??null,pack:(packOptIn(location.search)||spoilsOptIn(location.search)),spoils:spoilsOptIn(location.search),spoilLoot:spoilLootMode(location.search),missionItems:missionItemsOptIn(location.search),curseId:this.selectedCurseId??null});next.previewSessionId=newPreviewSessionId();
   if(!saveWithRecovery(storage(),next,{replace:true})){const warning=document.querySelector('.class-warning');if(warning)warning.textContent='Não foi possível gravar a nova expedição. O save anterior foi preservado; verifique o armazenamento.';return;}
   this.entryClassSelection=false;
   this.tutorial?.reset();this.nextTutorialCheck=0;
@@ -421,7 +443,7 @@ export class DungeonScene extends Phaser.Scene{
   this.audio?.clear();this.audio?.stopMusic();this.musicCombatUntil=0;
   this.clearCombatFeedback();
   // Abrir a seleção não apaga a campanha; só escolher uma classe o faz.
-  this.cancelAutoRoute();this.aim=null;this.classPickerIndex=0;this.contractIndex=0;
+  this.cancelAutoRoute();this.aim=null;this.classPickerIndex=0;this.contractIndex=0;this.selectedCurseId=curseOptIn(location.search);
   this.classSelectionOpen=true;this.syncClassPicker();this.sync();
  }
  selectSkill(which){
@@ -860,6 +882,10 @@ export class DungeonScene extends Phaser.Scene{
   if(!this.classSelectionOpen&&this.padLatch.consume(8)){this.settings?.showInventory('character');return;}
   if(this.classSelectionOpen){
    if(!gamepad)return;
+   if(spoilsOptIn(location.search)){
+    if(this.padLatch.consume(2)){this.cycleCurseSelection(-1);this.lastPadAt=time;return;}
+    if(this.padLatch.consume(3)){this.cycleCurseSelection(1);this.lastPadAt=time;return;}
+   }
    if((contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))){
     if(this.padLatch.consume(4)){this.cycleContract(-1);this.lastPadAt=time;return;}
     if(this.padLatch.consume(5)){this.cycleContract(1);this.lastPadAt=time;return;}
