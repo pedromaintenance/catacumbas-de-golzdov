@@ -27,3 +27,16 @@ export function descentRecovery(run,beforeGenerationMana=run.hero.mana){
  p.hp=Math.min(p.maxhp,p.hp+(c?.hp??5));p.mana=Math.min(p.maxmana,oldMana+(c?.mana??3));
  return {hp:p.hp-oldHp,mana:p.mana-oldMana,curse:c};
 }
+
+// Permanent recognition only; bounded by the catalogue, independent of recent-record eviction.
+export function validCurseCompletions(ids){
+ return Array.isArray(ids)&&ids.length<=CURSES.length&&new Set(ids).size===ids.length&&ids.every(id=>!!curseById(id));
+}
+export function curseCompletions(meta,id=null){
+ const previous=validCurseCompletions(meta?.curseCompletions)?meta.curseCompletions:[];
+ return CURSES.filter(c=>previous.includes(c.id)||c.id===id).map(c=>c.id);
+}
+export function curseChronicle(meta){
+ const completed=curseCompletions(meta);
+ return {completed,entries:CURSES.map(c=>({id:c.id,name:c.name,desc:c.desc,completed:completed.includes(c.id)}))};
+}
