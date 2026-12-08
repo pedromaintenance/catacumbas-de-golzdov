@@ -1,3 +1,4 @@
+import {curseOptIn,curseById} from '../preview-curses.js';
 import {missionItemsOptIn} from '../preview-mission-items.js';
 import {spoilLootMode} from '../preview-spoil-loot.js';
 import {createPreviewReader} from '../preview-reader.js';
@@ -218,7 +219,7 @@ export class DungeonScene extends Phaser.Scene{
     equipment.textContent=d.weapon+' · '+d.armor;const labels={hp:'PV',mana:'foco',atk:'ATK',def:'DEF',range:'alcance',dodge:'esquiva'};
     delta.textContent=Object.entries(d.delta).map(([k,v])=>(v>0?'+':'')+v+' '+labels[k]).join(' · ');card.append(title,cls,stats,equipment,delta,status);grid?.append(card);
    }
-   const warning=el('class-selection')?.querySelector('.class-warning');if(warning)warning.textContent='1–9, setas e Enter · direcional e A · toque. Configurações bloqueadas não podem ser escolhidas. Confirmar substitui a expedição anterior da preview.';
+   const warning=el('class-selection')?.querySelector('.class-warning');if(warning){const c=curseById(curseOptIn(location.search));warning.textContent='1–9, setas e Enter · direcional e A · toque. Configurações bloqueadas não podem ser escolhidas. Confirmar substitui a expedição anterior da preview.'+(c?' MALDIÇÃO VOLUNTÁRIA: '+c.name+' — '+c.desc:'');}
   }
   let contractPicker=null;
   const onContract=()=>this.cycleContract(1);
@@ -402,7 +403,7 @@ export class DungeonScene extends Phaser.Scene{
   if(this.entry?.open||!PREVIEW_CLASSES[classId])return;
   const enabled=(loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))),legacyMeta=enabled?readPreviewHistory(storage()):{};
   if(loadout!=='standard'&&(!enabled||!loadoutOptions(legacyMeta).some(d=>d.classId===classId&&d.id===loadout&&d.available)))return;
-  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search),legacy:legacyOptIn(location.search),loadouts:enabled,loadout,legacyMeta,contracts:(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search))),contractId:CONTRACTS[(this.contractIndex||0)-1]?.id??null,pack:(packOptIn(location.search)||spoilsOptIn(location.search)),spoils:spoilsOptIn(location.search),spoilLoot:spoilLootMode(location.search),missionItems:missionItemsOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
+  const next=initialPreviewRun(fixedSeed(),startFloor(),classId,{authored:authoredOptIn(location.search),living:livingOptIn(location.search),roomEvents:roomEventsOptIn(location.search),tactics:tacticsOptIn(location.search),elites:elitesOptIn(location.search),guardian:guardianOptIn(location.search),director:directorOptIn(location.search),narrative:narrativeOptIn(location.search),memory:memoryOptIn(location.search),voices:voicesOptIn(location.search),politics:politicsOptIn(location.search),scribe:scribeOptIn(location.search),endings:endingsOptIn(location.search),legacy:legacyOptIn(location.search),loadouts:enabled,loadout,legacyMeta,contracts:(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search))),contractId:CONTRACTS[(this.contractIndex||0)-1]?.id??null,pack:(packOptIn(location.search)||spoilsOptIn(location.search)),spoils:spoilsOptIn(location.search),spoilLoot:spoilLootMode(location.search),missionItems:missionItemsOptIn(location.search),curseId:curseOptIn(location.search)});next.previewSessionId=newPreviewSessionId();
   if(!saveWithRecovery(storage(),next,{replace:true})){const warning=document.querySelector('.class-warning');if(warning)warning.textContent='Não foi possível gravar a nova expedição. O save anterior foi preservado; verifique o armazenamento.';return;}
   this.entryClassSelection=false;
   this.tutorial?.reset();this.nextTutorialCheck=0;
