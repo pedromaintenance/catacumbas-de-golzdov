@@ -1,3 +1,4 @@
+import {featChronicle} from '../preview-feats.js';
 import {curseOptIn,curseById,cycleCurse,curseChronicle} from '../preview-curses.js';
 import {missionItemsOptIn} from '../preview-mission-items.js';
 import {spoilLootMode} from '../preview-spoil-loot.js';
@@ -759,7 +760,7 @@ export class DungeonScene extends Phaser.Scene{
   // Evita reconstruir a lista em cada turno com o painel fechado.
   if(body.classList.contains('hidden'))return;
   const showLegacy=this.run?.legacyVersion===1||legacyOptIn(location.search)||!!meta.legacy;
-  const fingerprint=JSON.stringify([meta.records,showLegacy?legacyProjection(meta):null,meta.contractCompletions,meta.curseCompletions,spoilsOptIn(location.search),!!this.run?.curseVersion]);
+  const fingerprint=JSON.stringify([meta.records,showLegacy?legacyProjection(meta):null,meta.contractCompletions,meta.curseCompletions,meta.feats,spoilsOptIn(location.search),this.run?.hero?.spoils?.version,!!this.run?.curseVersion]);
   if(list.dataset.recordsHash===fingerprint)return;
   list.dataset.recordsHash=fingerprint;
   list.replaceChildren();
@@ -786,6 +787,15 @@ export class DungeonScene extends Phaser.Scene{
    const c=curseChronicle(meta),title=document.createElement('h3');title.textContent='VOTOS DOS CONDENADOS · '+c.completed.length+'/3 vencidos';cursePanel.replaceChildren(title);
    for(const entry of c.entries){const p=document.createElement('p');p.dataset.curseAchievement=entry.id;p.textContent=(entry.completed?'VENCIDO · ':'NÃO VENCIDO · ')+entry.name;cursePanel.append(p);}
   }else cursePanel?.remove();
+  let featPanel=el('chronicle-feats');
+  if(meta.feats||this.run?.hero?.spoils?.version===1||spoilsOptIn(location.search)){
+   if(!featPanel){featPanel=document.createElement('section');featPanel.id='chronicle-feats';featPanel.className='chronicle-feats';list.before(featPanel);}
+   const f=featChronicle(meta),title=document.createElement('h3');title.textContent='GLÓRIA DOS INSEPULTOS · '+f.completed.length+'/'+f.entries.length;featPanel.replaceChildren(title);
+   for(const [category,label] of [['exploration','EXPLORAÇÃO'],['combat','COMBATE'],['survival','SOBREVIVÊNCIA']]){
+    const h=document.createElement('h4');h.textContent=label;featPanel.append(h);
+    for(const entry of f.entries.filter(e=>e.category===category)){const detail=document.createElement('details'),summary=document.createElement('summary'),copy=document.createElement('p');detail.dataset.feat=entry.id;detail.dataset.unlocked=String(entry.completed);summary.textContent=(entry.completed?'CUMPRIDO · ':'PENDENTE · ')+entry.name;copy.textContent=entry.requirement;detail.append(summary,copy);featPanel.append(detail);}
+   }
+  }else featPanel?.remove();
   for(const record of meta.records){
    const li=document.createElement('li');
    const title=document.createElement('strong'),details=document.createElement('span');
