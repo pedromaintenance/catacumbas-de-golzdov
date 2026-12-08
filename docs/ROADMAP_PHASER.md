@@ -1024,3 +1024,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] CI #91 (47953537872) e #92 (47954163437) concluídos com sucesso. #93–95 ainda sem aprovação confirmada nesta consulta.
 - [x] Navegação espacial vertical pula páginas contendo apenas opções desabilitadas e restaura a página de origem quando não há destino elegível. Confirmação de item oculto em Zero Scroll apenas recupera foco; exige confirmação posterior explícita, não executa compra/venda oculta. Dois testes de regressão escritos.
 - [ ] Revalidar gate completo do PR #95 após correção. Sem mudança econômica, sem merge/publicação; acesso ao repositório pelo conector, execução local completa indisponível.
+
+### P6G.QA.3 — Os Vestígios dos Mortos
+- [x] #93 e #94 aprovados nas etapas de testes de lógica, build e propriedades, Chromium ainda em execução nesta consulta.
+- [x] Novo smoke obrigatório `scripts/qa-discovery.cjs`: 3 viewports × 2 tipos de objeto, fixtures geradas pelo motor e herói posicionado sobre o objeto, teclado desktop e toque mobile. Com mochila cheia, espólio permanece no chão; poção libera slot, coleta não gasta outro turno, RNG e âmbar preservados. Vestígio entra no dossiê sem slot, sem mudança de contrato. Reload offline e leitura paginada do dossiê verificam save intacto, sem scroll de documento e erros JS. Evidência `discovery-browser.json`.
+- [ ] Executar gate completo e corrigir regressões se houver. Não confundir teste controlado de interação com percurso natural ou homologação física. Nenhuma mudança de motor, economia, saves ou publicação neste incremento.
