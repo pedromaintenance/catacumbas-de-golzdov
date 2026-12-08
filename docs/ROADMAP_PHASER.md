@@ -1013,3 +1013,19 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Coleta por movimento/interação, dossiê de vestígios separado da mochila, sem venda, descarte, bônus, turno extra ou RNG. Contratos originais, recompensas e Crônicas preservados. Item não recuperado pode reaparecer numa sala elegível posterior; não reaparece depois de coletado. Sem garantia de oportunidade.
 - [x] Save/backup validados, glifo de missão, projeção no diário e testes escritos para 250 mapas, capacidade, coleta, descida e compatibilidade.
 - [ ] CI, smoke Chromium, auditoria econômica e homologação. Sem merge/publicação antes de #90–93. Não integra vestígios nas Crônicas permanentes neste piloto.
+
+## P6G.QA — A Balança dos Mortos (candidata)
+- [x] PR #90: CI 47953185285 aprovado, 355/355 testes, 500 propriedades, oito viewports Zero Scroll, gamepad espacial, leitor em três tamanhos e painéis em três tamanhos. Homologação física ainda pendente.
+- [x] Identidades estáveis por ação e item nos cartões; nenhum ajuste de preços/atributos. Teste integrado escrito para 60 expedições controladas (300 estratos), coleta, revenda, recompra, capacidade, vestígios, save/backup e descida. Relatório separa receita de teste e não representa taxa de vitória nem economia de campanha natural.
+- [x] Smoke Chromium escrito para três viewports: revenda com mochila cheia, paginação, persistência offline, recompra e RNG/turno preservados. Integração ao gate CI e arquivo de evidências.
+- [ ] Aprovação integral da cadeia #91–94 e da nova candidata; playtest real da economia, controle físico e publicação separada. Não avançar para P6G.4 até consolidar resultados.
+
+### P6G.QA — reforço de navegação comercial
+- [x] CI #91 (47953537872) e #92 (47954163437) concluídos com sucesso. #93–95 ainda sem aprovação confirmada nesta consulta.
+- [x] Navegação espacial vertical pula páginas contendo apenas opções desabilitadas e restaura a página de origem quando não há destino elegível. Confirmação de item oculto em Zero Scroll apenas recupera foco; exige confirmação posterior explícita, não executa compra/venda oculta. Dois testes de regressão escritos.
+- [ ] Revalidar gate completo do PR #95 após correção. Sem mudança econômica, sem merge/publicação; acesso ao repositório pelo conector, execução local completa indisponível.
+
+### P6G.QA.3 — Os Vestígios dos Mortos
+- [x] #93 e #94 aprovados nas etapas de testes de lógica, build e propriedades, Chromium ainda em execução nesta consulta.
+- [x] Novo smoke obrigatório `scripts/qa-discovery.cjs`: 3 viewports × 2 tipos de objeto, fixtures geradas pelo motor e herói posicionado sobre o objeto, teclado desktop e toque mobile. Com mochila cheia, espólio permanece no chão; poção libera slot, coleta não gasta outro turno, RNG e âmbar preservados. Vestígio entra no dossiê sem slot, sem mudança de contrato. Reload offline e leitura paginada do dossiê verificam save intacto, sem scroll de documento e erros JS. Evidência `discovery-browser.json`.
+- [ ] Executar gate completo e corrigir regressões se houver. Não confundir teste controlado de interação com percurso natural ou homologação física. Nenhuma mudança de motor, economia, saves ou publicação neste incremento.
