@@ -30,3 +30,32 @@ test('fresh Y after closing reader is retained on the first item frame; held but
  p.sample(pad(),'reader');p.sample(pad(1),'reader');assert.equal(p.consume(1),true);
  p.sample(pad(1),'item');assert.equal(p.consume(1),false);
 });
+
+test('pagination skips disabled-only merchant pages and restores page at the edge',async()=>{
+ const {spatialIndex}=await import('../phaser-src/src/preview-spatial-nav.js');
+ let page=0;
+ const bar={hidden:false,classList:{contains:x=>x==='game-pager'}},root={nextElementSibling:bar};
+ const control=delta=>({get disabled(){return page+delta<0||page+delta>3;},getAttribute:()=>null,getClientRects:()=>[{}],click:()=>{page+=delta;}});
+ bar.firstElementChild=control(-1);bar.lastElementChild=control(1);
+ const buttons=[0,1,2,3].map(i=>({disabled:i===1||i===3,parentElement:root,getAttribute:()=>null,getClientRects:()=>page===i?[{}]:[],getBoundingClientRect:()=>({top:0,bottom:50,left:0,right:100})}));
+ assert.equal(spatialIndex(buttons,0,'down'),2);assert.equal(page,2);
+ assert.equal(spatialIndex(buttons,2,'down'),2);assert.equal(page,2);
+ assert.equal(spatialIndex(buttons,2,'up'),0);assert.equal(page,0);
+ page=1;assert.equal(spatialIndex(buttons,0,'down'),2);assert.equal(page,2);
+ page=3;assert.equal(spatialIndex(buttons,2,'down'),-1);assert.equal(page,3);
+ assert.equal(spatialIndex(buttons,2,'up'),2);assert.equal(page,2);
+});
+test('hidden merchant choice needs a fresh explicit confirmation in zero-scroll mode',async()=>{
+ const {PreviewItemUI}=await import('../phaser-src/src/preview-item-ui.js');
+ const old=global.document;global.document={documentElement:{dataset:{zeroScroll:'1'}}};
+ try{
+  let chosen=[],focused=0,highlighted=0;
+  const card=(visible,disabled=false)=>({disabled,getAttribute:()=>null,getClientRects:()=>visible?[{}]:[],focus:()=>focused++});
+  const ui={list:{children:[card(false),card(true,true),card(true)]},selection:0,choose:i=>chosen.push(i),highlight:()=>highlighted++};
+  const confirm=i=>PreviewItemUI.prototype.confirmVisible.call(ui,i);
+  confirm(0);assert.deepEqual(chosen,[]);assert.equal(ui.selection,2);assert.equal(focused,1);assert.equal(highlighted,1);
+  confirm(ui.selection);assert.deepEqual(chosen,[2]);
+  ui.list.children=[card(false),card(true,true)];confirm(0);assert.deepEqual(chosen,[2]);
+  global.document.documentElement.dataset.zeroScroll='0';confirm(0);assert.deepEqual(chosen,[2,0]);
+ }finally{if(old===undefined)delete global.document;else global.document=old;}
+});
