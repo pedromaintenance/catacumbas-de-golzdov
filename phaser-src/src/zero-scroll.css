@@ -116,3 +116,7 @@ html[data-zero-scroll="1"] .reader-launch:focus-visible,html[data-zero-scroll="1
 
 html[data-zero-scroll="1"] :is(.settings-dialog,.item-selection-content,.class-selection-content,.ending-content,.talent-selection-content) :is(button,a,summary,input):focus-visible{outline:2px solid #f5d099;outline-offset:-2px}
 html[data-zero-scroll="1"] .game-page-root summary{cursor:pointer;min-height:32px}
+
+/* Keep the explicit return and page buttons in the viewport. */
+html[data-zero-scroll="1"] :is(#settings-secondary-back,#entry-back,#inventory-resume,#inventory-back,#reader-close){flex:none;min-height:32px}
+html[data-zero-scroll="1"] #settings-secondary-body .details-top{display:none}

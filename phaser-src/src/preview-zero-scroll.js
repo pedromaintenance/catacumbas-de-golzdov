@@ -43,6 +43,8 @@ export function initZeroScroll(win=window,doc=document){
   for(const n of s.nodes)n.classList.toggle('game-offpage',!active.has(n));
   s.label.textContent=(s.page+1)+' / '+s.pages.length;
   s.prev.disabled=s.page===0;s.next.disabled=s.page>=s.pages.length-1;
+  if(doc.activeElement===s.prev&&s.prev.disabled&&!s.next.disabled)s.next.focus({preventScroll:true});
+  else if(doc.activeElement===s.next&&s.next.disabled&&!s.prev.disabled)s.prev.focus({preventScroll:true});
   s.bar.hidden=s.pages.length<=1;s.el.scrollTop=0;s.el.scrollLeft=0;
  }
  function refresh(){
