@@ -31,11 +31,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     const bounds=await p.locator('#reader-body').evaluate(n=>({h:n.clientHeight,sh:n.scrollHeight,w:n.clientWidth,sw:n.scrollWidth,top:n.getBoundingClientRect().top,bottom:n.getBoundingClientRect().bottom}));
     assert.ok(bounds.h>0&&bounds.sh<=bounds.h+1&&bounds.sw<=bounds.w+1&&bounds.top>=0&&bounds.bottom<=height+1,JSON.stringify(bounds));
     text+=await p.locator('#reader-body').textContent();count++;
-    const next=p.locator('#reader-next');if(!await next.isEnabled())break;await next.click();
+    const next=p.locator('#reader-next');if(!await next.isEnabled())break;await next.focus();await next.click();
+    if(!await next.isEnabled())assert.equal(await p.evaluate(()=>document.activeElement?.id),'reader-prev');
    }
    assert.equal(text,expected);return count;
   };
   await readPages(source);await p.locator('#reader-close').click();await p.waitForSelector('#reader-dialog:not([open])',{state:'attached'});
+  assert.equal(await p.evaluate(()=>document.activeElement?.id),'read-scene');
   assert.equal(await save(),before);
   // Stress the reader with long UI-only text; no fixture save is modified.
   const long=('O Nome permanece. 光 根 夢 本. A verdade não pertence à Corte.\n\n').repeat(45);
