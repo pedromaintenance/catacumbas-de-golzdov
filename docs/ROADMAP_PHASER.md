@@ -1001,3 +1001,9 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Coleta por movimento/interação, mochila cheia ou duplicata deixa item no chão; desenho por glifo, save/backup validados, descida preserva modo. Sem alteração do clássico.
 - [x] Testes escritos para 300 mapas, coleta, duplicatas, capacidade, descida, integridade e backup.
 - [ ] CI, smoke Chromium e balanceamento; loot não garantido se não houver célula/catálogo disponível. Sem publicação antes de #90 e #91. Raridades e itens de missão permanecem pendentes.
+
+## P6G.3c.3 — As Riquezas da Medula (candidata)
+- [x] Nova opção `?authored=18&spoilsLoot=2`: comuns (pergaminhos), incomuns (Lâmina de Medula/Cota de Ossos), raros (Lança de Vandar/Manto de Ironwood/Grimório do Eco). Versão 1 conserva a seleção anterior. Sem alterações de atributos, preços, efeitos, quantidade de loot ou RNG de combate.
+- [x] Pesos por estrato (comum/incomum/raro): I 70/25/5, II 55/35/10, III 40/40/20, IV 25/45/30, V 15/40/45. Renormalização quando uma categoria não tem itens elegíveis. Valores provisórios; probabilidades nominais condicionadas à colocação e disponibilidade do catálogo, não taxas empíricas de campanhas.
+- [x] Raridade textual na coleta, mercador e descrição de espólios no inventário. Testes escritos para pesos exatos, fallback, 300 mapas, modo anterior, backup e preço de revenda.
+- [ ] CI, navegador, playtest e equilíbrio econômico. Itens de missão e arte própria ainda pendentes. Não integrar nem publicar antes de #90–92.
