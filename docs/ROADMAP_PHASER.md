@@ -1045,3 +1045,9 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Seletor em modo 18, padrão sem maldição (URL anterior pode pré-selecionar), ciclo por clique/toque, V/Shift+V e X/Y, contrato e voto lado a lado. Nenhuma gravação antes de confirmar a classe. Save existente mantém voto original. Uma maldição por expedição.
 - [x] Teste unitário de ciclo; smoke Chromium escrito para três resoluções com teclado/toque e reload offline. Integração ao gate. Sem confirmação de execução nesta revisão, sem teste físico de gamepad, sem merge/publicação.
 - [ ] Revalidar PR #96 e decidir registro de votos nas Crônicas / feitos, após aprovação completa. Não empilhar novas candidatas até corrigir falhas observadas.
+
+## P6G.5.1 — Os Feitos dos Esquecidos: Os Juramentos Cumpridos (candidata)
+- [x] Crônicas recentes incluem o voto da expedição, inclusive derrota. Vitória terminal sob maldição registra ID no conjunto permanente `curseCompletions` (máximo três IDs conhecidos, sem duplicação); decisão pendente não conta. Reconhecimento não concede atributos, itens ou vantagens.
+- [x] Painel Votos dos Condenados 0–3 vencidos, integração à paginação Zero Scroll e histórico existente. Reconhecimento sobrevive à evicção de registros além dos 20 recentes. Backup valida IDs e conjuntos; histórico antigo permanece compatível, sem inferência retroativa de maldições não registradas.
+- [x] Testes escritos de vitória/derrota, idempotência, evicção, storage indisponível e backup. Fixtures terminais controladas, não vitórias naturais.
+- [ ] CI, smoke do painel e homologação. #96 passou lógica/build/propriedades, Chromium ainda pendente na consulta; candidata separada, sem integração ou publicação antes do gate. Feitos adicionais e ciclos permanecem pendentes.
