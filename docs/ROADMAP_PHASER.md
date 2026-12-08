@@ -989,3 +989,9 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Auditoria CI anterior: 353 testes, 8/8 viewports e saves intactos; publicação bloqueada por falha intermitente no smoke gamepad.
 - [x] Preservar bordas direcionais amostradas, retirar throttle de exploração dos menus, repetir direção com latch; teste sincroniza com amostragem real e verifica cada vizinho.
 - [ ] Auditoria ampliada de painéis, leitor e gate de publicação; homologação física desktop/mobile/controle. Ver P6G_UI_QA.md.
+
+
+## P6G.3c — O Preço da Sobrevivência (piloto candidato)
+- [x] Revenda de espólios transportados no modo 18, metade do custo, liberação de slot, sem turno/RNG e sem mudança de schema.
+- [x] Cartões de venda com preço explícito e testes de 21 combinações classe/item e rejeições.
+- [ ] CI, homologação de interface, loot procedural, itens de missão, raridades e balanceamento. Não integrar/publicar antes do gate #90. Ver [P6G3C_SURVIVAL_PRICE.md](P6G3C_SURVIVAL_PRICE.md).
