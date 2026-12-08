@@ -39,3 +39,11 @@ test('P6G.4 ordinary recovery caps at max and full pilgrimage grants nothing',as
  m.initCurse(r,'bone-pilgrimage');r.hero.hp--;r.hero.mana--;
  const d=m.descentRecovery(r);assert.equal(d.hp,0);assert.equal(d.mana,0);
 });
+
+test('P6G.4.2 picker cycles through all vows in both directions and returns to normal',async()=>{
+ const m=await load();let id=null;
+ for(const c of m.CURSES){id=m.cycleCurse(id);assert.equal(id,c.id);}
+ assert.equal(m.cycleCurse(id),null);assert.equal(m.cycleCurse(null,-1),id);
+ assert.equal(m.cycleCurse('marrow-fast',-1),null);
+ assert.equal(m.cycleCurse('unknown',1),'marrow-fast');
+});
