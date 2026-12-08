@@ -469,6 +469,7 @@ export function previewAction(run,action){
    note(run,'O selo final exige derrotar o Escrivão Sem Nome.',events);
    return {status:'sealed',consumesTurn:false,events};
   }
+  const beforeGenerationMana=run.hero.mana;
   abandonGuardian(run);
   run.floor++;run.pendingStairs=false;run.pendingShrineChoice=false;
   host.GolzdovDungeon.generateFloor(run,ENEMIES,WIDTH,HEIGHT);
@@ -479,7 +480,7 @@ export function previewAction(run,action){
   }
   placeSpoilLoot(run);
   placeMissionItem(run);
-  const recovery=descentRecovery(run);
+  const recovery=descentRecovery(run,beforeGenerationMana);
   if(recovery.curse)note(run,recovery.curse.name+' · recuperação na descida: '+recovery.hp+' PV, '+recovery.mana+' foco.',events);
   previewVisible(run);
   note(run,'Você alcançou o estrato '+run.floor+'.',events);
