@@ -995,3 +995,9 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Revenda de espólios transportados no modo 18, metade do custo, liberação de slot, sem turno/RNG e sem mudança de schema.
 - [x] Cartões de venda com preço explícito e testes de 21 combinações classe/item e rejeições.
 - [ ] CI, homologação de interface, loot procedural, itens de missão, raridades e balanceamento. Não integrar/publicar antes do gate #90. Ver [P6G3C_SURVIVAL_PRICE.md](P6G3C_SURVIVAL_PRICE.md).
+
+## P6G.3c.2 — Os Tesouros Sepultados (candidata)
+- [x] Loot adicional determinístico de espólios do catálogo em nova expedição `?authored=18&spoilsLoot=1`; até um por estrato em sala comum, longe do spawn, sem substituir itens existentes. Sem RNG de simulação.
+- [x] Coleta por movimento/interação, mochila cheia ou duplicata deixa item no chão; desenho por glifo, save/backup validados, descida preserva modo. Sem alteração do clássico.
+- [x] Testes escritos para 300 mapas, coleta, duplicatas, capacidade, descida, integridade e backup.
+- [ ] CI, smoke Chromium e balanceamento; loot não garantido se não houver célula/catálogo disponível. Sem publicação antes de #90 e #91. Raridades e itens de missão permanecem pendentes.
