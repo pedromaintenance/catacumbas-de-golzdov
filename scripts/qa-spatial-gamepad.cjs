@@ -32,7 +32,15 @@ const assert=require('node:assert/strict');
  const card=i=>p.locator('[data-preview-interaction="'+i+'"]');
  await p.waitForFunction(()=>document.querySelectorAll('#item-options button').length>=4);
  const sel=async i=>{try{await p.waitForFunction(i=>document.querySelector('[data-preview-interaction="'+i+'"]')?.classList.contains('pad-selected'),i,{timeout:8000});}catch(e){console.error('MENU_GEOMETRY',await p.locator('#item-options button').evaluateAll(bs=>bs.map(b=>({i:b.dataset.previewInteraction,selected:b.classList.contains('pad-selected'),disabled:b.disabled,box:b.getBoundingClientRect().toJSON()}))));throw e;}};
- await sel(0);await press(13,()=>sel(3));await press(12,()=>sel(0));await press(15,()=>sel(1));await press(14,()=>sel(0));
+ await sel(0);await press(13,()=>sel(3));await press(12,()=>sel(0));
+ // Mouse remains over the first card while the controller selects the second.
+ await card(0).hover();await press(15,()=>sel(1));
+ const highlights=await p.locator('#item-options button').evaluateAll(bs=>bs.map(b=>({selected:b.classList.contains('pad-selected'),current:b.getAttribute('aria-current'),hover:b.matches(':hover'),bg:getComputedStyle(b).backgroundColor,outline:getComputedStyle(b).outlineStyle})));
+ assert.equal(highlights.filter(b=>b.selected).length,1);
+ assert.equal(highlights.filter(b=>b.current==='true').length,1);
+ assert.ok(highlights[0].hover);assert.equal(highlights[0].selected,false);
+ assert.notEqual(highlights[0].bg,highlights[1].bg);assert.equal(highlights[0].outline,'none');
+ await press(14,()=>sel(0));
  // No simulation action occurred when inspecting directional neighbors.
  assert.equal((await saved()).turn,run.turn);assert.equal((await saved()).rngState,run.rngState);
  await p.evaluate(()=>{window.__qaPad.buttons[0]={pressed:true,value:1};});
