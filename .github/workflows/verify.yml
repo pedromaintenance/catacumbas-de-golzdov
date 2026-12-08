@@ -104,6 +104,7 @@ jobs:
           node --check scripts/qa-economy.cjs
           node --check scripts/qa-discovery.cjs
           node --check phaser-src/src/preview-curses.js
+          node --check phaser-src/src/preview-feats.js
           node --check scripts/qa-curses.cjs
           node --check phaser-src/scripts/compile-ink.cjs
           node --check phaser-src/scripts/verify-ink-lock.cjs
@@ -169,29 +170,27 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout da main
+      - name: Checkout do commit efetivamente testado
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
-      - name: Node.js 22
-        uses: actions/setup-node@v4
+      - name: Recuperar exatamente o bundle aprovado
+        uses: actions/download-artifact@v4
         with:
-          node-version: '22'
-      - name: Construir artefatos isolados
+          name: golzdov-phaser-p2b
+          path: phaser-src/dist
+      - name: Publicar somente o bundle testado
         run: |
-          npm ci --prefix phaser-src --no-audit --no-fund
-          npm run --prefix phaser-src build
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || { echo "Main avançou; publicação antiga bloqueada."; exit 1; }
           node scripts/verify-phaser-dist.cjs
-      - name: Atualizar somente /phaser/ e lockfile do preview
-        run: |
           mkdir -p phaser
           rsync -a --delete phaser-src/dist/ phaser/
           git add -A -f phaser/
-          git add -f phaser-src/package-lock.json
           if ! git diff --cached --quiet; then
-            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "build(phaser): publicar preview P2B [skip ci]"
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "build(phaser): publicar release P6G.5.QA [skip ci]"
             git push origin HEAD:main
           else
-            echo "Preview compilado já coincide com os arquivos publicados."
+            echo "Bundle aprovado já publicado."
           fi

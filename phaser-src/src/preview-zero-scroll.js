@@ -11,7 +11,7 @@ export function pageRows(rows,available){
  return pages.length?pages:[[]];
 }
 // Only known layout wrappers are flattened; the original live controls are never cloned.
-const PAGE_GROUPS='.expedition-details,.game-manual,.masthead,.pwa-panel,.pwa-panel>div,.note,.threat-panel,.threat-list,.heirloom-panel,#heirloom-panel-body,.log,.chronicle,#chronicle-body,.chronicle-records,.inventory-journal,.backup-panel,.bone-credits,.font-credits';
+const PAGE_GROUPS='.expedition-details,.game-manual,.masthead,.pwa-panel,.pwa-panel>div,.note,.threat-panel,.threat-list,.heirloom-panel,#heirloom-panel-body,.log,.chronicle,#chronicle-body,.chronicle-records,.chronicle-curses,.chronicle-feats,.inventory-journal,.backup-panel,.bone-credits,.font-credits';
 function pageNodes(el){
  const result=[];
  function visit(n){
