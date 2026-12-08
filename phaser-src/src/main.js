@@ -12,6 +12,9 @@ import {initImmersiveLayout} from './preview-immersive.js';
 import {initMobileHud} from './preview-mobile-hud.js';
 import {initZeroScroll,zeroScrollOptIn} from './preview-zero-scroll.js';
 import './zero-scroll.css';
+import {applyReleaseProfile} from './release-profile.js';
+
+applyReleaseProfile(window);
 
 // Sem alterações na rota principal, SW ou localStorage.
 // No P2A Phaser apresenta o mapa; os turnos não são executados pelo render.
