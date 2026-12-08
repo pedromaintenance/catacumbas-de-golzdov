@@ -1,0 +1,25 @@
+/* P6G.4 pilot — voluntary restrictions on the existing descent recovery. */
+const define=(id,name,desc,hp,mana)=>Object.freeze({id,name,desc,hp,mana});
+export const CURSES=Object.freeze([
+ define('marrow-fast','O Jejum da Medula','Descer não recupera PV. O foco ainda recupera até 3.',0,3),
+ define('silent-light','O Silêncio da Luz','Descer não recupera foco. A vida ainda recupera até 5 PV.',5,0),
+ define('bone-pilgrimage','A Peregrinação dos Ossos','Descer não recupera PV nem foco.',0,0)
+]);
+export const curseById=id=>CURSES.find(c=>c.id===id)||null;
+export function curseOptIn(search=''){
+ const q=new URLSearchParams(search);return q.get('authored')==='18'?curseById(q.get('curse'))?.id??null:null;
+}
+export function initCurse(run,id){
+ if(!curseById(id)||run.hero?.spoils?.version!==1||run.curseVersion!==undefined||run.curseId!==undefined||run.turn!==0)throw Error('Maldição inválida ou expedição já iniciada.');
+ run.curseVersion=1;run.curseId=id;
+}
+export function curseProjection(run){return run?.curseVersion===1?curseById(run.curseId):null;}
+export function validCurseState(run){
+ if(run.curseVersion===undefined)return run.curseId===undefined;
+ return run.curseVersion===1&&run.hero?.spoils?.version===1&&!!curseById(run.curseId);
+}
+export function descentRecovery(run){
+ const c=curseProjection(run),p=run.hero,oldHp=p.hp,oldMana=p.mana;
+ p.hp=Math.min(p.maxhp,p.hp+(c?.hp??5));p.mana=Math.min(p.maxmana,p.mana+(c?.mana??3));
+ return {hp:p.hp-oldHp,mana:p.mana-oldMana,curse:c};
+}
