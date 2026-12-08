@@ -76,7 +76,11 @@ function generatePreviewPwa(dist=DIST){
   hash.update(file);
   hash.update(fs.readFileSync(path.join(dist,file)));
  }
+ const source=/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA||'')?process.env.GITHUB_SHA:null;
+ hash.update(JSON.stringify({release:'P6G.5.QA',source}));
  const version=hash.digest('hex').slice(0,12);
+ fs.writeFileSync(path.join(dist,'build-info.json'),JSON.stringify({release:'P6G.5.QA',source,build:version,cache:PREFIX+version},null,2)+'\n');
+ precache.push('./build-info.json');
  const worker=renderPreviewWorker(fs.readFileSync(TEMPLATE,'utf8'),version,precache);
  fs.writeFileSync(path.join(dist,'sw.js'),worker);
  return {version,precache,worker,cache:PREFIX+version,artReport};
