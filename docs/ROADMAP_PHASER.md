@@ -1051,3 +1051,9 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Painel Votos dos Condenados 0–3 vencidos, integração à paginação Zero Scroll e histórico existente. Reconhecimento sobrevive à evicção de registros além dos 20 recentes. Backup valida IDs e conjuntos; histórico antigo permanece compatível, sem inferência retroativa de maldições não registradas.
 - [x] Testes escritos de vitória/derrota, idempotência, evicção, storage indisponível e backup. Fixtures terminais controladas, não vitórias naturais.
 - [ ] CI, smoke do painel e homologação. #96 passou lógica/build/propriedades, Chromium ainda pendente na consulta; candidata separada, sem integração ou publicação antes do gate. Feitos adicionais e ciclos permanecem pendentes.
+
+## P6G.5.2 — A Glória dos Insepultos (candidata)
+- [x] Oito feitos horizontais em modo 18: quatro estratos com descoberta, 300 passos, contrato cumprido e vestígio recuperado, 30 abates, vitória com Custódio derrotado, vitória com 1–5 PV, vitória com quatro ou mais poções, vitória em até 250 turnos iniciada no primeiro estrato. Os quatro primeiros admitem expedição terminal em derrota; os demais exigem vitória. Limiares provisórios.
+- [x] Derivação de dados existentes, sem novos contadores no motor; arquivo permanente limitado a oito IDs, sem duplicatas, mesmo após evicção das 20 crônicas recentes. Painel por categoria com requisitos, integração Zero Scroll e validação de backup. Nenhum bônus ou alteração de combate, economia, RNG ou save de expedição. Sem atribuição retroativa a registros antigos.
+- [x] Testes escritos de fronteiras, terminalidade, duplicação, evicção, backup inválido e falha de armazenamento; fixtures sintéticas não equivalem a partidas naturais.
+- [ ] CI, smoke dedicado do painel e calibração dos limiares em playtest. Base #96 ainda em Chromium e #97 na fila na consulta. Candidata separada, sem merge/publicação; consolidar os feitos antes de P6G.6.
