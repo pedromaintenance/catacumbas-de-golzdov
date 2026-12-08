@@ -23,11 +23,11 @@ test('P6G.4 actual descent changes only recovery, no additional turn or RNG, all
  for(const cls of ['vigia','arcanista','errante'])for(const c of m.CURSES){
   const base=m.initialPreviewRun(77,1,cls,{spoils:true,spoilLoot:2}),r=m.initialPreviewRun(77,1,cls,{spoils:true,spoilLoot:2,curseId:c.id});
   for(let floor=1;floor<5;floor++){
-   for(const x of [base,r]){x.enemies=[];x.hero.x=x.stairs.x;x.hero.y=x.stairs.y;x.pendingStairs=true;x.hero.hp=x.hero.maxhp-8;x.hero.mana=x.hero.maxmana-5;}
+   for(const x of [base,r]){x.enemies=[];x.hero.x=x.stairs.x;x.hero.y=x.stairs.y;x.pendingStairs=true;x.hero.hp=x.hero.maxhp-8;x.hero.mana=Math.max(0,x.hero.maxmana-7);}
    const hp=r.hero.hp,mana=r.hero.mana,turn=r.turn;
    assert.equal(m.previewAction(base,{type:'STAIRS_DESCEND'}).status,'descended');
    const out=m.previewAction(r,{type:'STAIRS_DESCEND'});assert.equal(out.status,'descended');assert.equal(out.consumesTurn,false);
-   assert.equal(r.hero.hp,hp+c.hp);assert.equal(r.hero.mana,mana+c.mana);assert.equal(r.turn,turn);
+   assert.equal(r.hero.hp,hp+c.hp);assert.equal(r.hero.mana,Math.min(r.hero.maxmana,mana+c.mana));assert.equal(base.hero.mana,Math.min(base.hero.maxmana,mana+6));assert.equal(r.turn,turn);
    assert.equal(r.floor,floor+1);assert.equal(r.rngState,base.rngState);assert.deepEqual(r.map,base.map);assert.deepEqual(r.items,base.items);assert.equal(r.curseId,c.id);assert.ok(m.validatePreviewRun(r));
   }
  }
