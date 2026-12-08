@@ -166,7 +166,8 @@ body::before{content:"";pointer-events:none;position:fixed;inset:0;opacity:.08;b
 .item-card strong{font:bold 14px var(--font-story);color:#edc792}
 .item-card span{font:12px/1.4 var(--font-story);flex:1;color:#c3b3b2}
 .item-card b{font:bold 10px var(--font-tech);color:#d9b081}
-.item-card:is(:hover,:focus-visible,.pad-selected){outline:2px solid #efc17e;
+/* Only the active choice has the selection highlight; a stationary mouse must not retain it. */
+.item-card.pad-selected{outline:2px solid #efc17e;
  outline-offset:0;background:#45353f}
 @media(max-width:650px){
  .item-selection{padding:7px;align-items:start}
