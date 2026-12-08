@@ -1,3 +1,4 @@
+import {placeSpoilLoot,collectSpoilLoot} from './preview-spoil-loot.js';
 import {initSpoils,spoilsEnabled,spoilsById,changeGear,useSpoil} from './preview-spoils.js';
 /* P2B vertical slice: movimentação, ataque, espera, poção e turno inimigo.
  * Reutiliza o dispatcher/IA/RNG/combate da build principal.
@@ -70,6 +71,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.loadouts===true)applyStartingLoadout(run,options.loadout??'standard',options.legacyMeta??{});
  if(options.pack===true)run.hero.packVersion=1;
  if(options.spoils===true)initSpoils(run.hero);
+ if(options.spoils===true&&options.spoilLoot===true){run.spoilLootVersion=1;placeSpoilLoot(run);}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -304,6 +306,12 @@ function stepWorld(run,events){
 function collectAtPlayer(run,events){
  const item=run.items.find(i=>i.x===run.hero.x&&i.y===run.hero.y);
  if(!item)return false;
+ if(item.kind==='spoil'){
+  const out=collectSpoilLoot(run,item);
+  if(out.status==='collected'){note(run,'Espólio encontrado: '+out.good.name+'.',events);events.push({type:'loot-collected',kind:'spoil',x:item.x,y:item.y});return true;}
+  if(out.status==='owned'||out.status==='full')note(run,(out.status==='owned'?'Já possui este espólio.':'Mochila cheia.')+' '+out.good.name+' permanece no chão.',events);
+  return false;
+ }
  if(item.kind==='potion'&&!packCanGain(run.hero)){note(run,'Mochila cheia: a poção permanece no chão. Use ou descarte um item e interaja novamente.',events);return false;}
  const result=host.GolzdovActions.dispatch(run,{
   type:'COLLECT',hasRelicOffers:host.GolzdovRelicOffers.available(PREVIEW_RELICS,run.hero).length>0
@@ -459,6 +467,7 @@ export function previewAction(run,action){
    if(run.livingRoomsVersion===1)tryLivingRoom(run,WIDTH,HEIGHT);
    if(run.elitesVersion===1)assignFloorElite(run);
   }
+  placeSpoilLoot(run);
   run.hero.hp=Math.min(run.hero.maxhp,run.hero.hp+5);
   run.hero.mana=Math.min(run.hero.maxmana,run.hero.mana+3);
   previewVisible(run);
