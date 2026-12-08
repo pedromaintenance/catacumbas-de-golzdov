@@ -53,6 +53,7 @@ function strictHistory(h){
 }
 function migrateRun(run,classic=false){
  if(!obj(run)||run.schemaVersion!==2||(!classic&&run.previewVersion!==1))fail('Versão de expedição incompatível.');
+ if(classic&&(run.curseVersion!==undefined||run.curseId!==undefined))fail('Maldições experimentais não pertencem a um save clássico.');
  if(classic&&(run.spoilLootVersion!==undefined||run.missionItemVersion!==undefined||run.missionItemFloor!==undefined||run.items?.some?.(i=>['spoil','mission'].includes(i?.kind))))fail('Espólios experimentais não pertencem a um save clássico.');
  if(classic&&(run.over||run.hero?.hp<=0))fail('O arquivo clássico deve conter uma expedição em andamento.');
  const r=JSON.parse(JSON.stringify(run));
