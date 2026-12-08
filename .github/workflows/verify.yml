@@ -104,6 +104,7 @@ jobs:
           node --check scripts/qa-economy.cjs
           node --check scripts/qa-discovery.cjs
           node --check phaser-src/src/preview-curses.js
+          node --check phaser-src/src/preview-feats.js
           node --check scripts/qa-curses.cjs
           node --check phaser-src/scripts/compile-ink.cjs
           node --check phaser-src/scripts/verify-ink-lock.cjs
