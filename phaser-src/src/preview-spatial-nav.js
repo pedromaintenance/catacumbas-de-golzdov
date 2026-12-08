@@ -32,18 +32,28 @@ export function directionalNeighbor(rects,current,dir){
 export function eligible(b){return !!b&&!b.disabled&&b.getAttribute('aria-disabled')!=='true'&&b.getClientRects().length>0;}
 export function spatialIndex(buttons,index,dir){
  const current=buttons[index],rects=buttons.map(b=>eligible(b)?b.getBoundingClientRect():null);
- if(!rects[index])return buttons.findIndex(eligible);
+ const visible=buttons.findIndex(eligible);
+ if(!rects[index]&&visible>=0)return visible;
  const next=directionalNeighbor(rects,index,dir);
  if(next>=0)return next;
- // Vertical navigation across paginated grids. Horizontal edges never wrap.
- if(dir!=='up'&&dir!=='down')return index;
- const root=current.parentElement,bar=root?.nextElementSibling;
- if(!bar?.classList.contains('game-pager')||bar.hidden)return index;
+ // Skip pages containing only disabled choices; never confirm a hidden card.
+ if(dir!=='up'&&dir!=='down')return rects[index]?index:-1;
+ const root=(current||buttons[0])?.parentElement,bar=root?.nextElementSibling;
+ if(!bar?.classList.contains('game-pager')||bar.hidden)return rects[index]?index:-1;
  const control=dir==='up'?bar.firstElementChild:bar.lastElementChild;
- if(!eligible(control))return index;
- const old=rects[index],cx=(old.left+old.right)/2;control.click();
- const candidates=buttons.map((b,i)=>({i,r:eligible(b)?b.getBoundingClientRect():null})).filter(x=>x.r);
- if(!candidates.length)return index;
+ const reverse=dir==='up'?bar.lastElementChild:bar.firstElementChild;
+ const old=rects[index],cx=old?(old.left+old.right)/2:0;
+ let candidates=[],steps=0;
+ while(eligible(control)&&steps<buttons.length+1){
+  control.click();steps++;
+  candidates=buttons.map((b,i)=>({i,r:eligible(b)?b.getBoundingClientRect():null})).filter(x=>x.r);
+  if(candidates.length)break;
+ }
+ if(!candidates.length){
+  // Restore the original page if no enabled choice exists in this direction.
+  while(steps-->0&&eligible(reverse))reverse.click();
+  return rects[index]?index:-1;
+ }
  const edge=dir==='down'?Math.min(...candidates.map(x=>x.r.top)):Math.max(...candidates.map(x=>x.r.bottom));
  const row=candidates.filter(x=>Math.abs((dir==='down'?x.r.top:x.r.bottom)-edge)<8);
  row.sort((a,b)=>Math.abs((a.r.left+a.r.right)/2-cx)-Math.abs((b.r.left+b.r.right)/2-cx)||a.i-b.i);
