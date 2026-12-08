@@ -15,10 +15,13 @@ export class PreviewPadLatch{
   const dir=padDirection(pad);if(dir)current.add('menu:'+dir);
   const changed=this.connected&&context!==this.context;
   if(changed||!dir||!current.has('menu:'+this.menuHeld)){this.menuHeld=null;this.menuRepeatAt=0;}
-  for(const k of this.pending)if(typeof k==='string'&&k.startsWith('menu:')&&!current.has(k))this.pending.delete(k);
+  // Keep a sampled short press until consumed; context transitions clear it.
+  if(dir)for(const k of this.pending)if(typeof k==='string'&&k.startsWith('menu:')&&k!=='menu:'+dir)this.pending.delete(k);
+  // Discard stale edges, but keep a genuinely new press sampled at a context boundary.
+  // A button held from the previous context is still excluded by previous.
   if(changed||!this.connected)this.pending.clear();
   for(const index of current)
-   if(!this.previous.has(index)&&!changed)this.pending.add(index);
+   if(!this.previous.has(index)&&(!changed||this.connected))this.pending.add(index);
   this.previous=current;this.context=context;this.connected=true;
  }
  consume(button){
@@ -26,7 +29,7 @@ export class PreviewPadLatch{
   this.pending.delete(button);return true;
  }
  consumeDirection(){for(const d of ['up','down','left','right'])if(this.consume('menu:'+d))return d;return null;}
- consumeMenuDirection(time){const fresh=this.consumeDirection();if(fresh){this.menuHeld=fresh;this.menuRepeatAt=time+400;return fresh;}
+ consumeMenuDirection(time){const fresh=this.consumeDirection();if(fresh){this.menuHeld=this.previous.has('menu:'+fresh)?fresh:null;this.menuRepeatAt=time+400;return fresh;}
   if(this.menuHeld&&this.previous.has('menu:'+this.menuHeld)&&time>=this.menuRepeatAt){this.menuRepeatAt=time+170;return this.menuHeld;}return null;}
  reset(){this.previous.clear();this.pending.clear();this.context='';this.connected=false;this.menuHeld=null;this.menuRepeatAt=0;}
 }

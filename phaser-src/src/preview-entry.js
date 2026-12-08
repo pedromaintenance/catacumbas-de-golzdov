@@ -62,12 +62,12 @@ export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen}){
  listen(doc.getElementById('entry-back'),'click',home);
  listen(dialog,'cancel',e=>{e.preventDefault();if(!page.hidden)home();});
  listen(dialog,'keydown',e=>{if(e.repeat&&[' ','Enter'].includes(e.key))e.preventDefault();const dir=keyDirection(e.key.toLowerCase());if(dir&&!e.target?.closest('input,textarea,select,[contenteditable]')){e.preventDefault();focusDirection(visibleMenuButtons(dialog),doc.activeElement,dir);}});
- return {get open(){return dialog.open;},show,focus(){home();},pad(latch){
+ return {get open(){return dialog.open;},show,focus(){home();},pad(latch,time){
   if(!dialog.open)return;
   if(latch.consume(1)){if(!page.hidden)home();return;}
-  const buttons=zeroScrollActive(doc)?visibleMenuButtons(dialog,'button:not([disabled])'):[...(page.hidden?menu:page).querySelectorAll('button:not([disabled])')];
+  const buttons=zeroScrollActive(doc)?visibleMenuButtons(dialog):[...(page.hidden?menu:page).querySelectorAll('button:not([disabled])')];
   const i=buttons.indexOf(doc.activeElement);if(!buttons.length)return;
-  const dir=latch.consumeDirection();if(dir){focusDirection(buttons,doc.activeElement,dir);return;}
+  const dir=latch.consumeMenuDirection(time);if(dir){focusDirection(buttons,doc.activeElement,dir);return;}
   if(latch.consume(0)&&i>=0)buttons[i].click();
  },destroy(){close();for(const [el,type,fn] of listeners)el.removeEventListener(type,fn);}};
 }

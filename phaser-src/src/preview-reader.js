@@ -25,7 +25,12 @@ export function createPreviewReader(doc,win=doc.defaultView){
  const dialog=doc.getElementById('reader-dialog'),body=doc.getElementById('reader-body'),title=doc.getElementById('reader-title'),prev=doc.getElementById('reader-prev'),next=doc.getElementById('reader-next'),label=doc.getElementById('reader-page'),closeButton=doc.getElementById('reader-close');
  let content='',pages=[''],index=0,returnFocus=null,frame=0;
  const listeners=[],listen=(el,t,fn)=>{el?.addEventListener(t,fn);listeners.push([el,t,fn]);};
- const paint=()=>{body.textContent=pages[index];prev.disabled=index===0;next.disabled=index===pages.length-1;label.textContent=(index+1)+' / '+pages.length;};
+ const paint=()=>{
+  const focused=doc.activeElement;
+  body.textContent=pages[index];prev.disabled=index===0;next.disabled=index===pages.length-1;label.textContent=(index+1)+' / '+pages.length;
+  if(focused===prev&&prev.disabled)(next.disabled?closeButton:next).focus({preventScroll:true});
+  else if(focused===next&&next.disabled)(prev.disabled?closeButton:prev).focus({preventScroll:true});
+ };
  const paginate=()=>{
   if(!dialog?.open)return;
   const offset=pages.slice(0,index).join('').length;
@@ -36,14 +41,20 @@ export function createPreviewReader(doc,win=doc.defaultView){
  };
  const resize=()=>{if(dialog?.open&&!frame)frame=win.requestAnimationFrame(()=>{frame=0;paginate();});};
  const move=delta=>{index=Math.max(0,Math.min(pages.length-1,index+delta));paint();};
- const close=()=>{if(dialog?.open)dialog.close();};
+ const restoreFocus=()=>{
+  const target=returnFocus;returnFocus=null;
+  if(target?.isConnected&&target.getClientRects().length&&!target.disabled)target.focus({preventScroll:true});
+  else doc.querySelector('#item-options .pad-selected:not(.game-offpage),#ending-choices .pad-selected:not(.game-offpage)')?.focus({preventScroll:true});
+ };
+ const close=()=>{if(dialog?.open){dialog.close();restoreFocus();}};
  const showText=(heading,text,source=null)=>{
   if(!dialog||dialog.open||!zeroScrollActive(doc)||!text)return false;
   returnFocus=source||doc.activeElement;content=String(text);pages=[''];index=0;title.textContent=heading||'Leitura';dialog.showModal();paginate();closeButton.focus({preventScroll:true});return true;
  };
  const show=kind=>{const data=readerSource(doc,kind);return data?showText(data.title,data.text):false;};
  listen(prev,'click',()=>move(-1));listen(next,'click',()=>move(1));listen(closeButton,'click',close);
- listen(dialog,'close',()=>{if(returnFocus?.isConnected&&returnFocus.getClientRects().length)returnFocus.focus({preventScroll:true});else doc.querySelector('#item-options .pad-selected:not(.game-offpage),#ending-choices .pad-selected:not(.game-offpage)')?.focus({preventScroll:true});returnFocus=null;});
+ listen(dialog,'close',()=>{if(!dialog.open&&returnFocus)restoreFocus();});
+ listen(dialog,'cancel',e=>{e.preventDefault();close();});
  listen(dialog,'keydown',e=>{const key=e.key.toLowerCase();if(['arrowleft','arrowup','pageup'].includes(key)){e.preventDefault();move(-1);}else if(['arrowright','arrowdown','pagedown'].includes(key)){e.preventDefault();move(1);}else if(key==='escape'){e.preventDefault();close();}});
  for(const b of doc.querySelectorAll('[data-reader-kind]'))listen(b,'click',()=>show(b.dataset.readerKind));
  listen(doc,'golzdov-read',e=>showText(e.detail?.title,e.detail?.text,e.detail?.source));

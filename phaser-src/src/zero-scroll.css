@@ -113,3 +113,10 @@ html[data-zero-scroll="1"] .game-page-root li{overflow-wrap:anywhere}
 html[data-zero-scroll="1"] .game-page-root .inventory-journal li{list-style-position:inside}
 html[data-zero-scroll="1"] .reader-launch:focus-visible,html[data-zero-scroll="1"] #reader-dialog button:focus-visible{outline:2px solid #f2d3a3;outline-offset:-2px}
 @media(max-height:420px){html[data-zero-scroll="1"] #reader-dialog[open]{width:calc(100% - 8px);height:calc(var(--zero-height,100dvh) - 8px);gap:4px;padding:6px}html[data-zero-scroll="1"] #reader-body{font-size:14px;line-height:1.3;padding:5px}.reader-nav button,#reader-close{min-height:32px;font-size:10px}}
+
+html[data-zero-scroll="1"] :is(.settings-dialog,.item-selection-content,.class-selection-content,.ending-content,.talent-selection-content) :is(button,a,summary,input):focus-visible{outline:2px solid #f5d099;outline-offset:-2px}
+html[data-zero-scroll="1"] .game-page-root summary{cursor:pointer;min-height:32px}
+
+/* Keep the explicit return and page buttons in the viewport. */
+html[data-zero-scroll="1"] :is(#settings-secondary-back,#entry-back,#inventory-resume,#inventory-back,#reader-close){flex:none;min-height:32px}
+html[data-zero-scroll="1"] #settings-secondary-body .details-top{display:none}

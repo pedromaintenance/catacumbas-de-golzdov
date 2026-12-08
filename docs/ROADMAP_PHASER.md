@@ -984,3 +984,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Leitor de texto paginado por altura real, leitura de cena/opção, comparação de relíquias e epílogos com retorno de foco; atalhos Y/L, X/K e B/Esc.
 - [x] Grupos de páginas para registros, diário, crônicas, ajuda e backups, mantendo os elementos de ação originais. Textos simples maiores que a página abrem no leitor.
 - [ ] CI de leitura, foco, save, controle e matriz compacta. Auditoria de todas as opções e conteúdo composto em UI.QA antes da retomada do loot.
+
+## P6G.UI.QA — O Crivo da Interface
+- [x] Auditoria CI anterior: 353 testes, 8/8 viewports e saves intactos; publicação bloqueada por falha intermitente no smoke gamepad.
+- [x] Preservar bordas direcionais amostradas, retirar throttle de exploração dos menus, repetir direção com latch; teste sincroniza com amostragem real e verifica cada vizinho.
+- [ ] Auditoria ampliada de painéis, leitor e gate de publicação; homologação física desktop/mobile/controle. Ver P6G_UI_QA.md.

@@ -850,22 +850,20 @@ export class DungeonScene extends Phaser.Scene{
   this.syncGamepadState(!!gamepad);
   this.padLatch.sample(gamepad,previewInputContext(this));
   if(this.reader?.open){this.reader.pad(this.padLatch);return;}
-  if(this.settings?.open){this.settings.pad(this.padLatch);return;}
-  if(this.entry?.open){this.entry.pad(this.padLatch);return;}
+  if(this.settings?.open){this.settings.pad(this.padLatch,time);return;}
+  if(this.entry?.open){this.entry.pad(this.padLatch,time);return;}
   if(this.classSelectionOpen&&this.entryClassSelection&&this.padLatch.consume(1)){this.entryClassSelection=false;this.classSelectionOpen=false;this.syncClassPicker();this.showEntry();return;}
   if(this.padLatch.consume(9)){this.settings?.show();return;}
   if(!this.classSelectionOpen&&this.padLatch.consume(8)){this.settings?.showInventory('character');return;}
   if(this.classSelectionOpen){
-   if(!gamepad||time-this.lastPadAt<175)return;
+   if(!gamepad)return;
    if((contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))){
     if(this.padLatch.consume(4)){this.cycleContract(-1);this.lastPadAt=time;return;}
     if(this.padLatch.consume(5)){this.cycleContract(1);this.lastPadAt=time;return;}
    }
-   const input=classPickerInput(gamepad);
-   if(!input)return;
-   this.lastPadAt=time;
-   if(input.type==='move'){const dir=this.padLatch.consumeMenuDirection(time);if(dir)this.moveClassPicker(dir);else if(!padDirection(gamepad))this.moveClassPicker(input.delta);}
-   if(input.type==='confirm'&&this.padLatch.consume(0)){
+   const dir=this.padLatch.consumeMenuDirection(time);
+   if(dir){this.moveClassPicker(dir);return;}
+   if(this.padLatch.consume(0)){
     this.waitClassARelease=true;
     if((loadoutsOptIn(location.search)||(contractsOptIn(location.search)||(packOptIn(location.search)||spoilsOptIn(location.search)))))this.chooseClassCard(document.querySelectorAll('[data-preview-class]')[this.classPickerIndex]);
     else this.chooseClass(PREVIEW_CLASS_IDS[this.classPickerIndex]);
@@ -879,7 +877,6 @@ export class DungeonScene extends Phaser.Scene{
   }
   if(this.run.over&&this.padLatch.consume(3)&&this.reader?.show('ending'))return;
   if(this.run.pendingFinalChoice){
-   if(time-this.lastPadAt<175)return;
    const pad=gamepad;
    if(!pad)return;
    const pressed=i=>!!pad.buttons[i]?.pressed,axis=i=>pad.axes[i]||0;
@@ -892,7 +889,6 @@ export class DungeonScene extends Phaser.Scene{
   if(this.itemUI.active()&&!this.run.pendingTalentChoices?.length){
    if(this.padLatch.consume(3)&&this.reader?.show('scene'))return;
    if(this.padLatch.consume(2)&&this.reader?.show('comparison'))return;
-   if(time-this.lastPadAt<175)return;
    const pad=gamepad;
    if(pad&&this.itemUI.pad(pad,this.padLatch,time))this.lastPadAt=time;
    return;
@@ -938,7 +934,7 @@ export class DungeonScene extends Phaser.Scene{
    else this.syncAutoRoute();
    return;
   }
-  if(time-this.lastPadAt<175)return;
+  if(!this.run.pendingTalentChoices?.length&&time-this.lastPadAt<175)return;
   const pad=gamepad;
   if(!pad)return;
   const pressed=i=>!!pad.buttons[i]?.pressed;
