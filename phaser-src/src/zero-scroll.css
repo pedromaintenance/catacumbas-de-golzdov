@@ -120,3 +120,10 @@ html[data-zero-scroll="1"] .game-page-root summary{cursor:pointer;min-height:32p
 /* Keep the explicit return and page buttons in the viewport. */
 html[data-zero-scroll="1"] :is(#settings-secondary-back,#entry-back,#inventory-resume,#inventory-back,#reader-close){flex:none;min-height:32px}
 html[data-zero-scroll="1"] #settings-secondary-body .details-top{display:none}
+
+/* Preparation controls share one row instead of consuming another vertical panel. */
+.expedition-preparation{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch;flex-shrink:0}
+.expedition-preparation .contract-picker{width:100%;min-width:0;margin:0;overflow-wrap:anywhere}
+.expedition-preparation .curse-picker{border-color:#b39acd}
+html[data-zero-scroll="1"] .expedition-preparation{gap:4px}
+html[data-zero-scroll="1"] .expedition-preparation .contract-picker{min-height:0;padding:4px;line-height:1.15}
