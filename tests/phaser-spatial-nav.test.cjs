@@ -20,3 +20,13 @@ test('unequal card sizes do not create fake vertical or horizontal neighbors',as
 test('menu movement repeats only after initial delay and never leaks through a context switch',async()=>{const {PreviewPadLatch}=await import('../phaser-src/src/preview-pad-latch.js');const p=new PreviewPadLatch(),pad={connected:true,buttons:Array.from({length:17},(_,i)=>({pressed:i===13}))};p.sample(pad,'item');assert.equal(p.consumeMenuDirection(0),'down');assert.equal(p.consumeMenuDirection(200),null);assert.equal(p.consumeMenuDirection(400),'down');assert.equal(p.consumeMenuDirection(500),null);p.sample(pad,'settings');assert.equal(p.consumeMenuDirection(1000),null);});
 
 test('a sampled short tap is retained until menu consumption even after release',async()=>{const {PreviewPadLatch}=await import('../phaser-src/src/preview-pad-latch.js');const p=new PreviewPadLatch(),pad=(i)=>({connected:true,buttons:Array.from({length:17},(_,j)=>({pressed:j===i}))});p.sample(pad(13),'item');p.sample(pad(-1),'item');assert.equal(p.consumeMenuDirection(700),'down');assert.equal(p.consumeMenuDirection(1200),null);p.sample(pad(12),'item');p.sample(pad(-1),'settings');assert.equal(p.consumeMenuDirection(1300),null);});
+
+test('fresh Y after closing reader is retained on the first item frame; held buttons and stale edges are not',async()=>{
+ const {PreviewPadLatch}=await import('../phaser-src/src/preview-pad-latch.js');
+ const p=new PreviewPadLatch(),pad=(...ids)=>({connected:true,buttons:Array.from({length:17},(_,i)=>({pressed:ids.includes(i)}))});
+ p.sample(pad(1,4),'reader');assert.equal(p.consume(1),true);
+ p.sample(pad(3,1),'item');assert.equal(p.consume(3),true);assert.equal(p.consume(1),false);assert.equal(p.consume(4),false);
+ p.sample(pad(3),'reader');assert.equal(p.consume(3),false);
+ p.sample(pad(),'reader');p.sample(pad(1),'reader');assert.equal(p.consume(1),true);
+ p.sample(pad(1),'item');assert.equal(p.consume(1),false);
+});
