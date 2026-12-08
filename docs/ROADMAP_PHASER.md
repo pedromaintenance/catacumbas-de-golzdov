@@ -1032,7 +1032,9 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 
 ## P6G.4.1 — As Maldições de Golzdov: O Preço da Descida (piloto isolado)
 - [x] #93 e #94 CI integral aprovado; primeira revisão #95 aprovada (47955588745), revisão acumulada 47957940464 ainda em Chromium na consulta. Não modificar a base #95 neste incremento.
-- [x] Três restrições voluntárias da recuperação ao descer: `curse=marrow-fast` (0 PV/3 foco), `curse=silent-light` (5 PV/0 foco), `curse=bone-pilgrimage` (0/0). Exigem `authored=18` e nova expedição; uma única maldição escolhida via URL, informada na seleção de classe e diário, persistente no save/backup. Sem seleção por menu neste piloto.
-- [x] Sem maldição, recuperação original 5 PV/3 foco. Não altera inimigos, loot, mapa, RNG, custo de turno, mercado ou recuperação por outros meios. Sem recompensa de poder e sem mudança nas Crônicas.
+- [x] Três restrições voluntárias da recuperação ao descer: `curse=marrow-fast` (0 PV/6 foco), `curse=silent-light` (5 PV/0 foco), `curse=bone-pilgrimage` (0/0). Exigem `authored=18` e nova expedição; uma única maldição escolhida via URL, informada na seleção de classe e diário, persistente no save/backup. Sem seleção por menu neste piloto.
+- [x] Sem maldição, recuperação original 5 PV/6 foco (3 no núcleo + 3 na camada preview). Não altera inimigos, loot, mapa, RNG, custo de turno, mercado ou recuperação por outros meios. Sem recompensa de poder e sem mudança nas Crônicas.
 - [x] Testes escritos de 90 mapas iniciais, 36 descidas reais em fixtures e compatibilidade de backup.
 - [ ] CI, smoke de interface, playtest e balanceamento; integrar somente após aprovação completa da cadeia #95 e homologação. Sem publicação. Seletor acessível e registro nas Crônicas ficam para incremento posterior.
+
+- Correção CI 47959829033: teste de descida revelou os 3 pontos de foco adicionais do gerador clássico. Preservar recuperação total normal de até 6; maldição usa foco anterior à geração para aplicar o total prometido. Sem alterações no núcleo clássico. Revalidação obrigatória.
