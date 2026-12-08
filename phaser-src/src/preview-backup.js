@@ -35,7 +35,7 @@ function strictRun(r){
  const t=id=>typeof id==='string'&&!!talentById(id,p.classId);
  if(!arr(p.talents,3,t)||!arr(p.upgrades,200,t)||!arr(p.relics,11,relic)||new Set(p.relics).size!==p.relics.length||!obj(p.relicState)||!integer(p.relicState.echo)||!integer(p.relicState.ward)||!integer(p.relicState.fangTurn,-1))fail('Talentos ou relíquias inválidos.');
  if(!arr(r.enemies,1225,e=>obj(e)&&walk(e)&&integer(e.id,1)&&Object.hasOwn(ENEMIES,e.type)&&['maxhp','atk','def','stun','root','cd'].every(k=>integer(e[k]))&&integer(e.hp,-1000000)&&e.hp<=e.maxhp&&['smolder','exposed'].every(k=>optional(e[k],integer)))||new Set(r.enemies.map(e=>e.id)).size!==r.enemies.length)fail('Criaturas inválidas.');
- if(!arr(r.items,1225,e=>walk(e)&&['coins','potion','mana','heal','relic','weapon','armor','trap','spoil'].includes(e.kind)&&integer(e.value)))fail('Itens inválidos.');
+ if(!arr(r.items,1225,e=>walk(e)&&['coins','potion','mana','heal','relic','weapon','armor','trap','spoil','mission'].includes(e.kind)&&integer(e.value)))fail('Itens inválidos.');
  if(!arr(r.rooms,1225,q=>point(q)&&integer(q.w,1,35)&&integer(q.h,1,35)&&q.x+q.w<=35&&q.y+q.h<=35&&point({x:q.cx,y:q.cy}))||!arr(r.visitedRooms,1225,i=>integer(i,0,1224)))fail('Salas inválidas.');
  if(!optional(r.livingRoomsVersion,v=>v===1)||r.rooms.some(q=>!optional(q.authored,v=>AUTHORED_IDS.includes(v)))||r.rooms.filter(q=>q.authored).length>1)fail('Versão ou sala autoral inválida.');
  if(!arr(r.previewLog,7,v=>str(v,2000))||!Array.isArray(r.logs)||r.logs.length>70)fail('Diário inválido.');
@@ -53,7 +53,7 @@ function strictHistory(h){
 }
 function migrateRun(run,classic=false){
  if(!obj(run)||run.schemaVersion!==2||(!classic&&run.previewVersion!==1))fail('Versão de expedição incompatível.');
- if(classic&&(run.spoilLootVersion!==undefined||run.items?.some?.(i=>i?.kind==='spoil')))fail('Espólios experimentais não pertencem a um save clássico.');
+ if(classic&&(run.spoilLootVersion!==undefined||run.missionItemVersion!==undefined||run.missionItemFloor!==undefined||run.items?.some?.(i=>['spoil','mission'].includes(i?.kind))))fail('Espólios experimentais não pertencem a um save clássico.');
  if(classic&&(run.over||run.hero?.hp<=0))fail('O arquivo clássico deve conter uma expedição em andamento.');
  const r=JSON.parse(JSON.stringify(run));
  if(classic){
