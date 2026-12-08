@@ -1,3 +1,4 @@
+import {validCurseState} from './preview-curses.js';
 import {validMissionItems} from './preview-mission-items.js';
 import {validSpoilLoot} from './preview-spoil-loot.js';
 /* P2B — saves de preview isolados, nunca ler/gravar as chaves do legado. */
@@ -25,7 +26,7 @@ export function validatePreviewRun(run){
   Array.isArray(run.enemies)&&Array.isArray(run.items)&&Array.isArray(run.rooms)&&
   run.hero&&Number.isInteger(run.hero.x)&&Number.isInteger(run.hero.y)&&
   Number.isInteger(run.rngState)&&run.rngState>=0&&
-  !Number.isNaN(run.hero.hp)&&validRoomEventState(run)&&validTacticsState(run)&&validEliteState(run)&&validGuardianState(run)&&validDirectorState(run)&&validNarrativeState(run)&&validMemoryState(run)&&validVoiceState(run)&&validPoliticsState(run)&&validScribeState(run)&&validEndingsState(run)&&validLegacyState(run)&&validLoadoutState(run)&&validContractState(run)&&validPackState(run)&&validSpoilLoot(run)&&validMissionItems(run));
+  !Number.isNaN(run.hero.hp)&&validRoomEventState(run)&&validTacticsState(run)&&validEliteState(run)&&validGuardianState(run)&&validDirectorState(run)&&validNarrativeState(run)&&validMemoryState(run)&&validVoiceState(run)&&validPoliticsState(run)&&validScribeState(run)&&validEndingsState(run)&&validLegacyState(run)&&validLoadoutState(run)&&validContractState(run)&&validPackState(run)&&validSpoilLoot(run)&&validMissionItems(run)&&validCurseState(run));
 }
 export function loadPreview(storage){
  try{const raw=storage?.getItem(PREVIEW_SAVE_KEY);if(!raw)return null;
