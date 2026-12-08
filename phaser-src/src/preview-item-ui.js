@@ -1,5 +1,5 @@
 import {keyDirection,spatialIndex} from './preview-spatial-nav.js';
-import {SPOILS,spoilsById,spoilsEnabled,ownsSpoil} from './preview-spoils.js';
+import {SPOILS,spoilsById,spoilsEnabled,ownsSpoil,spoilRarityName} from './preview-spoils.js';
 /* P3B.1 — interface de escolhas para item/relicário/altar/escada.
  * DOM é somente um adaptador: escolhas e transações acontecem no previewAction.
  */
@@ -80,8 +80,8 @@ export class PreviewItemUI{
       (g.id==='relic'&&Array.isArray(run.shopOffers)&&
        !run.shopOffers.some(id=>!hero.relics.includes(id))?' (Estoque esgotado.)':'')
     })),
-    ...(spoilsEnabled(hero)?SPOILS.map(d=>({type:'SHOP_BUY',id:d.id,title:d.name+' · ◈ '+d.cost,desc:d.desc+' · 1 espaço'+(ownsSpoil(hero,d.id)?' · Já possui.':!packCanGain(hero)?' · Mochila cheia.':''),available:!ownsSpoil(hero,d.id)&&packCanGain(hero)&&hero.coins>=d.cost})):[]),
-    ...(spoilsEnabled(hero)?hero.spoils.carried.map(id=>{const d=spoilsById(id);return {type:'SHOP_SELL',id,title:'VENDER '+d.name+' · ◈ +'+spoilSalePrice(id),desc:'Venda imediata; libera 1 espaço. Recomprar custa ◈ '+d.cost+'.'};}):[]),
+    ...(spoilsEnabled(hero)?SPOILS.map(d=>({type:'SHOP_BUY',id:d.id,title:d.name+' · ◈ '+d.cost,desc:(run.spoilLootVersion===2?spoilRarityName(d.id)+' · ':'')+d.desc+' · 1 espaço'+(ownsSpoil(hero,d.id)?' · Já possui.':!packCanGain(hero)?' · Mochila cheia.':''),available:!ownsSpoil(hero,d.id)&&packCanGain(hero)&&hero.coins>=d.cost})):[]),
+    ...(spoilsEnabled(hero)?hero.spoils.carried.map(id=>{const d=spoilsById(id);return {type:'SHOP_SELL',id,title:'VENDER '+d.name+' · ◈ +'+spoilSalePrice(id),desc:(run.spoilLootVersion===2?spoilRarityName(id)+' · ':'')+'Venda imediata; libera 1 espaço. Recomprar custa ◈ '+d.cost+'.'};}):[]),
     {type:'SHOP_CLOSE',title:'← VOLTAR À ESCADA',
      desc:'Sair do mercador sem gastar outro turno.'}
    ];
