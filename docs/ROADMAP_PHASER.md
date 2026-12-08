@@ -1057,3 +1057,13 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Derivação de dados existentes, sem novos contadores no motor; arquivo permanente limitado a oito IDs, sem duplicatas, mesmo após evicção das 20 crônicas recentes. Painel por categoria com requisitos, integração Zero Scroll e validação de backup. Nenhum bônus ou alteração de combate, economia, RNG ou save de expedição. Sem atribuição retroativa a registros antigos.
 - [x] Testes escritos de fronteiras, terminalidade, duplicação, evicção, backup inválido e falha de armazenamento; fixtures sintéticas não equivalem a partidas naturais.
 - [ ] CI, smoke dedicado do painel e calibração dos limiares em playtest. Base #96 ainda em Chromium e #97 na fila na consulta. Candidata separada, sem merge/publicação; consolidar os feitos antes de P6G.6.
+
+## P6G.5.QA — O Panteão dos Mortos / release contínua
+- [x] Integração da cadeia até #95 na main pelo #99 (105 commits); CI da candidata aprovado. Publicação #47964351008 acionada, não confundida com deploy confirmado.
+- [x] Perfil completo na entrada pública `/phaser/`: authored=18, ui=1, spoilsLoot=2, missionItems=1, mobileLaunch=1. Parâmetros explícitos e modos históricos preservados; nenhuma migração automática de save.
+- [x] Build-info.json identifica release, SHA de origem, hash e cache. Publicação usa o artefato do próprio gate aprovado em vez de recompilar uma main possivelmente diferente. Push não forçado; revisão obsoleta bloqueada.
+- [x] Testes escritos de perfil público, idempotência, compatibilidade e isolamento de save; verificação da identidade no build. #96–98 ainda em validação no início deste ciclo.
+- [ ] Confirmar publicação e validar o endereço público antes de fechar o ciclo. Verificar conquistas na interface e persistência em dispositivos reais. Não acumular novas fases enquanto a entrega estiver bloqueada.
+
+## Próximo: P6G.6.1 — Os Ciclos do Osso
+- [ ] Após publicação confirmada de P6G.5.QA: seletor de nova expedição com seed explícita ou nova seed, histórico e desafio voluntário, sem substituir save existente antes de confirmação. Testar reprodutibilidade, reinício, offline e controles; publicar e verificar a versão antes de avançar.
