@@ -31,6 +31,7 @@ export function renderContextualPack(doc,root,data,artEnabled,onDiscard,onSpoil)
    const drop=button(inspect,'Descartar item',()=>{if(drop.dataset.confirm==='true'){onDiscard(d.id);return;}drop.dataset.confirm='true';drop.textContent='CONFIRMAR DESCARTE';},'context-drop');drop.dataset.packDiscard=d.id;
   }else if(d.id&&!data.canDiscard)inspect.append(make(doc,'p','Consulta: ações indisponíveis durante uma escolha.'));
   button(inspect,'VOLTAR AOS SLOTS',()=>{wrap.dataset.inspecting='0';grid.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});},'context-back');
+  if(!inspect.contains(doc.activeElement)&&!bag.getClientRects().length)inspect.querySelector('button:not([disabled])')?.focus({preventScroll:true});
  }
  for(const [i,g] of gearItems.entries()){
   const b=button(gear,g.name,()=>show(g,'gear-'+i),'context-gear-item');b.dataset.inspectKey='gear-'+i;

@@ -94,6 +94,6 @@ export function initZeroScroll(win=window,doc=document){
  listen(doc,'focusin',focus);listen(win,'resize',resize);listen(win.visualViewport,'resize',resize);listen(doc,'fullscreenchange',resize);resize();
  return {destroy(){dead=true;mo.disconnect();if(frame)win.cancelAnimationFrame(frame);for(const [el,t,f] of listeners)el?.removeEventListener(t,f);for(const s of states.values()){s.bar.remove();s.el.classList.remove('game-page-root');s.nodes.forEach(n=>n.classList.remove('game-offpage'));}for(const n of doc.querySelectorAll('[data-game-page-group]'))delete n.dataset.gamePageGroup;delete root.dataset.zeroScroll;}};
 }
-export function visibleMenuButtons(scope,selector='button:not([disabled]),a[href]'){
- return [...scope.querySelectorAll(selector)].filter(b=>b.getClientRects().length>0);
+export function visibleMenuButtons(scope,selector='button:not([disabled]),a[href],summary,input[type=file]:not([disabled])'){
+ return [...scope.querySelectorAll(selector)].filter(b=>b.getClientRects().length>0&&b.getAttribute('aria-disabled')!=='true');
 }
