@@ -2,16 +2,16 @@
  * Gerado com assets da build. Não administra o cache do Golzdov clássico.
  */
 const PREFIX='golzdov-phaser-offline-';
-const CACHE=PREFIX+'8818d8d5279b';
+const CACHE=PREFIX+'de80eb6736ea';
 const PRECACHE=[
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./assets/RexHudScene-C-hj0f3c.js",
-  "./assets/index-D-7wCn0R.css",
-  "./assets/index-DrpRwbSu.js",
+  "./assets/RexHudScene-BAWPIKue.js",
+  "./assets/index-CEBb4g6i.css",
+  "./assets/index-DGhSKkd4.js",
   "./assets/alegreya-latin-400-italic-BXpar-rJ.woff2",
   "./assets/alegreya-latin-400-normal-BLlBRtDv.woff2",
   "./assets/alegreya-latin-700-normal-Vpz_43wJ.woff2",
@@ -37,13 +37,14 @@ const PRECACHE=[
   "./art/scribe.json",
   "./art/scribe.png",
   "./art/vigia.json",
-  "./art/vigia.png"
+  "./art/vigia.png",
+  "./inkjs-license.txt"
 ];
 
 self.addEventListener('install',event=>{
   // Falha na instalação caso um asset obrigatório não seja armazenado.
-  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(PRECACHE))
-    .then(()=>self.skipWaiting()));
+  // Updates wait until clients of the previous build close; never force activation.
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(PRECACHE)));
 });
 
 self.addEventListener('activate',event=>{
@@ -67,14 +68,11 @@ self.addEventListener('fetch',event=>{
     const index=new URL('./index.html',scope).pathname;
     if(url.pathname!==home&&url.pathname!==index)return;
     event.respondWith((async()=>{
-      // Online: versão nova na rede. Offline: HTML desta build atômica.
-      // Não substituir o HTML em cache antes de instalar todos os assets novos.
-      try{return await fetch(request);}
-      catch(_){
-        const cache=await caches.open(CACHE);
-        return await cache.match(new URL('./index.html',scope))||
-          new Response('A prévia ainda precisa ser carregada online.',{status:503});
-      }
+      // HTML and hashed assets always belong to the active build, online or offline.
+      const cache=await caches.open(CACHE);
+      const found=await cache.match(new URL('./index.html',scope));
+      if(found)return found;
+      try{return await fetch(request);}catch(_){return new Response('A prévia ainda precisa ser carregada online.',{status:503});}
     })());
     return;
   }
