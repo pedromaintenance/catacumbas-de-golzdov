@@ -1,4 +1,4 @@
-import {keyDirection,spatialIndex} from './preview-spatial-nav.js';
+import {keyDirection,spatialIndex,eligible} from './preview-spatial-nav.js';
 import {SPOILS,spoilsById,spoilsEnabled,ownsSpoil,spoilRarityName} from './preview-spoils.js';
 /* P3B.1 — interface de escolhas para item/relicário/altar/escada.
  * DOM é somente um adaptador: escolhas e transações acontecem no previewAction.
@@ -186,10 +186,19 @@ export class PreviewItemUI{
   this.cache='';if(!['RELIC_TOGGLE','RELIC_POTION_REMOVE','RELIC_POTION_KEEP','RELIC_CARGO_TOGGLE'].includes(item.type))this.selection=0;
   this.scene.perform({type:item.type,id:item.id});
  }
+ confirmVisible(index){
+  if(document.documentElement.dataset.zeroScroll==='1'&&!eligible(this.list?.children[index])){
+   // An explicit second confirmation is required after recovering focus.
+   const visible=[...(this.list?.children||[])].findIndex(eligible);
+   if(visible>=0){this.selection=visible;this.highlight();this.list.children[visible].focus({preventScroll:true});}
+   return;
+  }
+  this.choose(index);
+ }
  key(key){
-  if(/^[1-9]$/.test(key)){this.choose(Number(key)-1);return;}
+  if(/^[1-9]$/.test(key)){this.confirmVisible(Number(key)-1);return;}
   const dir=keyDirection(key);if(dir)this.move(dir);
-  if(key==='enter'||key===' ')this.choose(this.selection);
+  if(key==='enter'||key===' ')this.confirmVisible(this.selection);
   if(key==='escape'){
    const back=this.items.findIndex(item=>item.type==='RELIC_BACK');if(back>=0){this.choose(back);return;}
    const i=this.items.findIndex(item=>item.type==='RELIC_SKIP'||item.type==='SHOP_CLOSE'||item.type==='STAIRS_CANCEL'||item.type==='ROOM_EVENT_SKIP');
@@ -203,7 +212,7 @@ export class PreviewItemUI{
    const back=previewBackChoiceIndex(this.items);
    if(back<0)return false;
    this.choose(back);
-  }else if(latch.consume(0))this.choose(this.selection);
+  }else if(latch.consume(0))this.confirmVisible(this.selection);
   else return false;
   return true;
  }
