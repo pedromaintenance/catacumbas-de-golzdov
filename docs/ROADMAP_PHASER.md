@@ -1019,3 +1019,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Identidades estáveis por ação e item nos cartões; nenhum ajuste de preços/atributos. Teste integrado escrito para 60 expedições controladas (300 estratos), coleta, revenda, recompra, capacidade, vestígios, save/backup e descida. Relatório separa receita de teste e não representa taxa de vitória nem economia de campanha natural.
 - [x] Smoke Chromium escrito para três viewports: revenda com mochila cheia, paginação, persistência offline, recompra e RNG/turno preservados. Integração ao gate CI e arquivo de evidências.
 - [ ] Aprovação integral da cadeia #91–94 e da nova candidata; playtest real da economia, controle físico e publicação separada. Não avançar para P6G.4 até consolidar resultados.
+
+### P6G.QA — reforço de navegação comercial
+- [x] CI #91 (47953537872) e #92 (47954163437) concluídos com sucesso. #93–95 ainda sem aprovação confirmada nesta consulta.
+- [x] Navegação espacial vertical pula páginas contendo apenas opções desabilitadas e restaura a página de origem quando não há destino elegível. Confirmação de item oculto em Zero Scroll apenas recupera foco; exige confirmação posterior explícita, não executa compra/venda oculta. Dois testes de regressão escritos.
+- [ ] Revalidar gate completo do PR #95 após correção. Sem mudança econômica, sem merge/publicação; acesso ao repositório pelo conector, execução local completa indisponível.
