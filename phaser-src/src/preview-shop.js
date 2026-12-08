@@ -35,3 +35,14 @@ export function buyPreviewShopGood(run,id){
  p.coins-=good.cost;
  return {status:'shop-bought',good};
 }
+
+// P6G.3c pilot: only carried catalog items; no buyback profit or legacy changes.
+export const spoilSalePrice=id=>{const d=spoilsById(id);return d?Math.floor(d.cost/2):0;};
+export function sellPreviewSpoil(run,id){
+ const p=run?.hero,d=spoilsById(id);
+ if(!run?.pendingShop||run.pendingRelicOffer||run.pendingShrineChoice||run.pendingRoomEvent||run.pendingTalentChoices?.length||run.over||!spoilsEnabled(p)||!d||!p.spoils.carried.includes(id))return {status:'invalid-shop-sale'};
+ const price=spoilSalePrice(id);
+ if(!Number.isSafeInteger(p.coins)||!Number.isSafeInteger(p.coins+price))return {status:'invalid-shop-sale'};
+ p.spoils.carried.splice(p.spoils.carried.indexOf(id),1);p.coins+=price;
+ return {status:'shop-sold',good:d,price};
+}

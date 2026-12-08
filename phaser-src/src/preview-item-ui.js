@@ -6,7 +6,7 @@ import {SPOILS,spoilsById,spoilsEnabled,ownsSpoil} from './preview-spoils.js';
 import {activeRoomEvent,roomEventChoices} from './preview-room-events.js';
 import {purificationChoice} from './preview-politics.js';
 import {availablePreviewRelics,relicById,relicComparison} from './preview-relics.js';
-import {PREVIEW_SHOP_GOODS} from './preview-shop.js';
+import {PREVIEW_SHOP_GOODS,spoilSalePrice} from './preview-shop.js';
 import {packEnabled,packOccupied,packCapacity,packCanGain,packCanFitRelic} from './preview-pack.js';
 import {previewBackChoiceIndex} from './preview-pad-latch.js';
 import {setBoneLabel,itemBoneIcon} from './preview-bone-icons.js';
@@ -81,6 +81,7 @@ export class PreviewItemUI{
        !run.shopOffers.some(id=>!hero.relics.includes(id))?' (Estoque esgotado.)':'')
     })),
     ...(spoilsEnabled(hero)?SPOILS.map(d=>({type:'SHOP_BUY',id:d.id,title:d.name+' · ◈ '+d.cost,desc:d.desc+' · 1 espaço'+(ownsSpoil(hero,d.id)?' · Já possui.':!packCanGain(hero)?' · Mochila cheia.':''),available:!ownsSpoil(hero,d.id)&&packCanGain(hero)&&hero.coins>=d.cost})):[]),
+    ...(spoilsEnabled(hero)?hero.spoils.carried.map(id=>{const d=spoilsById(id);return {type:'SHOP_SELL',id,title:'VENDER '+d.name+' · ◈ +'+spoilSalePrice(id),desc:'Venda imediata; libera 1 espaço. Recomprar custa ◈ '+d.cost+'.'};}):[]),
     {type:'SHOP_CLOSE',title:'← VOLTAR À ESCADA',
      desc:'Sair do mercador sem gastar outro turno.'}
    ];
@@ -156,7 +157,7 @@ export class PreviewItemUI{
    }
    button.append(strong,summary,number);this.list.append(button);
   }
-  if(encounter||pending)this.selection=Math.max(0,items.findIndex(item=>item.available!==false));
+  if(encounter||pending||(run.pendingShop&&spoilsEnabled(run.hero)))this.selection=Math.max(0,items.findIndex(item=>item.available!==false));
   if(pending?.selection&&previous&&['RELIC_TOGGLE','RELIC_POTION_REMOVE','RELIC_POTION_KEEP','RELIC_CARGO_TOGGLE'].includes(previous.type)){const i=items.findIndex(x=>x.type===previous.type&&x.id===previous.id&&x.available!==false);if(i>=0)this.selection=i;}
   this.highlight();
   this.list.children[this.selection]?.focus({preventScroll:true});
