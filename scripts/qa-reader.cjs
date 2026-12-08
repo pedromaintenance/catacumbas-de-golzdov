@@ -18,7 +18,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await c.addInitScript(({key,value})=>{
    if(!localStorage.getItem(key))localStorage.setItem(key,value);
    const pad={connected:true,id:'QA Xbox',index:0,mapping:'standard',axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
-   Object.defineProperty(navigator,'getGamepads',{value:()=>[pad]});window.__qaPad=pad;
+   window.__qaSamples=0;Object.defineProperty(navigator,'getGamepads',{value:()=>{window.__qaSamples++;return [pad];}});window.__qaPad=pad;
   },{key,value:JSON.stringify(fixture)});
   await p.goto('http://127.0.0.1:4173/?authored=18&ui=1&mobileLaunch=1&entry=skip&renderer=canvas');
   await p.waitForSelector('#item-selection:not(.hidden)');await p.waitForSelector('#item-options button.pad-selected');
@@ -41,10 +41,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   const long=('O Nome permanece. 光 根 夢 本. A verdade não pertence à Corte.\n\n').repeat(45);
   await p.evaluate(text=>document.getElementById('item-desc').textContent=text,long);
   const expected=await p.evaluate(()=>{const n=document.querySelector('#item-options .pad-selected');return [document.getElementById('item-desc').textContent,n?'OPÇÃO SELECIONADA\n'+[...n.children].map(x=>x.textContent).join('\n'):''].filter(Boolean).join('\n\n');});
-  const press=async i=>{await p.evaluate(i=>{window.__qaPad.buttons[i]={pressed:true,value:1};},i);await p.waitForTimeout(230);await p.evaluate(i=>{window.__qaPad.buttons[i]={pressed:false,value:0};},i);await p.waitForTimeout(230);};
-  await press(3);await p.waitForSelector('#reader-dialog[open]');
+  const press=async(i,expected)=>{
+  const before=await p.evaluate(i=>{const n=window.__qaSamples;window.__qaPad.buttons[i]={pressed:true,value:1};return n;},i);
+  await p.waitForFunction(n=>window.__qaSamples>n,before);
+  if(expected)await expected();
+  const released=await p.evaluate(i=>{const n=window.__qaSamples;window.__qaPad.buttons[i]={pressed:false,value:0};return n;},i);
+  await p.waitForFunction(n=>window.__qaSamples>n,released);
+ };
+  await press(3,()=>p.waitForSelector('#reader-dialog[open]'));
   const count=await readPages(expected);assert.ok(count>1);
-  await press(1);await p.waitForSelector('#reader-dialog:not([open])',{state:'attached'});
+  await press(1,()=>p.waitForSelector('#reader-dialog:not([open])',{state:'attached'}));
   assert.equal(await save(),before);assert.equal(await p.locator('#item-options .pad-selected').count(),1);
   assert.deepEqual(errors,[]);results.push({width,height,pages:count,saveUnchanged:true});console.log('READER_VIEWPORT_OK',width,height,count);
   await c.close();

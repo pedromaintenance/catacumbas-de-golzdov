@@ -43,6 +43,8 @@ export function initZeroScroll(win=window,doc=document){
   for(const n of s.nodes)n.classList.toggle('game-offpage',!active.has(n));
   s.label.textContent=(s.page+1)+' / '+s.pages.length;
   s.prev.disabled=s.page===0;s.next.disabled=s.page>=s.pages.length-1;
+  if(doc.activeElement===s.prev&&s.prev.disabled&&!s.next.disabled)s.next.focus({preventScroll:true});
+  else if(doc.activeElement===s.next&&s.next.disabled&&!s.prev.disabled)s.prev.focus({preventScroll:true});
   s.bar.hidden=s.pages.length<=1;s.el.scrollTop=0;s.el.scrollLeft=0;
  }
  function refresh(){
@@ -94,6 +96,6 @@ export function initZeroScroll(win=window,doc=document){
  listen(doc,'focusin',focus);listen(win,'resize',resize);listen(win.visualViewport,'resize',resize);listen(doc,'fullscreenchange',resize);resize();
  return {destroy(){dead=true;mo.disconnect();if(frame)win.cancelAnimationFrame(frame);for(const [el,t,f] of listeners)el?.removeEventListener(t,f);for(const s of states.values()){s.bar.remove();s.el.classList.remove('game-page-root');s.nodes.forEach(n=>n.classList.remove('game-offpage'));}for(const n of doc.querySelectorAll('[data-game-page-group]'))delete n.dataset.gamePageGroup;delete root.dataset.zeroScroll;}};
 }
-export function visibleMenuButtons(scope,selector='button:not([disabled]),a[href]'){
- return [...scope.querySelectorAll(selector)].filter(b=>b.getClientRects().length>0);
+export function visibleMenuButtons(scope,selector='button:not([disabled]),a[href],summary,input[type=file]:not([disabled])'){
+ return [...scope.querySelectorAll(selector)].filter(b=>b.getClientRects().length>0&&b.getAttribute('aria-disabled')!=='true');
 }

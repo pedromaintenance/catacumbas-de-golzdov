@@ -71,7 +71,7 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
  listen(yes,'click',()=>{if(!dialog.open||confirm.hidden)return;close();onRestart();});
  listen(manual,'click',()=>{destination=doc.querySelector('.game-manual');if(destination)destination.open=true;if(mobile()){showSecondary(destination,'Ajuda e controles');destination=null;}else close();});
  listen(panels,'click',()=>{destination=doc.getElementById('expedition-details');if(mobile()){showSecondary(destination,'Crônicas e sinais');destination=null;}else close();});
- const pad=(latch)=>{
+ const pad=(latch,time)=>{
   if(!dialog.open)return;
   if(latch.consume(9)){close();return;}
   const inInventory=inventory&&!inventory.hidden;
@@ -81,7 +81,7 @@ export function initPreviewSettings(doc,{onOpen=()=>{},onRestart=()=>{},onFxChan
   const buttons=zeroScrollActive(doc)?visibleMenuButtons(dialog):[...(inInventory?inventory:secondary&&!secondary.hidden?secondary:confirm.hidden?menu:confirm).querySelectorAll('button:not([disabled]),a[href]')];
   if(!buttons.length)return;
   const i=buttons.indexOf(doc.activeElement);
-  const dir=latch.consumeDirection();if(dir){focusDirection(buttons,doc.activeElement,dir);return;}
+  const dir=latch.consumeMenuDirection(time);if(dir){focusDirection(buttons,doc.activeElement,dir);return;}
   if(latch.consume(0)&&i>=0)buttons[i].click();
  };
  return {get open(){return dialog.open;},show,showInventory,close,pad,destroy(){close();for(const [el,type,fn] of listeners)el.removeEventListener(type,fn);}};
