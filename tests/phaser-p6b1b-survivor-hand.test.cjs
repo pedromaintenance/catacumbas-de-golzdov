@@ -12,7 +12,7 @@ test('P6B.1b: reiniciar somente por configurações ou encerramento, confirmaç�
  assert.match(html,/id="ending-restart"/);
  const scene=read('phaser-src/src/scenes/DungeonScene.js');
  assert.match(scene,/if\(this.settings\?\.open\)return null;/);
- assert.match(scene,/if\(this.settings\?\.open\)\{this.settings.pad\(this.padLatch\);return;\}/);
+ assert.match(scene,/if\(this.settings\?\.open\)\{this.settings.pad\(this.padLatch,time\);return;\}/);
 });
 test('P6B.1b: contexto de pausa bloqueia borda de A antes de retornar à exploração',async()=>{
  const {PreviewPadLatch,previewInputContext}=await import('../phaser-src/src/preview-pad-latch.js');

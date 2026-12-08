@@ -3,3 +3,5 @@ Base aabf5a5 (PR89). Evidência anterior: CI 47948586035 e publicação 47948647
 Inclui summaries/arquivo no conjunto de foco, e foco ao entrar no inspetor compacto. Sem alteração do motor, schema ou storage. A publicação anterior não ocorreu; versão pública ca0fa7d permanece. Gate novo deve aprovar viewport, gamepad, leitor, auditoria ampliada. Não é homologação física nem autorização para merge.
 
 Gate adicional: desktop 1366×768 e compactos 640×280/360×640; percorre páginas e verifica 11 controles de configurações e 6 de backup (inclusive indisponíveis), abre crônicas/ajuda e retorna ao jogo sem alteração do save. Sem clicar em operação de backup/reinício destrutiva. Foco do pager retorna ao botão habilitado quando chega ao limite. Teste pendente; auditoria de todos os textos compostos, gamepad físico e acessibilidade assistiva permanece aberta.
+
+Primeiro CI 47950995400: 354 testes, 352 aprovados, duas falhas em asserções de código legadas (throttle da classe, assinatura de settings.pad). Atualizadas para exigir latch direcional e envio do relógio; testes de confirmação única continuam intactos. Revalidação obrigatória.
