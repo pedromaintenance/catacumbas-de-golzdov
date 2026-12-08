@@ -1,4 +1,4 @@
-import {curseOptIn,curseById,cycleCurse} from '../preview-curses.js';
+import {curseOptIn,curseById,cycleCurse,curseChronicle} from '../preview-curses.js';
 import {missionItemsOptIn} from '../preview-mission-items.js';
 import {spoilLootMode} from '../preview-spoil-loot.js';
 import {createPreviewReader} from '../preview-reader.js';
@@ -759,7 +759,7 @@ export class DungeonScene extends Phaser.Scene{
   // Evita reconstruir a lista em cada turno com o painel fechado.
   if(body.classList.contains('hidden'))return;
   const showLegacy=this.run?.legacyVersion===1||legacyOptIn(location.search)||!!meta.legacy;
-  const fingerprint=JSON.stringify([meta.records,showLegacy?legacyProjection(meta):null,meta.contractCompletions]);
+  const fingerprint=JSON.stringify([meta.records,showLegacy?legacyProjection(meta):null,meta.contractCompletions,meta.curseCompletions,spoilsOptIn(location.search),!!this.run?.curseVersion]);
   if(list.dataset.recordsHash===fingerprint)return;
   list.dataset.recordsHash=fingerprint;
   list.replaceChildren();
@@ -780,6 +780,12 @@ export class DungeonScene extends Phaser.Scene{
     for(const c of CONTRACTS){const p=document.createElement('p');p.textContent=(done.includes(c.id)?'CUMPRIDO · ':'NÃO CUMPRIDO · ')+c.title;legacyPanel.append(p);}
    }
   }else legacyPanel?.remove();
+  let cursePanel=el('chronicle-curses');
+  if(meta.curseCompletions||meta.records.some(r=>r.curseId)||this.run?.curseVersion===1||spoilsOptIn(location.search)){
+   if(!cursePanel){cursePanel=document.createElement('section');cursePanel.id='chronicle-curses';cursePanel.className='chronicle-curses';list.before(cursePanel);}
+   const c=curseChronicle(meta),title=document.createElement('h3');title.textContent='VOTOS DOS CONDENADOS · '+c.completed.length+'/3 vencidos';cursePanel.replaceChildren(title);
+   for(const entry of c.entries){const p=document.createElement('p');p.dataset.curseAchievement=entry.id;p.textContent=(entry.completed?'VENCIDO · ':'NÃO VENCIDO · ')+entry.name;cursePanel.append(p);}
+  }else cursePanel?.remove();
   for(const record of meta.records){
    const li=document.createElement('li');
    const title=document.createElement('strong'),details=document.createElement('span');
@@ -790,6 +796,7 @@ export class DungeonScene extends Phaser.Scene{
     record.kills+' abates · ◈ '+record.treasure+' · seed '+record.seed.toString(16).toUpperCase().padStart(8,'0');
    li.append(title,details);
    if(record.contract){const p=document.createElement('span');p.textContent='Contrato: '+contractById(record.contract.id).title+' · '+contractStatusLabel(record.contract.status);li.append(p);}
+   if(record.curseId){const p=document.createElement('span');p.textContent='Voto: '+curseById(record.curseId).name;li.append(p);}
    list.append(li);
   }
   if(!meta.records.length){
