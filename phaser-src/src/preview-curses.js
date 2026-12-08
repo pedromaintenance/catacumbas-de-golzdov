@@ -1,7 +1,7 @@
 /* P6G.4 pilot — voluntary restrictions on the existing descent recovery. */
 const define=(id,name,desc,hp,mana)=>Object.freeze({id,name,desc,hp,mana});
 export const CURSES=Object.freeze([
- define('marrow-fast','O Jejum da Medula','Descer não recupera PV. O foco ainda recupera até 3.',0,3),
+ define('marrow-fast','O Jejum da Medula','Descer não recupera PV. O foco ainda recupera até 6.',0,6),
  define('silent-light','O Silêncio da Luz','Descer não recupera foco. A vida ainda recupera até 5 PV.',5,0),
  define('bone-pilgrimage','A Peregrinação dos Ossos','Descer não recupera PV nem foco.',0,0)
 ]);
@@ -18,8 +18,8 @@ export function validCurseState(run){
  if(run.curseVersion===undefined)return run.curseId===undefined;
  return run.curseVersion===1&&run.hero?.spoils?.version===1&&!!curseById(run.curseId);
 }
-export function descentRecovery(run){
- const c=curseProjection(run),p=run.hero,oldHp=p.hp,oldMana=p.mana;
- p.hp=Math.min(p.maxhp,p.hp+(c?.hp??5));p.mana=Math.min(p.maxmana,p.mana+(c?.mana??3));
+export function descentRecovery(run,beforeGenerationMana=run.hero.mana){
+ const c=curseProjection(run),p=run.hero,oldHp=p.hp,oldMana=c?beforeGenerationMana:p.mana;
+ p.hp=Math.min(p.maxhp,p.hp+(c?.hp??5));p.mana=Math.min(p.maxmana,oldMana+(c?.mana??3));
  return {hp:p.hp-oldHp,mana:p.mana-oldMana,curse:c};
 }
