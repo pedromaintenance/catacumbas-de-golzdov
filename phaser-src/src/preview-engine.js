@@ -31,7 +31,7 @@ import {createPreviewWorld,ENEMIES,WIDTH,HEIGHT} from './world.js';
 import {PREVIEW_CLASSES} from './preview-classes.js';
 import {beginPreviewLevelUp,choosePreviewTalent} from './preview-talents.js';
 import {PREVIEW_RELICS,ensurePreviewRelicOffer,resolvePreviewRelicChoice,discardPreviewRelic,relicById} from './preview-relics.js';
-import {buyPreviewShopGood,shopGood} from './preview-shop.js';
+import {buyPreviewShopGood,shopGood,sellPreviewSpoil} from './preview-shop.js';
 import {beginPreviewFinalDecision,choosePreviewEnding,normalizePreviewEnding} from './preview-endings.js';
 const host=typeof window!=='undefined'?window:globalThis;
 const idx=(x,y)=>y*WIDTH+x;
@@ -415,6 +415,11 @@ export function previewAction(run,action){
   run.pendingShop=false;run.pendingStairs=true;
   note(run,'Você retorna à escadaria.',events);
   return {status:'shop-closed',consumesTurn:false,events};
+ }
+ if(type==='SHOP_SELL'){
+  const out=sellPreviewSpoil(run,action.id);
+  if(out.status==='shop-sold')note(run,'Venda: '+out.good.name+'. ◈ '+out.price+' recebidos.',events);
+  return {status:out.status,consumesTurn:false,events};
  }
  if(type==='SHOP_BUY'){
   const out=buyPreviewShopGood(run,action.id);
