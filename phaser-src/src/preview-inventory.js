@@ -1,3 +1,4 @@
+import {curseProjection} from './preview-curses.js';
 import {missionItemProjection} from './preview-mission-items.js';
 import {renderContextualPack} from './preview-context-pack.js';
 import {zeroScrollActive} from './preview-zero-scroll.js';
@@ -33,7 +34,7 @@ export function inventoryProjection(run,visible){
   talents:[...counts].map(([id,count])=>{const t=talentById(id,p.classId);return {id,title:t?.title||id,desc:t?.desc||'Talento de um save anterior.',count};}),
   skills:cls.skills.map((s,i)=>({name:s.name,desc:s.desc,key:i===0?'Q':'E',cost:s.cost,target:s.target,range:s.target?s.range:p.classId==='errante'?2:null,affordable:p.mana>=s.cost})),
   equipment:equipmentProjection(p),pack:packSlots(p),canDiscard:canDiscardPack(run),spoils:spoilsEnabled(p)?spoilActions(p).map(d=>({...d,desc:run.spoilLootVersion===2?spoilRarityName(d.action==='SPOIL_UNEQUIP'?p.spoils.equipped[d.id]:d.id)+' · '+d.desc:d.desc,available:d.available&&(d.action!=='SPOIL_UNEQUIP'||packSlots(p).used<packSlots(p).capacity)})):null,
-  journal:{...(run.missionItemVersion===1?{missionItem:missionItemProjection(run)}:{}),entries:[...(run.previewLog||[])].slice(-7).reverse(),kills:run.kills,steps:run.steps,treasure:run.treasure,...(run.memoryVersion===1?{memory:memoryProjection(run)}:{}),...(run.politicsVersion===1?{politics:politicsProjection(run)}:{}),...(run.contractVersion===1?{contract:contractProjection(run)}:{})},
+  journal:{...(run.curseVersion===1?{curse:curseProjection(run)}:{}),...(run.missionItemVersion===1?{missionItem:missionItemProjection(run)}:{}),entries:[...(run.previewLog||[])].slice(-7).reverse(),kills:run.kills,steps:run.steps,treasure:run.treasure,...(run.memoryVersion===1?{memory:memoryProjection(run)}:{}),...(run.politicsVersion===1?{politics:politicsProjection(run)}:{}),...(run.contractVersion===1?{contract:contractProjection(run)}:{})},
   map:exploredMap(run,visible)};
 }
 function node(doc,tag,text,cls){const n=doc.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
@@ -90,6 +91,7 @@ export function renderInventory(doc,data,tab,artEnabled=true,onDiscard=null,onSp
   para('Abates: '+data.journal.kills+' · Passos: '+data.journal.steps+' · Tesouro: '+data.journal.treasure);
   const log=node(doc,'ol',null,'inventory-journal');for(const e of data.journal.entries)log.append(node(doc,'li',String(e)));root.append(log);
   para('Até sete registros recentes, conforme o diário já salvo. As crônicas de expedições concluídas continuam nos painéis.');
+  if(data.journal.curse){const c=data.journal.curse;heading('Maldição voluntária');card(c.name,c.desc,'Ativa durante toda a expedição');}
   if(data.journal.contract){const c=data.journal.contract;heading('Contrato da Resistência');card(c.title,c.objective,contractStatusLabel(c.status));}
   if(data.journal.missionItem){const m=data.journal.missionItem;heading('Dossiê de vestígios · '+(m.acquired?'1':'0')+'/1');card(m.name,m.acquired?m.desc:'Vestígio opcional ligado ao contrato. Explore sem revelar a localização.',m.acquired?'Recuperado no estrato '+m.floor:'Não recuperado');}
   if(data.journal.politics){
