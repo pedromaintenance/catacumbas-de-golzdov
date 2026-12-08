@@ -1038,3 +1038,10 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [ ] CI, smoke de interface, playtest e balanceamento; integrar somente após aprovação completa da cadeia #95 e homologação. Sem publicação. Seletor acessível e registro nas Crônicas ficam para incremento posterior.
 
 - Correção CI 47959829033: teste de descida revelou os 3 pontos de foco adicionais do gerador clássico. Preservar recuperação total normal de até 6; maldição usa foco anterior à geração para aplicar o total prometido. Sem alterações no núcleo clássico. Revalidação obrigatória.
+
+## P6G.4.2 — Os Votos dos Condenados
+- [x] CI #95 47957940464 aprovado integralmente; auditoria controlada: 60 expedições, 300 espólios coletados, 240 vendas primárias e 60 vestígios. Não equivale a playtest natural.
+- [x] Correção da recuperação de foco de P6G.4.1; falha 8 != 6 causada pelos 3 pontos de foco concedidos pelo gerador antes da recuperação preview. Normal até 5 PV/6 foco; Jejum 0/6, Silêncio 5/0, Peregrinação 0/0. Núcleo clássico preservado.
+- [x] Seletor em modo 18, padrão sem maldição (URL anterior pode pré-selecionar), ciclo por clique/toque, V/Shift+V e X/Y, contrato e voto lado a lado. Nenhuma gravação antes de confirmar a classe. Save existente mantém voto original. Uma maldição por expedição.
+- [x] Teste unitário de ciclo; smoke Chromium escrito para três resoluções com teclado/toque e reload offline. Integração ao gate. Sem confirmação de execução nesta revisão, sem teste físico de gamepad, sem merge/publicação.
+- [ ] Revalidar PR #96 e decidir registro de votos nas Crônicas / feitos, após aprovação completa. Não empilhar novas candidatas até corrigir falhas observadas.
