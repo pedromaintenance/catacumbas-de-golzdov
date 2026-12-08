@@ -1,5 +1,5 @@
 import {placeSpoilLoot,collectSpoilLoot} from './preview-spoil-loot.js';
-import {initSpoils,spoilsEnabled,spoilsById,changeGear,useSpoil} from './preview-spoils.js';
+import {initSpoils,spoilsEnabled,spoilsById,changeGear,useSpoil,spoilRarityName} from './preview-spoils.js';
 /* P2B vertical slice: movimentação, ataque, espera, poção e turno inimigo.
  * Reutiliza o dispatcher/IA/RNG/combate da build principal.
  * Sem navegador, Phaser, timers, áudio ou storage; nunca avança no render.
@@ -71,7 +71,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.loadouts===true)applyStartingLoadout(run,options.loadout??'standard',options.legacyMeta??{});
  if(options.pack===true)run.hero.packVersion=1;
  if(options.spoils===true)initSpoils(run.hero);
- if(options.spoils===true&&options.spoilLoot===true){run.spoilLootVersion=1;placeSpoilLoot(run);}
+ if(options.spoils===true&&[true,1,2].includes(options.spoilLoot)){run.spoilLootVersion=options.spoilLoot===2?2:1;placeSpoilLoot(run);}
  run.previewVersion=1;
  run.previewLog=['O '+PREVIEW_CLASSES[classId].name+' entra nas Costelas do Silêncio.'];
  run.previewOutcome=null;
@@ -308,7 +308,7 @@ function collectAtPlayer(run,events){
  if(!item)return false;
  if(item.kind==='spoil'){
   const out=collectSpoilLoot(run,item);
-  if(out.status==='collected'){note(run,'Espólio encontrado: '+out.good.name+'.',events);events.push({type:'loot-collected',kind:'spoil',x:item.x,y:item.y});return true;}
+  if(out.status==='collected'){note(run,'Espólio encontrado: '+out.good.name+(run.spoilLootVersion===2?' · '+spoilRarityName(out.good.id):'')+'.',events);events.push({type:'loot-collected',kind:'spoil',x:item.x,y:item.y});return true;}
   if(out.status==='owned'||out.status==='full')note(run,(out.status==='owned'?'Já possui este espólio.':'Mochila cheia.')+' '+out.good.name+' permanece no chão.',events);
   return false;
  }

@@ -1,6 +1,6 @@
 import {renderContextualPack} from './preview-context-pack.js';
 import {zeroScrollActive} from './preview-zero-scroll.js';
-import {spoilsById,spoilsEnabled,spoilActions} from './preview-spoils.js';
+import {spoilsById,spoilsEnabled,spoilActions,spoilRarityName} from './preview-spoils.js';
 /* P6D.2: read-only character journal. No simulation, storage or RNG writes. */
 import {PREVIEW_CLASSES} from './preview-classes.js';
 import {talentById} from './preview-talents.js';
@@ -31,7 +31,7 @@ export function inventoryProjection(run,visible){
   conditions:heroPreviewConditions(p).map(c=>({...c,desc:statusCopy[c.kind]})),
   talents:[...counts].map(([id,count])=>{const t=talentById(id,p.classId);return {id,title:t?.title||id,desc:t?.desc||'Talento de um save anterior.',count};}),
   skills:cls.skills.map((s,i)=>({name:s.name,desc:s.desc,key:i===0?'Q':'E',cost:s.cost,target:s.target,range:s.target?s.range:p.classId==='errante'?2:null,affordable:p.mana>=s.cost})),
-  equipment:equipmentProjection(p),pack:packSlots(p),canDiscard:canDiscardPack(run),spoils:spoilsEnabled(p)?spoilActions(p).map(d=>({...d,available:d.available&&(d.action!=='SPOIL_UNEQUIP'||packSlots(p).used<packSlots(p).capacity)})):null,
+  equipment:equipmentProjection(p),pack:packSlots(p),canDiscard:canDiscardPack(run),spoils:spoilsEnabled(p)?spoilActions(p).map(d=>({...d,desc:run.spoilLootVersion===2?spoilRarityName(d.action==='SPOIL_UNEQUIP'?p.spoils.equipped[d.id]:d.id)+' · '+d.desc:d.desc,available:d.available&&(d.action!=='SPOIL_UNEQUIP'||packSlots(p).used<packSlots(p).capacity)})):null,
   journal:{entries:[...(run.previewLog||[])].slice(-7).reverse(),kills:run.kills,steps:run.steps,treasure:run.treasure,...(run.memoryVersion===1?{memory:memoryProjection(run)}:{}),...(run.politicsVersion===1?{politics:politicsProjection(run)}:{}),...(run.contractVersion===1?{contract:contractProjection(run)}:{})},
   map:exploredMap(run,visible)};
 }
