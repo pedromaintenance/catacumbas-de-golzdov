@@ -1,3 +1,4 @@
+import {curseById,curseProjection,curseCompletions,validCurseCompletions} from './preview-curses.js';
 /* P3B.4 — crônicas de expedições da preview.
  * Estatísticas clássicas usam GolzdovEndings.updateMeta; o arquivo é próprio
  * da preview e jamais lê/escreve os saves ou meta da versão HTML.
@@ -32,6 +33,7 @@ export function readPreviewHistory(storage){
   for(const k of EXTRA_ENDINGS)if(Object.hasOwn(parsed,k))result[k]=int(parsed[k]);
   if(validLegacyHistory(parsed.legacy))result.legacy=parsed.legacy;
   if(validContractCompletions(parsed.contractCompletions))result.contractCompletions=parsed.contractCompletions;
+  if(validCurseCompletions(parsed.curseCompletions))result.curseCompletions=parsed.curseCompletions;
   result.records=parsed.records.filter(x=>
    x&&typeof x.id==='string'&&outcomes.includes(x.outcome)&&
    typeof x.classId==='string'&&Number.isInteger(x.floor)&&
@@ -39,7 +41,7 @@ export function readPreviewHistory(storage){
   ).slice(0,PREVIEW_HISTORY_LIMIT).map(x=>({
    id:x.id,outcome:x.outcome,classId:x.classId,floor:x.floor,
    level:int(x.level),turns:int(x.turns),kills:int(x.kills),
-   treasure:int(x.treasure),seed:int(x.seed),at:typeof x.at==='string'?x.at:'',...(loadoutById(x.classId,x.loadout)?{loadout:x.loadout}:{}),...(validContractRecord(x.contract)?{contract:x.contract}:{})
+   treasure:int(x.treasure),seed:int(x.seed),at:typeof x.at==='string'?x.at:'',...(loadoutById(x.classId,x.loadout)?{loadout:x.loadout}:{}),...(validContractRecord(x.contract)?{contract:x.contract}:{}),...(curseById(x.curseId)?{curseId:x.curseId}:{})
   }));
   return result;
  }catch(_){return fresh();}
@@ -61,7 +63,9 @@ export function archivePreviewRun(storage,run,at=new Date().toISOString()){
  }
  const win=run.previewOutcome!=='death';
  const legacy=run.legacyVersion===1||meta.legacy?advanceLegacy(meta,run):null;
+ const curse=curseProjection(run);
  const next=root.GolzdovEndings.updateMeta(run,meta,win);
+ if(curse||meta.curseCompletions)next.curseCompletions=curseCompletions(meta,win?curse?.id:null);
  next.schemaVersion=1;
  if(legacy)next.legacy=legacy;
  const objective=contractProjection(run),contract=objective?{id:objective.id,status:objective.status}:null;
@@ -73,7 +77,7 @@ export function archivePreviewRun(storage,run,at=new Date().toISOString()){
  next.records=[{
   id,outcome:run.previewOutcome,classId:run.hero.classId,floor:run.floor,
   level:int(run.hero.level),turns:int(run.turn),kills:int(run.kills),
-  treasure:int(run.treasure),seed:int(run.seed),at,...(run.loadoutVersion===1&&loadoutById(run.hero.classId,run.hero.startingLoadout)?{loadout:run.hero.startingLoadout}:{}),...(validContractRecord(contract)?{contract}:{})
+  treasure:int(run.treasure),seed:int(run.seed),at,...(run.loadoutVersion===1&&loadoutById(run.hero.classId,run.hero.startingLoadout)?{loadout:run.hero.startingLoadout}:{}),...(validContractRecord(contract)?{contract}:{}),...(curse?{curseId:curse.id}:{})
  },...meta.records].slice(0,PREVIEW_HISTORY_LIMIT);
  // Uma falha no armazenamento não deve dar aparência falsa de arquivamento.
  try{
