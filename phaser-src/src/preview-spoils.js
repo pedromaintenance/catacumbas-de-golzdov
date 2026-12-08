@@ -1,5 +1,7 @@
 /* P6G.3b — typed catalog; one slot per carried specimen. */
-const item=(id,name,kind,cost,desc,delta={})=>Object.freeze({id,name,kind,cost,desc,delta:Object.freeze(delta),slots:1});
+export const SPOIL_RARITIES=Object.freeze({common:Object.freeze({name:'Comum',color:'#d0c8b8'}),uncommon:Object.freeze({name:'Incomum',color:'#83c79a'}),rare:Object.freeze({name:'Raro',color:'#b7a1ed'})});
+const rareIds=new Set(['long-spear','woven-mantle','book-echo']);
+const item=(id,name,kind,cost,desc,delta={})=>Object.freeze({id,name,kind,cost,desc,delta:Object.freeze(delta),slots:1,rarity:kind==='scroll'?'common':rareIds.has(id)?'rare':'uncommon'});
 export const SPOILS=Object.freeze([
  item('bone-blade','Lâmina de Medula','weapon',36,'Ataque +2; esquiva −2 p.p.',{atk:2,dodge:-2}),
  item('long-spear','Lança de Vandar','weapon',40,'Ataque +1; alcance básico +1; esquiva −3 p.p.',{atk:1,range:1,dodge:-3}),
@@ -10,6 +12,7 @@ export const SPOILS=Object.freeze([
  item('book-echo','Grimório do Eco','grimoire',32,'Converte 2 PV em até 3 foco. Reutilizável, exige mais de 2 PV.')
 ]);
 export const spoilsById=id=>SPOILS.find(x=>x.id===id)||null;
+export const spoilRarityName=id=>SPOIL_RARITIES[spoilsById(id)?.rarity]?.name||'Espólio';
 export const spoilsOptIn=(search='')=>new URLSearchParams(search).get('authored')==='18';
 export const spoilsEnabled=p=>p?.spoils?.version===1;
 export function initSpoils(p){p.spoils={version:1,carried:[],equipped:{weapon:null,armor:null},original:{weapon:p.weapon,armor:p.armor}};}
