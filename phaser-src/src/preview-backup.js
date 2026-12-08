@@ -1,3 +1,4 @@
+import {curseById,validCurseCompletions} from './preview-curses.js';
 /* P6D.5 — local, versioned backup; no network or gameplay RNG. */
 import {PREVIEW_SAVE_KEY,validatePreviewRun,savePreview} from './preview-save.js';
 import {PREVIEW_HISTORY_KEY} from './preview-history.js';
@@ -46,9 +47,10 @@ function strictRun(r){
  return r;
 }
 function strictHistory(h){
- if(!obj(h)||h.schemaVersion!==1||!['best','runs','wins','kills','luz','raiz','deaths'].every(k=>integer(h[k]))||h.best>5||!EXTRA_ENDINGS.every(k=>!Object.hasOwn(h,k)||integer(h[k]))||!arr(h.records,20,v=>obj(v)&&str(v.id,200)&&TERMINAL_OUTCOMES.includes(v.outcome)&&Object.hasOwn(PREVIEW_CLASSES,v.classId)&&integer(v.floor,1,5)&&['level','turns','kills','treasure','seed'].every(k=>integer(v[k]))&&str(v.at,100)&&(!Object.hasOwn(v,'loadout')||!!loadoutById(v.classId,v.loadout))&&(!Object.hasOwn(v,'contract')||validContractRecord(v.contract))))fail('Crônicas inválidas.');
+ if(!obj(h)||h.schemaVersion!==1||!['best','runs','wins','kills','luz','raiz','deaths'].every(k=>integer(h[k]))||h.best>5||!EXTRA_ENDINGS.every(k=>!Object.hasOwn(h,k)||integer(h[k]))||!arr(h.records,20,v=>obj(v)&&str(v.id,200)&&TERMINAL_OUTCOMES.includes(v.outcome)&&Object.hasOwn(PREVIEW_CLASSES,v.classId)&&integer(v.floor,1,5)&&['level','turns','kills','treasure','seed'].every(k=>integer(v[k]))&&str(v.at,100)&&(!Object.hasOwn(v,'loadout')||!!loadoutById(v.classId,v.loadout))&&(!Object.hasOwn(v,'contract')||validContractRecord(v.contract))&&(!Object.hasOwn(v,'curseId')||!!curseById(v.curseId))))fail('Crônicas inválidas.');
  if(Object.hasOwn(h,'legacy')&&!validLegacyHistory(h.legacy))fail('Legado inválido.');
  if(Object.hasOwn(h,'contractCompletions')&&!validContractCompletions(h.contractCompletions))fail('Contratos inválidos.');
+ if(Object.hasOwn(h,'curseCompletions')&&!validCurseCompletions(h.curseCompletions))fail('Votos concluídos inválidos.');
  return h;
 }
 function migrateRun(run,classic=false){
