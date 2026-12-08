@@ -1,3 +1,4 @@
+import {initCurse,descentRecovery} from './preview-curses.js';
 import {placeMissionItem,collectMissionItem} from './preview-mission-items.js';
 import {placeSpoilLoot,collectSpoilLoot} from './preview-spoil-loot.js';
 import {initSpoils,spoilsEnabled,spoilsById,changeGear,useSpoil,spoilRarityName} from './preview-spoils.js';
@@ -72,6 +73,7 @@ export function initialPreviewRun(seed=0x52c4a190,floor=1,classId='vigia',option
  if(options.loadouts===true)applyStartingLoadout(run,options.loadout??'standard',options.legacyMeta??{});
  if(options.pack===true)run.hero.packVersion=1;
  if(options.spoils===true)initSpoils(run.hero);
+ if(options.curseId!=null)initCurse(run,options.curseId);
  if(options.spoils===true&&[true,1,2].includes(options.spoilLoot)){run.spoilLootVersion=options.spoilLoot===2?2:1;placeSpoilLoot(run);}
  if(run.spoilLootVersion===2&&options.missionItems===true){run.missionItemVersion=1;run.missionItemFloor=null;placeMissionItem(run);}
  run.previewVersion=1;
@@ -467,6 +469,7 @@ export function previewAction(run,action){
    note(run,'O selo final exige derrotar o Escrivão Sem Nome.',events);
    return {status:'sealed',consumesTurn:false,events};
   }
+  const beforeGenerationMana=run.hero.mana;
   abandonGuardian(run);
   run.floor++;run.pendingStairs=false;run.pendingShrineChoice=false;
   host.GolzdovDungeon.generateFloor(run,ENEMIES,WIDTH,HEIGHT);
@@ -477,8 +480,8 @@ export function previewAction(run,action){
   }
   placeSpoilLoot(run);
   placeMissionItem(run);
-  run.hero.hp=Math.min(run.hero.maxhp,run.hero.hp+5);
-  run.hero.mana=Math.min(run.hero.maxmana,run.hero.mana+3);
+  const recovery=descentRecovery(run,beforeGenerationMana);
+  if(recovery.curse)note(run,recovery.curse.name+' · recuperação na descida: '+recovery.hp+' PV, '+recovery.mana+' foco.',events);
   previewVisible(run);
   note(run,'Você alcançou o estrato '+run.floor+'.',events);
   return {status:'descended',consumesTurn:false,events};

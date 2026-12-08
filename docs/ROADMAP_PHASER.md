@@ -1029,3 +1029,19 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] #93 e #94 aprovados nas etapas de testes de lógica, build e propriedades, Chromium ainda em execução nesta consulta.
 - [x] Novo smoke obrigatório `scripts/qa-discovery.cjs`: 3 viewports × 2 tipos de objeto, fixtures geradas pelo motor e herói posicionado sobre o objeto, teclado desktop e toque mobile. Com mochila cheia, espólio permanece no chão; poção libera slot, coleta não gasta outro turno, RNG e âmbar preservados. Vestígio entra no dossiê sem slot, sem mudança de contrato. Reload offline e leitura paginada do dossiê verificam save intacto, sem scroll de documento e erros JS. Evidência `discovery-browser.json`.
 - [ ] Executar gate completo e corrigir regressões se houver. Não confundir teste controlado de interação com percurso natural ou homologação física. Nenhuma mudança de motor, economia, saves ou publicação neste incremento.
+
+## P6G.4.1 — As Maldições de Golzdov: O Preço da Descida (piloto isolado)
+- [x] #93 e #94 CI integral aprovado; primeira revisão #95 aprovada (47955588745), revisão acumulada 47957940464 ainda em Chromium na consulta. Não modificar a base #95 neste incremento.
+- [x] Três restrições voluntárias da recuperação ao descer: `curse=marrow-fast` (0 PV/6 foco), `curse=silent-light` (5 PV/0 foco), `curse=bone-pilgrimage` (0/0). Exigem `authored=18` e nova expedição; uma única maldição escolhida via URL, informada na seleção de classe e diário, persistente no save/backup. Sem seleção por menu neste piloto.
+- [x] Sem maldição, recuperação original 5 PV/6 foco (3 no núcleo + 3 na camada preview). Não altera inimigos, loot, mapa, RNG, custo de turno, mercado ou recuperação por outros meios. Sem recompensa de poder e sem mudança nas Crônicas.
+- [x] Testes escritos de 90 mapas iniciais, 36 descidas reais em fixtures e compatibilidade de backup.
+- [ ] CI, smoke de interface, playtest e balanceamento; integrar somente após aprovação completa da cadeia #95 e homologação. Sem publicação. Seletor acessível e registro nas Crônicas ficam para incremento posterior.
+
+- Correção CI 47959829033: teste de descida revelou os 3 pontos de foco adicionais do gerador clássico. Preservar recuperação total normal de até 6; maldição usa foco anterior à geração para aplicar o total prometido. Sem alterações no núcleo clássico. Revalidação obrigatória.
+
+## P6G.4.2 — Os Votos dos Condenados
+- [x] CI #95 47957940464 aprovado integralmente; auditoria controlada: 60 expedições, 300 espólios coletados, 240 vendas primárias e 60 vestígios. Não equivale a playtest natural.
+- [x] Correção da recuperação de foco de P6G.4.1; falha 8 != 6 causada pelos 3 pontos de foco concedidos pelo gerador antes da recuperação preview. Normal até 5 PV/6 foco; Jejum 0/6, Silêncio 5/0, Peregrinação 0/0. Núcleo clássico preservado.
+- [x] Seletor em modo 18, padrão sem maldição (URL anterior pode pré-selecionar), ciclo por clique/toque, V/Shift+V e X/Y, contrato e voto lado a lado. Nenhuma gravação antes de confirmar a classe. Save existente mantém voto original. Uma maldição por expedição.
+- [x] Teste unitário de ciclo; smoke Chromium escrito para três resoluções com teclado/toque e reload offline. Integração ao gate. Sem confirmação de execução nesta revisão, sem teste físico de gamepad, sem merge/publicação.
+- [ ] Revalidar PR #96 e decidir registro de votos nas Crônicas / feitos, após aprovação completa. Não empilhar novas candidatas até corrigir falhas observadas.
