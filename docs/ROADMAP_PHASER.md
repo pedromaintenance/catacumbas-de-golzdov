@@ -1013,3 +1013,9 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] Coleta por movimento/interação, dossiê de vestígios separado da mochila, sem venda, descarte, bônus, turno extra ou RNG. Contratos originais, recompensas e Crônicas preservados. Item não recuperado pode reaparecer numa sala elegível posterior; não reaparece depois de coletado. Sem garantia de oportunidade.
 - [x] Save/backup validados, glifo de missão, projeção no diário e testes escritos para 250 mapas, capacidade, coleta, descida e compatibilidade.
 - [ ] CI, smoke Chromium, auditoria econômica e homologação. Sem merge/publicação antes de #90–93. Não integra vestígios nas Crônicas permanentes neste piloto.
+
+## P6G.QA — A Balança dos Mortos (candidata)
+- [x] PR #90: CI 47953185285 aprovado, 355/355 testes, 500 propriedades, oito viewports Zero Scroll, gamepad espacial, leitor em três tamanhos e painéis em três tamanhos. Homologação física ainda pendente.
+- [x] Identidades estáveis por ação e item nos cartões; nenhum ajuste de preços/atributos. Teste integrado escrito para 60 expedições controladas (300 estratos), coleta, revenda, recompra, capacidade, vestígios, save/backup e descida. Relatório separa receita de teste e não representa taxa de vitória nem economia de campanha natural.
+- [x] Smoke Chromium escrito para três viewports: revenda com mochila cheia, paginação, persistência offline, recompra e RNG/turno preservados. Integração ao gate CI e arquivo de evidências.
+- [ ] Aprovação integral da cadeia #91–94 e da nova candidata; playtest real da economia, controle físico e publicação separada. Não avançar para P6G.4 até consolidar resultados.
