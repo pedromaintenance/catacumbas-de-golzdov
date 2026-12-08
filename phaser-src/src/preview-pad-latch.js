@@ -17,9 +17,11 @@ export class PreviewPadLatch{
   if(changed||!dir||!current.has('menu:'+this.menuHeld)){this.menuHeld=null;this.menuRepeatAt=0;}
   // Keep a sampled short press until consumed; context transitions clear it.
   if(dir)for(const k of this.pending)if(typeof k==='string'&&k.startsWith('menu:')&&k!=='menu:'+dir)this.pending.delete(k);
+  // Discard stale edges, but keep a genuinely new press sampled at a context boundary.
+  // A button held from the previous context is still excluded by previous.
   if(changed||!this.connected)this.pending.clear();
   for(const index of current)
-   if(!this.previous.has(index)&&!changed)this.pending.add(index);
+   if(!this.previous.has(index)&&(!changed||this.connected))this.pending.add(index);
   this.previous=current;this.context=context;this.connected=true;
  }
  consume(button){
