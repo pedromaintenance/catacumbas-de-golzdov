@@ -684,3 +684,11 @@ html[data-mobile-hud="1"] .view-tools button{touch-action:manipulation}
 @media(orientation:landscape){html[data-mobile-hud="1"] .dpad button{width:clamp(32px,calc(6vw - 4px),46px);min-width:0}}
 @media(orientation:landscape) and (max-height:300px){html[data-mobile-hud="1"] .dpad button{height:36px;min-height:36px}}
 html[data-mobile-hud="1"] #settings-dialog .mobile-pager,html[data-mobile-hud="1"] #entry-dialog .mobile-pager{flex-shrink:0}
+
+/* Seed preparation: a compact control row, independent of the simulation. */
+.expedition-seed{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px;margin:4px 0;flex-shrink:0}
+.expedition-seed input,.expedition-seed button{box-sizing:border-box;min-width:0;min-height:30px;border:1px solid #957956;background:#302630;color:#ead4b8;font:11px var(--font-tech);padding:4px;border-radius:3px}
+.expedition-seed input[aria-invalid="true"]{border-color:#e88787}
+.expedition-seed button:disabled{opacity:.5;cursor:default}
+#seed-status{grid-column:1/-1;font:10px var(--font-tech);color:#dbc29c}
+@media(max-height:420px){.expedition-seed{margin:0;gap:2px}.expedition-seed input,.expedition-seed button{min-height:26px;font-size:9px}.expedition-seed #seed-status{font-size:9px}}

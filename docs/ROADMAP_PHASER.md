@@ -1067,3 +1067,20 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 
 ## Próximo: P6G.6.1 — Os Ciclos do Osso
 - [ ] Após publicação confirmada de P6G.5.QA: seletor de nova expedição com seed explícita ou nova seed, histórico e desafio voluntário, sem substituir save existente antes de confirmação. Testar reprodutibilidade, reinício, offline e controles; publicar e verificar a versão antes de avançar.
+
+### P6G.5.QA — situação da entrega
+- [x] #96, #97, #98 e hotfix #100 passaram integralmente nos respectivos gates. #98 integrado na main em f53911f7df568eac11abc3ec97f61c0804f69d61; publicação 47979625698 acionada. Não declarar Pages atualizado até confirmar build-info.json.
+
+### P6G.6.1 — Os Ciclos do Osso (implementação)
+- [x] Nova expedição com seed aleatória não nula de 32 bits, entrada decimal/hexadecimal com prefixo 0x, repetição da última seed e de cada registro nas Crônicas do menu inicial. N/R, L3/R3, clique e toque. Modo completo público inclui cycles=1; URLs históricas explícitas preservadas.
+- [x] Preparação não escreve no save nem consome RNG de simulação. Classe confirma e grava pelo fluxo existente de recuperação; seed inválida bloqueia confirmação. Repetir seed não restaura classe/contrato/voto/equipamento automaticamente; para reproduzir o mapa e a expedição, manter também configurações iguais. Saves antigos não migram por abrir a interface.
+- [x] Testes escritos de limites, 9 combinações seed/classe, backup e três viewports Chromium, incluindo seed histórica, entrada inválida e reload offline. Build identificado P6G.6.1. Sem dependências novas.
+- [ ] CI, merge, publicação do bundle e verificação de Pages. Homologação física L3/R3 e experiência em telas compactas pendentes.
+
+## P6G.6.2 — O Selo da Expedição (próximo ciclo)
+- [ ] Após entrega confirmada da 6.1 e feedback: código compartilhável de configuração (seed + classe + equipamento + contrato + voto + perfil de geração). Validação estrita e preview da configuração antes de iniciar. Sem transferir save, conceder desbloqueios ou misturar RNG. Testar roundtrip, parâmetros inválidos, bloqueios de equipamento, controles e offline. Publicar e confirmar versão antes de avançar.
+
+### P6G.6.1 — correção do gate de entrega
+- [x] P6G.5.QA publicada pelo workflow 47979625698: build 0626078f4d12, origem f53911f7df568eac11abc3ec97f61c0804f69d61.
+- [x] CI 47980164278: 382/382 testes de lógica, build e propriedades aprovados; Chromium interrompido em `qa-cycles.cjs` por seletor inexistente. Cartas originais não possuem `data-loadout`; corrigido para `[data-preview-class="vigia"]:not([data-loadout])` e acrescentada verificação explícita de unicidade do seletor. Nenhum teste removido nem regra de jogo relaxada.
+- [ ] Reexecutar gate P6G.6.1, integrar e publicar somente a revisão aprovada. P6G.6.2 permanece planejado até o playtest da 6.1.
