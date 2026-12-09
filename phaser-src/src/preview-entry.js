@@ -1,3 +1,7 @@
+import {decodeSeal,encodeSeal,sealAvailable,sealFromRun} from './preview-seals.js';
+import {loadoutById} from './preview-loadouts.js';
+import {contractById} from './preview-contracts.js';
+import {curseById} from './preview-curses.js';
 import {parseExpeditionSeed,formatExpeditionSeed} from './preview-cycles.js';
 import {focusDirection,keyDirection} from './preview-spatial-nav.js';
 import {zeroScrollActive,visibleMenuButtons} from './preview-zero-scroll.js';
@@ -45,14 +49,14 @@ export function createTutorial(doc,storage){
   text.textContent=TIPS[key];box.hidden=false;until=time+8000;prefs.seen.push(key);persist();
  },update(time,blocked){if(blocked||(until&&time>=until))hide();},destroy(){hide();for(const b of buttons)b.removeEventListener('click',toggle);}};
 }
-export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen,cycles=false}){
+export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen,cycles=false,seals=false}){
  const dialog=doc.getElementById('entry-dialog'),menu=doc.getElementById('entry-menu'),page=doc.getElementById('entry-page'),body=doc.getElementById('entry-page-body'),heading=doc.getElementById('entry-page-title'),resume=doc.getElementById('entry-continue'),summary=doc.getElementById('entry-save-summary');
- let returnButton=null;const listeners=[];
+ let returnButton=null,currentSave=null;const listeners=[];
  const listen=(el,type,fn)=>{if(el){el.addEventListener(type,fn);listeners.push([el,type,fn]);}};
  const focus=e=>e?.focus?.({preventScroll:true});
  const home=()=>{menu.hidden=false;page.hidden=true;focus(returnButton||(!resume.disabled?resume:doc.getElementById('entry-new')));returnButton=null;};
  const close=()=>{if(dialog.open)dialog.close();};
- const show=(saved)=>{resume.disabled=!saved;summary.textContent=saved?(PREVIEW_CLASSES[saved.hero.classId]?.name||saved.hero.classId)+' · Nível '+saved.hero.level+' · Estrato '+saved.floor+'/5 · Turno '+saved.turn+(saved.over?' · Desfecho registrado':''):(readRecovery(storage)?'Nenhuma expedição válida. Há uma cópia local em Saves e backups.':'Nenhuma expedição salva.');if(!dialog.open)dialog.showModal();onOpen?.();home();};
+ const show=(saved)=>{currentSave=saved;resume.disabled=!saved;summary.textContent=saved?(PREVIEW_CLASSES[saved.hero.classId]?.name||saved.hero.classId)+' · Nível '+saved.hero.level+' · Estrato '+saved.floor+'/5 · Turno '+saved.turn+(saved.over?' · Desfecho registrado':''):(readRecovery(storage)?'Nenhuma expedição válida. Há uma cópia local em Saves e backups.':'Nenhuma expedição salva.');if(!dialog.open)dialog.showModal();onOpen?.();home();};
  const sub=(name,lines,trigger)=>{returnButton=trigger;menu.hidden=true;page.hidden=false;heading.textContent=name;body.replaceChildren();for(const line of lines){const p=doc.createElement('p');p.textContent=line;body.append(p);}focus(doc.getElementById('entry-back'));};
  listen(resume,'click',()=>{if(!resume.disabled){close();onContinue?.();}});
  listen(doc.getElementById('entry-new'),'click',()=>{close();onNew?.();});
@@ -63,6 +67,30 @@ export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen,cycl
    const p=doc.createElement('p'),seed=parseExpeditionSeed(v.seed);p.textContent=(PREVIEW_CLASSES[v.classId]?.name||v.classId)+' · '+v.outcome.toUpperCase()+' · Estrato '+v.floor+' · '+v.turns+' turnos'+(seed!==null?' · '+formatExpeditionSeed(seed):'');body.append(p);
    if(cycles&&seed!==null){const b=doc.createElement('button');b.type='button';b.dataset.replaySeed=String(seed);b.textContent='REPETIR SEED · '+formatExpeditionSeed(seed);b.addEventListener('click',()=>{close();onNew?.(seed);});body.append(b);}
   }
+ });
+ const sealButton=doc.getElementById('entry-seals');
+ if(sealButton)sealButton.hidden=!seals;
+ listen(sealButton,'click',e=>{
+  if(!seals)return;
+  sub('O Selo da Expedição',['Compartilhe a configuração inicial, não o progresso. O equipamento precisa estar desbloqueado localmente.'],e.currentTarget);
+  const label=doc.createElement('label'),input=doc.createElement('input'),validate=doc.createElement('button'),status=doc.createElement('p'),prepare=doc.createElement('button');
+  label.htmlFor='seal-input';label.textContent='Código do selo GZ1';
+  input.id='seal-input';input.type='text';input.maxLength=128;input.autocomplete='off';input.spellcheck=false;input.placeholder='GZ1:...';
+  validate.type=prepare.type='button';validate.textContent='VALIDAR SELO';validate.id='seal-validate';prepare.textContent='PREPARAR EXPEDIÇÃO';prepare.id='seal-prepare';prepare.disabled=true;
+  status.id='seal-status';status.setAttribute('aria-live','polite');
+  let candidate=null;
+  input.addEventListener('input',()=>{candidate=null;prepare.disabled=true;status.textContent='Valide o código antes de preparar.';});
+  validate.addEventListener('click',()=>{
+   candidate=null;prepare.disabled=true;const d=decodeSeal(input.value);
+   if(!d){status.textContent='Selo inválido ou perfil desconhecido.';return;}
+   if(!sealAvailable(d,readPreviewHistory(storage))){status.textContent='Equipamento bloqueado neste perfil. Nenhuma expedição foi alterada.';return;}
+   candidate=d;prepare.disabled=false;
+   status.textContent=formatExpeditionSeed(d.seed)+' · '+PREVIEW_CLASSES[d.classId].name+' · '+loadoutById(d.classId,d.loadout).name+' · '+(contractById(d.contractId)?.title||'Sem contrato')+' · '+(curseById(d.curseId)?.name||'Sem maldição')+'. Confirme a classe na preparação para iniciar.';
+  });
+  prepare.addEventListener('click',()=>{if(!candidate||!sealAvailable(candidate,readPreviewHistory(storage)))return;close();onNew?.(candidate.seed,candidate);});
+  body.append(label,input,validate,status,prepare);
+  const own=sealFromRun(currentSave);
+  if(own){const out=doc.createElement('input'),caption=doc.createElement('label');out.id='seal-export';out.readOnly=true;out.value=encodeSeal(own);out.addEventListener('focus',()=>out.select());caption.htmlFor=out.id;caption.textContent='Seu selo atual (selecione e copie)';body.append(caption,out);}
  });
  listen(doc.getElementById('entry-credits'),'click',e=>sub('Créditos e versão',['Catacumbas de Golzdov — prévia Phaser 4, universo Carcaça.','Arte em pixel, efeitos sonoros e música procedural originais do projeto.','Iconografia: Lorc e Delapouite, Game-icons.net, CC BY 3.0.','Tipografia: Cinzel Decorative, Alegreya, Pixelify Sans e Noto Serif JP, SIL OFL 1.1.','Licenças completas e instalação estão nas instruções do jogo.'],e.currentTarget));
  listen(doc.getElementById('entry-backups'),'click',e=>{sub('Saves e backups',[],e.currentTarget);body.append(createBackupPanel(doc,storage));});
