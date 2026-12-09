@@ -18,7 +18,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await p.goto('http://127.0.0.1:4173/?authored=18&ui=1&cycles=1&spoilsLoot=2&missionItems=1&mobileLaunch=1&renderer=canvas');
   await p.waitForSelector('#entry-dialog[open]');const saved=()=>p.evaluate(k=>localStorage.getItem(k),key),before=await saved();
   const seek=async(root,target)=>{
-   const loc=p.locator(target);await p.waitForSelector(root+'.game-page-root');
+   const loc=p.locator(target);assert.equal(await loc.count(),1,'Missing or ambiguous control: '+target);await p.waitForSelector(root+'.game-page-root');
    const prev=p.locator(root+' + .game-pager button').first(),next=p.locator(root+' + .game-pager button').last();
    for(let i=0;i<60&&await prev.isVisible()&&await prev.isEnabled();i++)await prev.click();
    for(let i=0;i<60;i++){if(await loc.isVisible())return loc;if(!await next.isVisible()||!await next.isEnabled())break;await next.click();}
@@ -29,7 +29,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await p.waitForSelector('#class-selection:not(.hidden)');const field=p.locator('#seed-input');
   assert.equal(await field.inputValue(),formatExpeditionSeed(123));assert.equal(await saved(),before);
   const b=await field.boundingBox();assert.ok(b&&b.x>=-1&&b.y>=-1&&b.x+b.width<=width+1&&b.y+b.height<=height+1,JSON.stringify(b));
-  const card=await seek('.class-cards','[data-preview-class="vigia"][data-loadout="standard"]');
+  const card=await seek('.class-cards','[data-preview-class="vigia"]:not([data-loadout])');
   await field.fill('0');await card.click();assert.equal(await field.getAttribute('aria-invalid'),'true');assert.equal(await saved(),before);
   await p.locator('#seed-repeat').click();assert.equal(await field.inputValue(),formatExpeditionSeed(123));
   await field.fill('4294967295');assert.equal(await field.getAttribute('aria-invalid'),'false');
