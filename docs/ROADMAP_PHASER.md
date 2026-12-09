@@ -1079,3 +1079,8 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 
 ## P6G.6.2 — O Selo da Expedição (próximo ciclo)
 - [ ] Após entrega confirmada da 6.1 e feedback: código compartilhável de configuração (seed + classe + equipamento + contrato + voto + perfil de geração). Validação estrita e preview da configuração antes de iniciar. Sem transferir save, conceder desbloqueios ou misturar RNG. Testar roundtrip, parâmetros inválidos, bloqueios de equipamento, controles e offline. Publicar e confirmar versão antes de avançar.
+
+### P6G.6.1 — correção do gate de entrega
+- [x] P6G.5.QA publicada pelo workflow 47979625698: build 0626078f4d12, origem f53911f7df568eac11abc3ec97f61c0804f69d61.
+- [x] CI 47980164278: 382/382 testes de lógica, build e propriedades aprovados; Chromium interrompido em `qa-cycles.cjs` por seletor inexistente. Cartas originais não possuem `data-loadout`; corrigido para `[data-preview-class="vigia"]:not([data-loadout])` e acrescentada verificação explícita de unicidade do seletor. Nenhum teste removido nem regra de jogo relaxada.
+- [ ] Reexecutar gate P6G.6.1, integrar e publicar somente a revisão aprovada. P6G.6.2 permanece planejado até o playtest da 6.1.
