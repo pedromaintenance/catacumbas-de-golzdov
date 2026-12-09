@@ -1,3 +1,4 @@
+import {sealsEnabled,sealAvailable} from '../preview-seals.js';
 import {cyclesEnabled,parseExpeditionSeed,formatExpeditionSeed,preparationSeed,randomExpeditionSeed,latestExpeditionSeed} from '../preview-cycles.js';
 import {featChronicle} from '../preview-feats.js';
 import {curseOptIn,curseById,cycleCurse,curseChronicle} from '../preview-curses.js';
@@ -145,7 +146,7 @@ export class DungeonScene extends Phaser.Scene{
    getFxLevel:()=>this.fxLevel,
    onFxChange:level=>{this.fxLevel=level;writeFxLevel(storage(),level);this.clearCombatFeedback();this.refreshAmbient();}
   });
-  this.entry=createEntry(document,storage(),{onOpen:()=>{this.cancelAutoRoute();this.aim=null;this.audio.clear();this.audio.stopMusic();this.tutorial.hide();},onNew:(seed)=>{this.entryClassSelection=true;this.restart(seed);},cycles:cyclesEnabled(location.search),onContinue:()=>{this.entryClassSelection=false;this.classSelectionOpen=false;this.syncClassPicker();this.sync();el('play-surface')?.focus({preventScroll:true});},onSettings:()=>this.settings.show()});
+  this.entry=createEntry(document,storage(),{onOpen:()=>{this.cancelAutoRoute();this.aim=null;this.audio.clear();this.audio.stopMusic();this.tutorial.hide();},onNew:(seed,seal)=>{this.entryClassSelection=true;this.restart(seed,seal);},cycles:cyclesEnabled(location.search),seals:sealsEnabled(location.search),onContinue:()=>{this.entryClassSelection=false;this.classSelectionOpen=false;this.syncClassPicker();this.sync();el('play-surface')?.focus({preventScroll:true});},onSettings:()=>this.settings.show()});
   const classBack=el('class-back');const onClassBack=()=>{if(this.entryClassSelection){this.entryClassSelection=false;this.classSelectionOpen=false;this.syncClassPicker();this.showEntry();}};classBack?.addEventListener('click',onClassBack);
   const onKey=e=>{
    if(this.reader?.open||this.settings?.open||this.entry?.open)return;
@@ -468,12 +469,17 @@ export class DungeonScene extends Phaser.Scene{
   this.syncClassPicker();
   this.draw();this.sync();this.audio?.play(['confirm']);
  }
- restart(seed=null){
+ restart(seed=null,seal=null){
   if(cyclesEnabled(location.search))this.selectedSeed=preparationSeed(location.search,seed);
   this.audio?.clear();this.audio?.stopMusic();this.musicCombatUntil=0;
   this.clearCombatFeedback();
   // Abrir a seleção não apaga a campanha; só escolher uma classe o faz.
   this.cancelAutoRoute();this.aim=null;this.classPickerIndex=0;this.contractIndex=0;this.selectedCurseId=curseOptIn(location.search);
+  if(seal&&sealsEnabled(location.search)&&sealAvailable(seal,readPreviewHistory(storage()))){
+   this.selectedSeed=seal.seed;this.contractIndex=CONTRACTS.findIndex(c=>c.id===seal.contractId)+1;this.selectedCurseId=seal.curseId;
+   const cards=[...document.querySelectorAll('[data-preview-class]')];
+   this.classPickerIndex=Math.max(0,cards.findIndex(b=>b.dataset.previewClass===seal.classId&&(b.dataset.loadout||'standard')===seal.loadout));
+  }
   this.classSelectionOpen=true;this.syncClassPicker();this.sync();
  }
  selectSkill(which){
