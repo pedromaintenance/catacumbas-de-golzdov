@@ -1084,3 +1084,12 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 - [x] P6G.5.QA publicada pelo workflow 47979625698: build 0626078f4d12, origem f53911f7df568eac11abc3ec97f61c0804f69d61.
 - [x] CI 47980164278: 382/382 testes de lógica, build e propriedades aprovados; Chromium interrompido em `qa-cycles.cjs` por seletor inexistente. Cartas originais não possuem `data-loadout`; corrigido para `[data-preview-class="vigia"]:not([data-loadout])` e acrescentada verificação explícita de unicidade do seletor. Nenhum teste removido nem regra de jogo relaxada.
 - [ ] Reexecutar gate P6G.6.1, integrar e publicar somente a revisão aprovada. P6G.6.2 permanece planejado até o playtest da 6.1.
+
+### P6G.6.2 — O Selo da Expedição (implementação)
+- [x] Formato GZ1 de seis campos: perfil de geração completo (estrato I, authored 18, loot 2, vestígios 1), seed hexadecimal de 32 bits, classe, configuração inicial, contrato e maldição. Validação estrita de catálogo e faixa; não é assinatura de segurança nem backup.
+- [x] Menu inicial: exporta configuração da campanha compatível, valida selo recebido, mostra todos os componentes e prepara a classe correspondente sem gravar o save. Configuração ainda pode ser ajustada antes da confirmação; equipamento bloqueado localmente não pode ser preparado. Nenhum atributo permanente ou RNG transferido.
+- [x] Testes escritos de 648 combinações de seed/carga/contrato/voto, geração idêntica com configuração igual, rejeição de formatos/IDs inválidos, controle de desbloqueio, três viewports e reload offline. Gate Chromium obrigatório; identificação do build P6G.6.2.
+- [ ] Concluir publicação da 6.1 (48342680025), validar 6.2 e publicar somente depois do gate. Não alterar main enquanto deploy anterior em execução. Playtest físico e verificação externa do Pages pendentes.
+
+## P6G.6.3 — Os Desafios da Carcaça (planejado)
+- [ ] Depois do playtest publicado da 6.2: catálogo pequeno de desafios fixos baseados em selos GZ1; objetivos derivados do estado terminal, registro local de conclusão sem poder adicional, comparação de seed/classe/voto e critérios transparentes. Testar incompatibilidade de perfil, desbloqueios, derrotas, idempotência e offline; publicar e verificar o build antes de novo conteúdo.
