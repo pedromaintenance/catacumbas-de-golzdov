@@ -106,6 +106,7 @@ jobs:
           node --check phaser-src/src/preview-curses.js
           node --check phaser-src/src/preview-feats.js
           node --check phaser-src/src/preview-cycles.js
+          node --check phaser-src/src/preview-seals.js
           node --check scripts/qa-curses.cjs
           node --check scripts/qa-cycles.cjs
           node --check phaser-src/scripts/compile-ink.cjs
@@ -192,7 +193,7 @@ jobs:
           rsync -a --delete phaser-src/dist/ phaser/
           git add -A -f phaser/
           if ! git diff --cached --quiet; then
-            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "build(phaser): publicar release P6G.6.1 [skip ci]"
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "build(phaser): publicar release P6G.6.2 [skip ci]"
             git push origin HEAD:main
           else
             echo "Bundle aprovado já publicado."
