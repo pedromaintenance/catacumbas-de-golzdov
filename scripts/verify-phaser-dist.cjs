@@ -96,5 +96,5 @@ for(const name of js)assert.ok(worker.includes('./assets/'+name),'chunk not prec
 console.log('PERFORMANCE_DIST_OK: '+originalBytes+' -> '+compressedBytes+' art bytes, '+js.length+' JS chunks; all cached.');
 
 const info=JSON.parse(fs.readFileSync(path.join(dist,'build-info.json'),'utf8'));
-assert.match(info.build,/^[a-f0-9]{12}$/);assert.equal(info.release,'P6G.6.2');assert.equal(info.cache,'golzdov-phaser-offline-'+info.build);assert.ok(worker.includes(info.cache.replace('golzdov-phaser-offline-','')));assert.ok(worker.includes('./build-info.json'));if(process.env.GITHUB_SHA)assert.equal(info.source,process.env.GITHUB_SHA);
+assert.match(info.build,/^[a-f0-9]{12}$/);assert.equal(info.release,'P6G.6.3');assert.equal(info.cache,'golzdov-phaser-offline-'+info.build);assert.ok(worker.includes(info.cache.replace('golzdov-phaser-offline-','')));assert.ok(worker.includes('./build-info.json'));if(process.env.GITHUB_SHA)assert.equal(info.source,process.env.GITHUB_SHA);
 console.log('RELEASE_IDENTITY_OK',JSON.stringify(info));

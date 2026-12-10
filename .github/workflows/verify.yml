@@ -107,9 +107,11 @@ jobs:
           node --check phaser-src/src/preview-feats.js
           node --check phaser-src/src/preview-cycles.js
           node --check phaser-src/src/preview-seals.js
+          node --check phaser-src/src/preview-challenges.js
           node --check scripts/qa-curses.cjs
           node --check scripts/qa-cycles.cjs
           node --check scripts/qa-seals.cjs
+          node --check scripts/qa-challenges.cjs
           node --check phaser-src/scripts/compile-ink.cjs
           node --check phaser-src/scripts/verify-ink-lock.cjs
           node --check scripts/qa-ink-pilot.cjs
@@ -150,6 +152,7 @@ jobs:
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-curses.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-cycles.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-seals.cjs
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-challenges.cjs
           PLAYWRIGHT_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/playwright" AXE_MODULE="$RUNNER_TEMP/golzdov-browser/node_modules/axe-core/axe.min.js" QA_REPORT_DIR="$RUNNER_TEMP/golzdov-qa" node scripts/qa-evidence.cjs
       - name: Arquivar evidências do Crivo dos Ossos
         if: always()
@@ -195,7 +198,7 @@ jobs:
           rsync -a --delete phaser-src/dist/ phaser/
           git add -A -f phaser/
           if ! git diff --cached --quiet; then
-            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "build(phaser): publicar release P6G.6.2 [skip ci]"
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "build(phaser): publicar release P6G.6.3 [skip ci]"
             git push origin HEAD:main
           else
             echo "Bundle aprovado já publicado."

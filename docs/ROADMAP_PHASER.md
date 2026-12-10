@@ -1093,3 +1093,16 @@ Um ciclo pequeno por PR, com justificativa, escopo e critérios de aceite; regis
 
 ## P6G.6.3 — Os Desafios da Carcaça (planejado)
 - [ ] Depois do playtest publicado da 6.2: catálogo pequeno de desafios fixos baseados em selos GZ1; objetivos derivados do estado terminal, registro local de conclusão sem poder adicional, comparação de seed/classe/voto e critérios transparentes. Testar incompatibilidade de perfil, desbloqueios, derrotas, idempotência e offline; publicar e verificar o build antes de novo conteúdo.
+
+### P6G.6 — situação da entrega
+- [x] P6G.6.1 publicada: workflow 48342680025, build 05670804bac2, origem 090dd1a77f98c3224f5bd11863de6be35471dad2.
+- [x] P6G.6.2: CI 48344705414 integralmente aprovado; #102 integrado em e9421b2d12c44b141a0c0c490349a02bb35c0913. Publicação pós-merge em execução na consulta inicial.
+
+### P6G.6.3 — Os Desafios da Carcaça (implementação)
+- [x] Cinco desafios oficiais GZ1, com seed fixa, classe original, contrato/voto e objetivo explícitos. Todos exigem vitória terminal no estrato V, chefe derrotado, herói vivo e selo exato; não há reconhecimento por alteração das condições iniciais. Preparação não altera o save até confirmação da classe.
+- [x] Reconhecimento local limitado a cinco IDs, independente dos 20 registros recentes, idempotente e validado no backup. Sem atributos adicionais, novos contadores, dependências ou mudanças no motor de combate.
+- [x] Catálogo no menu inicial, status cumprido/pendente, configuração e objetivo visíveis. Testes escritos de identidade, limites, derrota, persistência, backup e falha de storage; Chromium em três viewports com preparação e reload offline. Fixtures terminais controladas, não vitórias naturais.
+- [ ] CI, merge, publicação e verificação externa. Seeds e limite de 250 turnos são provisórios até playtest; não afirmar que todos os desafios são vencíveis em partida natural sem evidência.
+
+## P6G.6.4 — O Livro dos Recordes (próximo ciclo)
+- [ ] Após entrega da 6.3: registrar melhores resultados locais por desafio concluído (menor número de turnos, abates e PV do recorde), com critérios de desempate documentados e sem duplicar o histórico. Preservar conquistas anteriores, não inventar recordes retroativos nem classificar jogadores online. Expor detalhes no catálogo e Crônicas; testar idempotência, backup e offline, publicar e verificar build.

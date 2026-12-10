@@ -1,3 +1,4 @@
+import {completedChallenges,advanceChallenges,validChallenges} from './preview-challenges.js';
 import {earnedFeats,advanceFeats,validFeats} from './preview-feats.js';
 import {curseById,curseProjection,curseCompletions,validCurseCompletions} from './preview-curses.js';
 /* P3B.4 — crônicas de expedições da preview.
@@ -36,6 +37,7 @@ export function readPreviewHistory(storage){
   if(validContractCompletions(parsed.contractCompletions))result.contractCompletions=parsed.contractCompletions;
   if(validCurseCompletions(parsed.curseCompletions))result.curseCompletions=parsed.curseCompletions;
   if(validFeats(parsed.feats))result.feats=parsed.feats;
+  if(validChallenges(parsed.challenges))result.challenges=parsed.challenges;
   result.records=parsed.records.filter(x=>
    x&&typeof x.id==='string'&&outcomes.includes(x.outcome)&&
    typeof x.classId==='string'&&Number.isInteger(x.floor)&&
@@ -67,6 +69,7 @@ export function archivePreviewRun(storage,run,at=new Date().toISOString()){
  const legacy=run.legacyVersion===1||meta.legacy?advanceLegacy(meta,run):null;
  const curse=curseProjection(run),feats=earnedFeats(run);
  const next=root.GolzdovEndings.updateMeta(run,meta,win);
+ const challenges=completedChallenges(run);if(challenges.length||meta.challenges)next.challenges=advanceChallenges(meta,challenges);
  if(run.hero.spoils?.version===1||meta.feats)next.feats=advanceFeats(meta,feats);
  if(curse||meta.curseCompletions)next.curseCompletions=curseCompletions(meta,win?curse?.id:null);
  next.schemaVersion=1;

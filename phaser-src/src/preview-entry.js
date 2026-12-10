@@ -1,3 +1,4 @@
+import {CHALLENGES,advanceChallenges} from './preview-challenges.js';
 import {decodeSeal,encodeSeal,sealAvailable,sealFromRun} from './preview-seals.js';
 import {loadoutById} from './preview-loadouts.js';
 import {contractById} from './preview-contracts.js';
@@ -66,6 +67,20 @@ export function createEntry(doc,storage,{onNew,onContinue,onSettings,onOpen,cycl
   for(const v of m.records){
    const p=doc.createElement('p'),seed=parseExpeditionSeed(v.seed);p.textContent=(PREVIEW_CLASSES[v.classId]?.name||v.classId)+' · '+v.outcome.toUpperCase()+' · Estrato '+v.floor+' · '+v.turns+' turnos'+(seed!==null?' · '+formatExpeditionSeed(seed):'');body.append(p);
    if(cycles&&seed!==null){const b=doc.createElement('button');b.type='button';b.dataset.replaySeed=String(seed);b.textContent='REPETIR SEED · '+formatExpeditionSeed(seed);b.addEventListener('click',()=>{close();onNew?.(seed);});body.append(b);}
+  }
+ });
+ const challengeButton=doc.getElementById('entry-challenges');
+ if(challengeButton)challengeButton.hidden=!seals;
+ listen(challengeButton,'click',e=>{
+  if(!seals)return;
+  const meta=readPreviewHistory(storage),done=advanceChallenges(meta);
+  sub('Desafios da Carcaça',[done.length+'/'+CHALLENGES.length+' concluídos. Cada desafio exige configuração GZ1 exata e vitória. Alterar a preparação pode descaracterizar o desafio.'],e.currentTarget);
+  for(const c of CHALLENGES){
+   const h=doc.createElement('h4'),p=doc.createElement('p'),b=doc.createElement('button');
+   h.textContent=(done.includes(c.id)?'CUMPRIDO · ':'PENDENTE · ')+c.name;
+   p.textContent=c.objective+' '+PREVIEW_CLASSES[c.seal.classId].name+' · '+formatExpeditionSeed(c.seal.seed)+' · '+(contractById(c.seal.contractId)?.title||'Sem contrato')+' · '+(curseById(c.seal.curseId)?.name||'Sem maldição');
+   b.type='button';b.dataset.challengeId=c.id;b.textContent='PREPARAR · '+c.name;
+   b.addEventListener('click',()=>{if(!sealAvailable(c.seal,readPreviewHistory(storage)))return;close();onNew?.(c.seal.seed,c.seal);});body.append(h,p,b);
   }
  });
  const sealButton=doc.getElementById('entry-seals');
