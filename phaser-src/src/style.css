@@ -692,3 +692,6 @@ html[data-mobile-hud="1"] #settings-dialog .mobile-pager,html[data-mobile-hud="1
 .expedition-seed button:disabled{opacity:.5;cursor:default}
 #seed-status{grid-column:1/-1;font:10px var(--font-tech);color:#dbc29c}
 @media(max-height:420px){.expedition-seed{margin:0;gap:2px}.expedition-seed input,.expedition-seed button{min-height:26px;font-size:9px}.expedition-seed #seed-status{font-size:9px}}
+
+#seal-input,#seal-export{box-sizing:border-box;width:100%;min-height:32px;padding:6px;border:1px solid #957956;border-radius:4px;background:#231d29;color:#ead4b8;font:12px var(--font-tech)}
+#entry-page-body label[for^='seal-']{display:block;font:11px var(--font-tech);color:#dbc29c;margin:4px 0}
